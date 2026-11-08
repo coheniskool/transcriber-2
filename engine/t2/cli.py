@@ -84,9 +84,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="t2", description="Transcriber 2.0 engine")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
+    data = sub.add_parser("data", help="reference datasets")
+    data.add_subparsers(dest="data_command", required=True).add_parser("list-refs")
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
+    if args.command == "data":
+        from t2.data.refs import list_refs
+
+        return list_refs()
     return 2
 
 
