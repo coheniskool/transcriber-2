@@ -9,6 +9,7 @@ from collections.abc import Sequence
 
 from t2 import config, models
 from t2.emit import emit
+from t2.separate import cli as separate_cli
 
 GB = 1024**3
 
@@ -85,6 +86,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
     models.add_parser(sub)
+    separate_cli.add_parser(sub)
     data_sub = sub.add_parser("data", help="reference datasets").add_subparsers(
         dest="data_command", required=True
     )
