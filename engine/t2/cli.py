@@ -7,7 +7,7 @@ import subprocess
 import sys
 from collections.abc import Sequence
 
-from t2 import config
+from t2 import config, models
 from t2.emit import emit
 
 GB = 1024**3
@@ -84,10 +84,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="t2", description="Transcriber 2.0 engine")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
+    models.add_parser(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
-    return 2
+    return args.func(args) if hasattr(args, "func") else 2
 
 
 if __name__ == "__main__":
