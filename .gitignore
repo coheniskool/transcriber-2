@@ -9,3 +9,24 @@ __pycache__/
 *.pyc
 .plans/
 .env
+
+# Transcriber 2.0: audio, models and data never go in git (public fork)
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.opus
+*.m4a
+*.aiff
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.parquet
+engine/.venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+checkpoints/
+datasets/
