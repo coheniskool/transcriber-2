@@ -7,7 +7,7 @@ Format: task · needs · model / effort · size. Tasks in the same wave can run 
 - [x] T0 Branch, existing-work check, commit specs · — · Haiku 5.5 / low · S
 
 ## Stage 1: Do stems help? (M1)
-- [ ] W1 T1 Engine skeleton + `t2 doctor` · T0 · Sonnet 5.5 / medium · S
+- [x] W1 T1 Engine skeleton + `t2 doctor` · T0 · Sonnet 5.5 / medium · S
 - [ ] W2 T2 Vendor STRUM + `t2 models fetch` · T1 · Opus 5.5 / high · M
 - [ ] W2 T3 Separation stage + model registry · T1 · Sonnet 5.5 / medium · M
 - [ ] W2 T4 Reference sets: Slakh + Tier C · T1 · Sonnet 5.5 / medium · M

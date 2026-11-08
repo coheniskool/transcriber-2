@@ -110,6 +110,13 @@ Cross-stage links:
   - `t2 doctor` reports GPU name/VRAM, torch CUDA, ffmpeg, free space on `T2_DATA`, and the Python version.
 - **Done when:** `uv run t2 doctor` shows the RTX 3060 on this laptop, and `uv run pytest` passes.
 - **Verify:** a test parses every output line as JSON; one real run.
+- **Findings (T1, 2026-11-08):**
+  - Torch index: explicit uv index `pytorch-cu128` (https://download.pytorch.org/whl/cu128); resolved `torch 2.11.0+cu128` for Python 3.12.10 on Windows. cu126 not needed.
+  - GPU seen: NVIDIA GeForce RTX 3060 Laptop GPU, 6.0 GB VRAM, CUDA available (torch.version.cuda 12.8). 6 GB is tight for large separation models; plan chunking.
+  - ffmpeg: found on PATH, 8.1 (Gyan full build, WinGet). A second yt-dlp ffmpeg build is also installed; PATH order picks the Gyan one.
+  - T2_DATA `F:\transcriber-2` does not exist yet (doctor reports it, creates nothing). F: has 258 GB free.
+  - Surprise: torch warns "Failed to initialize NumPy" on stderr without numpy, so numpy is an explicit dependency.
+  - Ruff config here flags blind `except Exception`; doctor keeps them on purpose (marked noqa) so it never crashes.
 
 ### Wave 2 (parallel)
 
