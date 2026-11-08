@@ -85,10 +85,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
     models.add_parser(sub)
+    data_sub = sub.add_parser("data", help="reference datasets").add_subparsers(
+        dest="data_command", required=True
+    )
+    data_sub.add_parser("list-refs", help="count Slakh and Tier C reference songs").set_defaults(
+        func=_list_refs
+    )
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
     return args.func(args) if hasattr(args, "func") else 2
+
+
+def _list_refs(_args: argparse.Namespace) -> int:
+    """Lazy import so `t2 doctor` never loads dataset code."""
+    from t2.data.refs import list_refs
+
+    return list_refs()
 
 
 if __name__ == "__main__":
