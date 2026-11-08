@@ -3,7 +3,16 @@ name = "t2"
 version = "0.1.0"
 description = "Transcriber 2.0 engine"
 requires-python = ">=3.12,<3.13"
-dependencies = ["torch>=2.6", "numpy>=1.26"]
+dependencies = [
+    "torch>=2.6",
+    "numpy>=1.26",
+    "demucs>=4.0.1",
+    "soundfile>=0.14.0",
+    "filelock>=4.2.9",
+    "beartype>=0.23.1",
+    "rotary-embedding-torch>=0.9.2",
+    "einops>=0.8.2",
+]
 
 [project.scripts]
 t2 = "t2.cli:main"
@@ -30,8 +39,10 @@ explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m \"not integration\""
 markers = ["integration: runs real models on real audio (slow)"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["t2/separate/_vendor"]
