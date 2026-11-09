@@ -138,14 +138,16 @@ def load_track(track_dir: Path) -> SlakhTrack | None:
     )
 
 
-def _track_dirs(root: Path) -> list[Path]:
-    found = []
-    for parent in (root, *sorted(p for p in root.iterdir() if p.is_dir())):
-        if parent.name == "omitted":
+def _track_dirs(root: Path, depth: int = 3) -> list[Path]:
+    """TrackNNNNN folders under `root`, up to `depth` levels down, skipping omitted/ and dot dirs."""
+    found: list[Path] = []
+    for d in sorted(root.iterdir()):
+        if not d.is_dir() or d.name == "omitted" or d.name.startswith("."):
             continue
-        for d in sorted(parent.iterdir()) if parent.is_dir() else []:
-            if d.is_dir() and d.name.startswith("Track") and d not in found:
-                found.append(d)
+        if d.name.startswith("Track"):
+            found.append(d)
+        elif depth > 1:
+            found.extend(_track_dirs(d, depth - 1))
     return sorted(found, key=lambda d: d.name)
 
 

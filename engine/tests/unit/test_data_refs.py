@@ -101,6 +101,20 @@ def test_refs_summary_on_fake_tree(tree: Path):
     assert s["slakh_tracks"] == 4
     assert s["slakh_piano_in_band"] == 2
     assert s["slakh_piano_in_band_rates"] == [44100]
+    assert set(s["slakh_sets"]) == {"train", "test"}  # omitted/ is not a set
+    assert s["slakh_sets"]["test"]["piano_in_band_44100"] == 1
+
+
+def test_nested_hf_layout_and_dot_dirs(tmp_path: Path):
+    root = tmp_path / "slakh"
+    _track(root / "slakh_flac" / "test", "Track01876", ["Piano", "Bass", "Drums"], flac=True)
+    _track(root / "baby", "Track00001", ["Piano", "Bass", "Drums"], rate=16000)
+    _track(root / "slakh_flac" / ".cache" / "x", "Track09999", ["Piano", "Bass", "Drums"])
+    ids = [t.track_id for t in slakh.iter_tracks(root, piano_in_band=True)]
+    assert ids == ["Track00001", "Track01876"]
+    s = refs_summary(root)
+    assert s["slakh_sets"]["slakh_flac"]["piano_in_band_44100"] == 1
+    assert s["slakh_sets"]["baby"]["sample_rates"] == [16000]
 
 
 # --- Tier C -------------------------------------------------------------------
