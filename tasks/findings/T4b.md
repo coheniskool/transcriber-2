@@ -68,3 +68,10 @@ Linkin Park - Shadow of the Day (mid, Tier 1): ini fields, stems and per-part no
 - Full audio check (see above); Moonscraper visual check; C3 charter list for Tier 2 (left to S1's tiers.yaml); `xmkTempo`-style placeholder names not filtered.
 - Did not create `engine/t2/data/__init__.py` (namespace package) to avoid a merge clash with the other agent.
 - cli.py: 3 small edits (import, `ch_index.register(sub)`, dispatch via `args.func`). `register` shares a `data` subparser if another module creates it first.
+
+## Audio-match check completed (2026-11-09)
+- All 4,390 priority folders checked; 0 errors. Statuses: pass 4,330, fail 39, no-onsets 20, skipped-flag 90, no-audio 1.
+- Eligible: 4,278 folders / 4,119 songs (Tier 1 2,040; Tier 2 2,063; Tier 3 175).
+- Calibration over the larger set: AUC 0.994 (mix) and 0.993 (drums stem); either-method TPR 0.987, FPR 1.4%. Slightly looser than the earlier 636-folder estimate (0.996 / 1.6%).
+- Splits refrozen: train 5,912 / val 740 / test 740; test_frozen 425 songs; separation subset 231.
+- Own-stem availability: drums ~4,022 songs, guitar ~4,072, vocals ~3,801, keys 1,054, bass 225. Pro keys charts 1,050 songs (keys stem on ~1,054 songs) are the real piano-in-band set for T5/T6.
