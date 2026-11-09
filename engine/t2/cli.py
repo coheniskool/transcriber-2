@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 
 from t2 import config, models
+from t2.data import ch_index
 from t2.emit import emit
 from t2.separate import cli as separate_cli
 
@@ -87,12 +88,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
     models.add_parser(sub)
     separate_cli.add_parser(sub)
-    data_sub = sub.add_parser("data", help="reference datasets").add_subparsers(
-        dest="data_command", required=True
-    )
+    data_p = sub.add_parser("data", help="reference datasets and library index")
+    data_sub = data_p.add_subparsers(dest="data_command", required=True)
+    data_p._t2_sub = data_sub  # ch_index.register reuses this subparser group
     data_sub.add_parser("list-refs", help="count Slakh and Tier C reference songs").set_defaults(
         func=_list_refs
     )
+    ch_index.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
