@@ -406,3 +406,47 @@ def names_disagree(ini_title: str, embedded: str) -> bool:
     if len(ta & tb) / max(1, len(ta | tb)) >= 0.5:
         return False
     return difflib.SequenceMatcher(None, a2, b2).ratio() < 0.6
+
+
+# Rock Band 3 pro keys: playable pitches are MIDI 48 (C3) to 72 (C5). Lower notes are range-shift
+# markers and higher ones are overdrive/solo/trill/glissando phrases, so they are not notes.
+PRO_KEYS_PITCHES = range(48, 73)
+
+
+def pro_keys_notes(path: Path, difficulty: str = "X") -> list[tuple[float, float, int]]:
+    """(start s, end s, MIDI pitch) of a ``notes.mid`` pro keys part (``PART REAL_KEYS_<d>``).
+
+    Why: the CH library's pro keys charts are the only real-recording piano/keys note truth (T6).
+    Each note-on is paired with the next note-off (or velocity-0 note-on) of the same pitch; a
+    note left open at the end of the track ends at the track's last tick. Times use the file's
+    tempo map; the song.ini delay is not applied (T6 searches a global offset instead).
+    """
+    mf = mido.MidiFile(str(path), clip=True)
+    ppq = mf.ticks_per_beat or 480
+    tempos: list[tuple[int, float]] = []
+    wanted = f"PART REAL_KEYS_{difficulty}"
+    raw: list[tuple[int, int, int]] = []  # (start tick, end tick, pitch)
+    for tr in mf.tracks:
+        tick = 0
+        name = ""
+        open_: dict[int, int] = {}
+        notes: list[tuple[int, int, int]] = []
+        for msg in tr:
+            tick += msg.time
+            if msg.type == "set_tempo":
+                tempos.append((tick, msg.tempo / 1e6))
+            elif msg.type == "track_name" and not name:
+                name = msg.name.strip().upper()
+            elif msg.type in ("note_on", "note_off") and msg.note in PRO_KEYS_PITCHES:
+                if msg.type == "note_on" and msg.velocity > 0:
+                    if msg.note in open_:  # re-struck without a release: close the old one
+                        notes.append((open_.pop(msg.note), tick, msg.note))
+                    open_[msg.note] = tick
+                elif msg.note in open_:
+                    notes.append((open_.pop(msg.note), tick, msg.note))
+        if name == wanted:
+            notes += [(t0, tick, p) for p, t0 in open_.items()]
+            raw = notes
+    tm = _TempoMap(ppq, tempos)
+    out = [(tm.at(a), tm.at(b), p) for a, b, p in raw]
+    return sorted(out)
