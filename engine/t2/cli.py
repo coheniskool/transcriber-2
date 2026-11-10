@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 
 from t2 import config, models
+from t2.bench import separation as bench_separation
 from t2.data import ch_index
 from t2.emit import emit
 from t2.separate import cli as separate_cli
@@ -95,6 +96,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         func=_list_refs
     )
     ch_index.register(sub)
+    bench_separation.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
