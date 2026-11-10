@@ -12,7 +12,7 @@ Format: task · needs · model / effort · size. Tasks in the same wave can run 
 - [x] W2 T3 Separation stage + model registry · T1 · Sonnet 5.5 / medium · M
 - [x] W2 T4 Reference sets: Slakh + Tier C · T1 · Sonnet 5.5 / medium · M
 - [x] W2 T4b Index local CH library · T1 · Sonnet 5.5 / medium · M (audio-match check complete 4,390/4,390; splits refrozen)
-- [ ] W3 T5 `t2 bench separation` · T3 T4 T4b · Opus 5.5 / high · M
+- [x] W3 T5 `t2 bench separation` · T3 T4 T4b · Opus 5.5 / high · M
 - [ ] W4 T6 `t2 bench piano-stem` · T5 · Opus 5.5 / high · M
 - [ ] W5 T7 M1 report + ADR-007 · T2 T5 T6 · Opus 5.5 / high · S
 - [ ] **CHECKPOINT 1:** Aaron reviews M1 report
