@@ -231,6 +231,14 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
   - A shared note **event model**, also used by the chart parser (S2) and the chart writer (T17).
   - Schema version field and a short ADR.
 - **Done when:** the dataclasses import, and the ADR lists each field with its consumer task.
+- **Findings (T8a, 2026-11-11):**
+  - Built `engine/t2/schema/{events,analysis}.py`, `docs/adr/008-analysis-schema-v1.md` (Proposed until T8e), and 7 unit tests (`test_schema_model.py`).
+  - One event model for detector output and charts: a `Track` with `difficulty=None` is "what was heard"; a `Chart` holds one `Track` per part × difficulty. Drums use `DrumHit` (STRUM shape), everything else `Note` (pitch and/or lane).
+  - Every detected field is `Detected[T]` (detector, status, value, error/remedy, checks). This one envelope covers F2.3, AC7, T15 overrides and T8d's all-`pending` skeleton.
+  - Stems are keyed by the part they feed (keys ← `htdemucs` `other`, per ADR-007), and parts separately, so vocals can carry `harm1..3`.
+  - `.chart` lane numbers are used as lane values; raw flags and resolved meaning (`Note.kind`, `DrumHit.cymbal`) are both kept for S2's lossless rule.
+  - Added `TempoMap.seconds_at/tick_at` as the one tick conversion S2 and T17 must share, and `field_types()` to resolve `Detected[T]` for T8b.
+  - Not done: serialisation, JSON Schema and validator (T8b). No pydantic or jsonschema in the env yet; T8b may add `jsonschema` (MIT).
 
 ##### T8b JSON Schema, validator and fixture
 - **Needs:** T8a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
