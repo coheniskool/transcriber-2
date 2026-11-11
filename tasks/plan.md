@@ -1,6 +1,6 @@
 # Transcriber 2.0: Implementation plan
 
-Version 2 · 2026-11-08 · Status: **approved specs, nothing built yet**
+Version 3 · 2026-11-11 · Status: **Checkpoint 1 passed; T8 done (ADR-008 awaits Aaron's OK); T9 onward not started. The nine remaining Opus tasks are split into sub-tasks.**
 
 Covers both specs:
 - `SPEC.md` (Transcriber 2.0, approved 2026-11-08);
@@ -21,6 +21,7 @@ Includes the 5 accepted plan-review fixes (f1–f5, marked inline), the dataset 
 | **Haiku 5.5** | low | Mechanical work: setup, renames, wiring, file moves |
 
 - **Sizes:** S ≤ half a day, M ≈ 1 day, L ≈ 2–3 days.
+- **Split tasks (2026-11-11):** per `~/.claude/rules/opus-task-splitting.md`, an Opus task keeps only its design step on Opus and hands the mechanical work to Sonnet (medium) or Haiku (low). A task shown as `T10a…T10d` is one task: **a dependency on the parent (`T10`) means every sub-task is done.** Each sub-task is one commit, and `∥` marks sub-tasks that can run at the same time.
 - **Rules for every task:**
   - one local commit on `t2/build`, never pushed;
   - the finding goes into this file under the task;
@@ -52,6 +53,7 @@ Includes the 5 accepted plan-review fixes (f1–f5, marked inline), the dataset 
   - 7,978 `song.ini`, 5,398 `notes.mid` and 13,624 stem audio files;
   - Tier 1 ≈ 1,900 Harmonix + ≈187 Neversoft charts.
 - Some library charts belong to the wrong song (vault note `project_clonehero_chart_pipeline`) (f4).
+- STRUM's `transcribe_drums` needs a `tempo_bpm` and takes a `phase_offset_ms`, which STRUM gets from its own audio analysis. T10 therefore needs a tempo source before T9/T13 exist; T10a decides it (found 2026-11-11).
 
 ---
 
@@ -73,6 +75,8 @@ Cross-stage links:
 - S4 (rules + priors) feeds T17 and T19.
 - S5 (human ceiling) feeds T20.
 - S7 (learned reducer) feeds T18.
+- T10c's onset-F1 module (tolerance and global offset search) feeds T11, S5, S6c, S7c and T20, so it is built once.
+- T17b and T17c need only S2 and T8, so they could start before Checkpoint 2.5. As written they wait for it; pulling them forward is Aaron's call.
 
 ---
 
@@ -298,9 +302,37 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
 - **Done when:** these fields are filled for 3 real songs, and v1's unit tests for these modules pass in the new home.
 
 #### T10 Drums via STRUM adapter
-- **Needs:** T8, T2 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
-- **Build:** `strum_drums.py` runs STRUM's drum transcription on the `htdemucs_ft` drum stem and maps the result to schema drum hits (lane, time, velocity, confidence).
-- **Done when:** drum hits for 3 real songs, with peak VRAM within 6 GB (CPU fallback recorded otherwise). Drum F1 against T4b charts is logged on 5 songs.
+Split into four sub-tasks (2026-11-11) so only the mapping design needs Opus. **T10 as a dependency means T10a–T10d all done.** One commit per sub-task.
+
+Order: T10a ∥ T10b ∥ T10c → T10d. T10b and T10c need only this interface, not T10a's finished mapping:
+
+`transcribe_drums(stem: Path, *, tempo_bpm: float, phase_offset_ms: float, device: str) -> DrumResult(hits: list[DrumHit], device_used: str, peak_vram_mb: float | None, seconds: float)`, with `DrumHit` from `t2.schema.events`. T10a may change it only by editing this line and telling the coordinator.
+
+##### T10a STRUM drum adapter and mapping
+- **Needs:** T8, T2 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M · *(adapting STRUM's monolith; the mapping decides what every later drum number means)*
+- **Build:**
+  - `engine/t2/transcribe/strum_drums.py` calls STRUM's `transcribe_drums` on the `htdemucs_ft` drum stem through `strum_loader`.
+  - Decide where `tempo_bpm` and `phase_offset_ms` come from. STRUM needs a tempo and takes a phase offset, and T9/T13 do not exist yet. Recommended: STRUM's own audio analysis, logged in the result; T13 reconciles it later.
+  - Map STRUM's lanes, cymbal/tom markers, velocity and confidence onto `DrumHit`. Anything dropped is listed with the reason.
+  - Peak VRAM and the CPU fallback.
+- **Done when:** one real song gives drum hits, and every STRUM drum lane is either mapped or listed as dropped.
+
+##### T10b Drum stage wiring
+- **Needs:** T8 (interface above) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** a `detect.drums` stage in `t2 run` (a T8c `Stage`), cached on (stem, settings, version). It writes the drums field as `Detected` with the detector named. A failure is recorded as `failed` with its remedy, and the other stages still finish. Tests use a fake adapter, no GPU.
+- **Done when:** `t2 run` with the fake adapter fills the drums field and the output validates; an injected failure leaves the other stages intact.
+
+##### T10c Onset-F1 module and drum score against T4b charts
+- **Needs:** T8 (interface above), T4b · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:**
+  - `engine/t2/bench/onset_f1.py`: onset F1 per lane, ±100 ms tolerance, global offset search (STRUM's `eval_benchmark.py` method), reusing `eval/metrics.py` where it fits. T11, S5, S6c and T20 reuse it, so it is built once.
+  - A drum scorer that reads the reference drums from a T4b audio-matched chart with `data/chartio.py` (S2's parser does not exist yet).
+- **Done when:** a chart scored against itself gives 100%, the same chart shifted by 40 ms recovers the shift and scores 100%, and a shuffled chart scores near the floor.
+
+##### T10d Real-song drum check
+- **Needs:** T10a, T10b, T10c · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** run 3 real songs through the drums stage and record peak VRAM per song against the 6 GB limit, plus any CPU fallback. Score 5 T4b songs with T10c. Write the table into `tasks/findings/T10d.md`.
+- **Done when:** drum hits for 3 real songs with peak VRAM within 6 GB (CPU fallback recorded otherwise), and drum F1 for 5 songs logged.
 
 #### T14 Inputs, failure isolation, runtime
 - **Needs:** T8 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
@@ -315,15 +347,35 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
 #### T11 Guitar and bass via STRUM
 - **Needs:** T10 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
 - **Build:** the same adapter pattern on `htdemucs_6s` stems; `STRUM_*_BACKEND` exposed as a setting.
-- **Done when:** guitar and bass notes for 3 real songs; F1 logged on 5 T4b songs.
+- **Done when:** guitar and bass notes for 3 real songs; F1 logged on 5 T4b songs with T10c's module.
 
 #### T13 Tempo map and sections
-- **Needs:** T9, T10 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
+Split into four sub-tasks (2026-11-11). **T13 as a dependency means T13a–T13d all done.** One commit per sub-task.
+
+Order: T13a ∥ T13b → T13c → T13d.
+
+##### T13a Tempo reconciliation and disagreement rule
+- **Needs:** T9, T10 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M · *(the disagreement rule decides what gets flagged for review)*
 - **Build:**
-  - STRUM's grid-aligned BPM/phase, cross-checked against `beat-this`.
-  - Disagreement becomes a low-confidence span.
-  - Sections from STRUM's section classifier.
-- **Done when:** the tempo map and sections are in `analysis.json`, and the flag fires on a song with a known tempo change.
+  - `reconcile_tempo(strum_grid, beat_this) -> (TempoMap, list[Span])`: STRUM's grid-aligned BPM/phase cross-checked against `beat-this`.
+  - Fix the disagreement thresholds (BPM, phase in ms, tempo changes, time signatures) and how a disagreement becomes a low-confidence `Span`.
+  - A short ADR. Unit tests on hand-built agreeing and disagreeing inputs.
+- **Done when:** the function and ADR exist, and the tests show the flag fires on disagreement and stays quiet on agreement.
+
+##### T13b Sections adapter
+- **Needs:** T10 (adapter pattern) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** STRUM's section classifier (`section_router.py` and its call in `batch_pipeline`) through `strum_loader`, mapped to schema `Section` with confidence, on T10a's pattern.
+- **Done when:** sections for one real song validate against the schema.
+
+##### T13c Wire tempo map and sections into `analysis.json`
+- **Needs:** T13a, T13b · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** a stage that fills the tempo map, time signatures and sections. A synthetic click track with a known tempo change (rendered locally, no vendored audio) and one without, as fixtures.
+- **Done when:** the flag fires on the tempo-change fixture and stays quiet on the other; the output validates.
+
+##### T13d Real-song tempo check
+- **Needs:** T13c · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** run 3 real songs, plus one T4b song whose chart has tempo changes (pick from the index). Record the tempo map, sections and flagged spans in `tasks/findings/T13d.md`.
+- **Done when:** the tempo map and sections are in `analysis.json` for 3 real songs, and the result of the flag on the tempo-change song is recorded.
 
 ### Wave 4
 
@@ -365,9 +417,32 @@ S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2
 ### Wave 2
 
 #### S2 Chart parser to the shared event model
-- **Needs:** S1, T8 · **Model:** Opus 5.5 · **Effort:** high · **Size:** L · *(lossless parsing of two formats with many flags)*
-- **Build:** `.chart` and `.mid` into T8's event model, keeping the encoding flags: notes, chords, sustains, HOPO/tap/open, star power, sections, tempo/TS, pro drum markers, vocals and harmonies. Reuses STRUM's parsers and the CH tools parser.
-- **Done when:** fixtures cover every event type, and 20 Tier 1 songs parse with event counts matching a second parser.
+Split into four sub-tasks (2026-11-11). **S2 as a dependency means S2a–S2d all done.** One commit per sub-task.
+
+Order: S2a ∥ S2c → S2b → S2d.
+
+##### S2a Encoding map and instrument-note decoder
+- **Needs:** S1, T8 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M · *(lossless parsing is decided by this table; every later chart number depends on it)*
+- **Build:**
+  - A written table in `docs/` mapping every Clone Hero / Rock Band encoding to the event model, in both formats: forced HOPO/strum, tap, open, sustains, pro drum cymbal/tom markers, disco flip, star power, solo.
+  - Raw flags and resolved meaning are both kept (ADR-008).
+  - A `.mid` decoder for the guitar, bass, drums and keys note tracks on that table. Reuses STRUM's parsers and the CH tools parser where they fit (licence checked).
+- **Done when:** the table exists and the `.mid` decoder passes fixtures for every flag in it.
+
+##### S2b `.chart` reader
+- **Needs:** S2a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** the `.chart` text reader on S2a's table (note, special and event lines, sections, resolution), producing the same events as the `.mid` decoder.
+- **Done when:** fixtures cover every flag, and one song written in both formats parses to the same events wherever the format allows.
+
+##### S2c `.mid` meta, vocals and sections
+- **Needs:** T8 (runs alongside S2a, separate module) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** tempo, time signatures, section events, text events, vocals with lyrics and harmonies (HARM1–3), into the event model.
+- **Done when:** fixtures cover each of those event types.
+
+##### S2d Cross-check on Tier 1 songs
+- **Needs:** S2b, S2c · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** parse 20 Tier 1 songs and compare event counts per type with a second parser (STRUM's or the CH tools parser). List every mismatch.
+- **Done when:** counts agree on all 20, or each mismatch is explained in `tasks/findings/S2d.md`.
 
 ### Wave 3
 
@@ -379,29 +454,96 @@ S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2
 ### Wave 4 (parallel; needs CP2)
 
 #### S4 Mine rules, guidelines, priors and profiles
-- **Needs:** S3, CP2 · **Model:** Opus 5.5 · **Effort:** xhigh · **Size:** L · *(sets what every generated chart must obey)*
+Split into four sub-tasks (2026-11-11). **S4 as a dependency means S4a–S4d all done.** One commit per sub-task.
+
+Order: S4a → S4b ∥ S4c → S4d.
+
+##### S4a Rule schema and published-rule catalogue
+- **Needs:** S3, CP2 · **Model:** Opus 5.5 · **Effort:** xhigh · **Size:** M · *(sets what every generated chart must obey)*
 - **Build:**
-  - Fetch and **read** the C3/RBN authoring docs and the CH format docs first.
-  - Mine against the §4 thresholds; write conflicts.
-  - Conditional priors by tempo, genre and stem activity; charter profiles for ≥30-chart charters.
-- **Done when:** rules YAML, `priors.json`, profiles and `docs/chart-style-conflicts.md` exist; each rule has support numbers and real examples.
+  - Fetch and **read** the C3/RBN authoring docs and the CH format docs first, then STRUM's `c3_rules.py` and `chart_postprocess.py` claims.
+  - The rule record (id, instrument, difficulty, check expression, threshold, severity, source, support, examples) as a schema with a validator.
+  - Each published rule as a machine-checkable entry that cites its source passage.
+  - Candidate templates for mining from spec §3, and the conditioning bins for priors (tempo, genre, stem activity).
+- **Done when:** the published-rule YAML loads, every entry cites a source, the schema test passes, and the bins are written down.
+
+##### S4b Mining engine
+- **Needs:** S4a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** for each published rule and candidate template, compliance per tier, era and difficulty on S3's features, with the artist cap and S1's splits. Classify by the §4 table (rule ≥97% and every era with ≥30 charts; guideline 80–97%; prior otherwise). Attach support numbers and 2–3 example songs with timestamps.
+- **Done when:** a re-run gives identical output, a synthetic feature set at 100% and 90% compliance classifies correctly, and the AC-S11 test passes on the mining input.
+
+##### S4c Priors and charter profiles
+- **Needs:** S4a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** conditional priors into `priors.json` on S4a's bins (pooled Tier 1 is the default; slices with too few songs fall back to it and say so). Profiles for charters with ≥30 charts, with the 5 features that most separate them (AC-S7).
+- **Done when:** `priors.json` and the profiles are written, and a thin slice falls back to the pooled prior with a note.
+
+##### S4d Conflicts and rule review
+- **Needs:** S4b · **Model:** Opus 5.5 · **Effort:** xhigh · **Size:** M · *(deciding what counts as a conflict is judgement; Aaron decides each one)*
+- **Build:** compare the mined patterns with the published rules and write `docs/chart-style-conflicts.md` with evidence and example charts. Nothing is resolved without Aaron (AC-S8). Read the top mined rules against known CH conventions.
+- **Done when:** the conflicts file and the complete rules YAML exist, and each rule has support numbers and real examples.
 
 #### S5 Human agreement ceiling
 - **Needs:** S3, CP2 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
-- **Build:** match songs with ≥2 charters (fingerprint/duration, artist/title) and score chart against chart with T20's metric. Builds the metric first if T20 isn't done; T20 reuses it.
+- **Build:** match songs with ≥2 charters (fingerprint/duration, artist/title) and score chart against chart with the onset-F1 metric (T10c's module; T20 reuses it).
 - **Done when:** the ceiling per instrument at Expert from ≥10 songs (AC-S9), or blocked with the count found.
 
 #### S7 Learned difficulty reducer
-- **Needs:** S3, CP2 · **Model:** Opus 5.5 · **Effort:** high · **Size:** L
-- **Build:** learn Expert→Hard→Medium→Easy from Tier 1 chart sets, and compare with STRUM's reducer and EasyChartGenerator on held-out songs.
-- **Done when:** AC-S10 holds, or the better existing reducer stays the default, with numbers.
+Split into four sub-tasks (2026-11-11). **S7 as a dependency means S7a–S7d all done.** One commit per sub-task.
+
+Order: S7a ∥ S7b ∥ S7c → S7d. S7b and S7c need only the interface `reduce(expert: Chart, to: Difficulty) -> Chart`, which S7a may change by editing this line.
+
+##### S7a Reducer design
+- **Needs:** S3, CP2 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M · *(what is learned and how it is scored decides whether AC-S10 means anything)*
+- **Build:** a design note in `tasks/findings/S7a.md`:
+  - rule set or small model;
+  - features (beat strength, duration, pitch extremes, chord collapse, grid coarsening, per spec §3.1);
+  - training target and note-level agreement metric against the human lower difficulty;
+  - the held-out protocol on S1's splits.
+- **Done when:** the design and the interface are fixed and written.
+
+##### S7b Reduction dataset
+- **Needs:** S2, S1 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** Expert→Hard→Medium→Easy pairs from Tier 1 chart sets through S2's parser, split by S1 (versions together, artist cap). A test for AC-S11.
+- **Done when:** the dataset and counts per instrument and step exist, and the split test passes.
+
+##### S7c Baseline reducers and agreement metric
+- **Needs:** S2 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** STRUM's reducer and EasyChartGenerator (licence checked) behind the interface, and the agreement metric from S7a's note once it lands (until then, a note-level F1 on T10c's module). Baseline scores on held-out songs.
+- **Done when:** baseline numbers per instrument and step are in `tasks/findings/S7c.md`.
+
+##### S7d Fit, compare, verdict
+- **Needs:** S7a, S7b, S7c · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** implement and fit S7a's design on S7b's data, and score it against S7c's baselines on held-out songs. If it misses after one tuning round, stop and report instead of tuning on; a redesign goes back to Opus.
+- **Done when:** AC-S10 holds, or the better existing reducer stays the default, with numbers either way.
 
 ### Wave 5
 
 #### S6 Validate rules and priors
-- **Needs:** S4 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
-- **Build:** held-out compliance (AC-S2), lint false positives on Tier 1 test charts (AC-S3), mutation tests (AC-S4), and the priors' effect on STRUM charts (AC-S6).
-- **Done when:** all pass, or failing rules are demoted with the reason recorded.
+Split into four sub-tasks (2026-11-11). **S6 as a dependency means S6a–S6d all done.** One commit per sub-task.
+
+Order: S6a ∥ S6b → S6c → S6d. S6c also needs S5, because AC-S6 scores STRUM charts with the onset-F1 metric (T10c's module, used by S5).
+
+##### S6a Held-out compliance and false positives
+- **Needs:** S4 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** each mined rule's compliance on the test split against train (AC-S2, within 3 points) and the lint false-positive rate on Tier 1 test charts (AC-S3, ≤3% per rule, errors on 0). Rules that fail are demoted, with the reason recorded in the YAML.
+- **Done when:** a table of rule × (train, test, false positives) exists, and the demotions are in the YAML.
+
+##### S6b Mutation specs and style distance
+- **Needs:** S4 · **Model:** Opus 5.5 · **Effort:** high · **Size:** S · *(the distance decides whether the priors "work"; fixed before any result is seen)*
+- **Build:**
+  - For every lint rule, one deliberately broken chart it must catch (e.g. a G+O chord at Medium, a 3-hand drum hit), as a spec file.
+  - The style distance for AC-S6: which distance, which weights, over density, chord rate, grid and sustain distributions.
+- **Done when:** the mutation spec and the distance definition are committed, and a chart against itself gives distance 0.
+
+##### S6c Mutation harness and priors effect
+- **Needs:** S6b, S5 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** the mutation harness on S6b's spec (AC-S4). Post-process STRUM charts with the priors on ≥10 test songs and score style distance and onset F1 against the official charts, raw vs with priors (AC-S6).
+- **Done when:** every rule catches its mutation, and the AC-S6 numbers are in `tasks/findings/S6c.md`.
+
+##### S6d Full validation run
+- **Needs:** S6a, S6c · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** run S6a and S6c once end to end and write a pass/fail table for AC-S2, AC-S3, AC-S4 and AC-S6 into `tasks/findings/S6d.md`. Failing rules are demoted by the thresholds already recorded; no new judgement.
+- **Done when:** all four criteria pass, or each failing rule is demoted with its reason.
 
 ### Wave 6
 
@@ -424,11 +566,37 @@ S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2
 - **Done when:** one real song produces all piano outputs, and notation lint is at least as good as v1 on the same song.
 
 #### T17 Clone Hero chart writer, Expert
-- **Needs:** CP2.5 · **Model:** Opus 5.5 · **Effort:** high · **Size:** L
+Split into five sub-tasks (2026-11-11). **T17 as a dependency means T17a–T17e all done.** One commit per sub-task.
+
+Order: T17a ∥ T17b ∥ T17c → T17d → T17e. T17b and T17c need only S2 and T8, so they could start before Checkpoint 2.5; as written they wait for it, and pulling them forward is Aaron's call.
+
+##### T17a Guitar mapping and builder interface
+- **Needs:** CP2.5 (S4's priors) · **Model:** Opus 5.5 · **Effort:** high · **Size:** M · *(the pitch-to-fret and priors policy is the heart of the writer)*
 - **Build:**
-  - Write from `analysis.json` to `notes.mid`, applying S4's priors and Clone Hero's conventions (HOPO settings and sustains per the CH format docs).
-  - `song.ini`, plus stems as `.ogg` named per CH rules (from `chart_rename.py`).
-- **Done when:** one real song loads and plays in Clone Hero with audio on every stem, and HOPOs/sustains behave as `song.ini` says (AC8, AC-S12).
+  - `analysis.json` guitar notes to an Expert `Chart`: pitch-to-fret contour using S4's priors, chord shapes, HOPO and sustain policy per CH docs and the `song.ini` settings (`hopo_frequency`, `eighthnote_hopo`).
+  - How a prior yields to playability, and where review flags attach.
+  - The builder interface every instrument follows; a short ADR on where Clone Hero differs from Rock Band.
+- **Done when:** one real song gives a guitar `Chart` with no error from S4's published rules, and the interface is written.
+
+##### T17b `notes.mid` serialiser
+- **Needs:** S2, T8 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** a `Chart` to `notes.mid` per the CH format docs: track names, ticks, tempo and time signatures, sections, star power, pro drum markers, forced/tap/open, sustains.
+- **Done when:** 20 Tier 1 charts parsed by S2, written by T17b and parsed again give equal events.
+
+##### T17c `song.ini` and stem export
+- **Needs:** T8 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** the `song.ini` writer (metadata, delay, HOPO settings) and stem export to `.ogg` with Clone Hero names via ffmpeg (from `chart_rename.py`); album art when available.
+- **Done when:** a folder built from one real song passes the CH tools parser, with every stem present and the same duration as the source.
+
+##### T17d Bass, drums, keys and vocals builders
+- **Needs:** T17a, T17b · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** the other four instruments on T17a's interface: bass as the guitar variant, drums from STRUM's lanes with pro markers, keys folded to 5 lanes by S4's priors, vocals with lyrics.
+- **Done when:** one real song has all five instruments as `Chart`s and is written by T17b.
+
+##### T17e Real-song folder check
+- **Needs:** T17b, T17c, T17d · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** write one real song's full folder, run the CH tools parser and the CH library tool's dry-run on it, and record the result in `tasks/findings/T17e.md`.
+- **Done when:** the folder parses with no errors. **Whole-task done when:** Aaron loads it in Clone Hero with audio on every stem and HOPOs/sustains behaving as `song.ini` says (AC8, AC-S12), checked at Checkpoint 3.
 
 ### Wave 2 (parallel)
 
@@ -438,14 +606,29 @@ S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2
 - **Done when:** all 4 difficulties play, and the flags are visible.
 
 #### T20 `t2 bench charts`
-- **Needs:** T17, T4b, S5 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
-- **Build:**
-  - Onset F1 per instrument at Expert, ±100 ms with global offset search.
-  - Ground truth comes from T4b's audio-matched charts (f4).
-  - STRUM's envelope screen applies, with in- and out-of-envelope songs reported separately (f2).
-  - S5's human ceiling and S4's style distance are reported next to F1.
-  - Sanity check: a chart against itself scores 100%.
-- **Done when:** ≥10 songs per instrument; the in-envelope group is compared with STRUM's published numbers (AC9).
+Split into three sub-tasks (2026-11-11). **T20 as a dependency means T20a–T20c all done.** One commit per sub-task.
+
+Order: T20a → T20b → T20c.
+
+##### T20a Bench protocol
+- **Needs:** S5, T4b · **Model:** Opus 5.5 · **Effort:** high · **Size:** S · *(measurement design: what counts as a fair comparison with STRUM's numbers)*
+- **Build:** a protocol note in `tasks/findings/T20a.md`:
+  - song selection (audio-matched T4b charts only, f4);
+  - STRUM's envelope screen and how in- and out-of-envelope songs are split (f2);
+  - tolerance and offset search from T10c's module;
+  - what prints next to F1 (S5's human ceiling, S6b's style distance) and what counts as a shortfall against STRUM's published numbers (AC9);
+  - the sanity checks.
+- **Done when:** the protocol and the report table layout are fixed.
+
+##### T20b `t2 bench charts` implementation
+- **Needs:** T17, T20a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** the command per T20a, with per-song results cached. Sanity checks gate the report: a chart against itself scores 100%, a shifted copy recovers the shift, a shuffled copy sits near the floor.
+- **Done when:** it runs on 3 songs and refuses to report if a sanity check fails.
+
+##### T20c Full bench run
+- **Needs:** T20b · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** run ≥10 songs per instrument unattended (cached and resumable), write the table, and compare the in-envelope group with STRUM's published numbers.
+- **Done when:** ≥10 songs per instrument are scored, and the in-envelope group is compared with STRUM's numbers (AC9), shortfalls included.
 
 ### Wave 3
 
@@ -484,9 +667,32 @@ S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2
 ### Wave 3
 
 #### T24 App runs the engine
-- **Needs:** T23 · **Model:** Opus 5.5 · **Effort:** high · **Size:** L · *(replaces StemKit's 809-line pipeline orchestration)*
-- **Build:** the main process spawns `t2 run` and streams JSON lines into the processing UI. Library view with stage status and per-stage re-run.
-- **Done when:** a YouTube link pasted in the app produces playable stems and `analysis.json`.
+Split into four sub-tasks (2026-11-11). **T24 as a dependency means T24a–T24d all done.** One commit per sub-task.
+
+Order: T24a → T24b ∥ T24c → T24d. T24c runs against a recorded JSON-lines fixture, so it does not wait for T24b.
+
+##### T24a Engine contract and job lifecycle
+- **Needs:** T23 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M · *(replaces StemKit's 809-line pipeline orchestration)*
+- **Build:**
+  - TypeScript types for the JSON lines (`progress`, `stem`, `done`, `error`, as `t2 run` emits them), the job lifecycle (spawn, cancel, crash, one GPU job), and the stage status model.
+  - How a per-stage re-run maps to `t2 run --force STAGE`; what, if anything, is kept from StemKit's `pipeline.ts`.
+  - A short ADR, and a JSON-lines fixture recorded from a real `t2 run`.
+- **Done when:** the types, ADR and fixture are committed.
+
+##### T24b Main-process runner
+- **Needs:** T24a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** spawn `t2 run`, parse its lines into T24a's typed events, cancel, and handle crashes. Tests use a fake `t2`.
+- **Done when:** the tests pass and the runner replays T24a's fixture to the end.
+
+##### T24c Processing UI and library view
+- **Needs:** T24a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** the processing UI and library view (stage status, per-stage re-run, paste a YouTube link or pick a file), driven by T24a's types and fixture.
+- **Done when:** the UI shows the fixture's stages through to done, and the re-run button emits the right `--force` stage.
+
+##### T24d Real-run check
+- **Needs:** T24b, T24c · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** in `npm run dev`, paste a YouTube link and check the stems play and `analysis.json` validates. If the agent cannot drive the window, Aaron does the click-through. Record the result in `tasks/findings/T24d.md`.
+- **Done when:** a pasted YouTube link produces playable stems and a valid `analysis.json`.
 
 ### Wave 4 (parallel)
 
@@ -520,9 +726,11 @@ S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2
 
 | Model | Tasks | Count |
 |---|---|---|
-| Opus 5.5 | T2 T5 T6 T7 T8a T10 T13 T17 T20 T24 S2 S4 S6 S7 | 14 |
-| Sonnet 5.5 | T1 T3 T4 T4b T8b T8c T8d T9 T11 T12 T14 T15 T16 T18 T19 T21 T23 T25 T26 T27 T28 S1 S3 S5 S8 | 25 |
-| Haiku 5.5 | T0 T8e T22 | 3 |
+| Opus 5.5 | T2 T5 T6 T7 T7b T8a T10a T13a S2a S4a S4d S6b S7a T17a T20a T24a | 16 |
+| Sonnet 5.5 | T1 T3 T4 T4b T8b T8c T8d T9 T10b T10c T11 T12 T13b T13c T14 T15 T16 T18 T19 T21 T23 T25 T26 T27 T28 S1 S2b S2c S2d S3 S4b S4c S5 S6a S6c S7b S7c S7d S8 T17b T17c T17d T20b T24b T24c | 45 |
+| Haiku 5.5 | T0 T8e T10d T13d S6d T17e T20c T22 T24d | 9 |
+
+The nine open Opus tasks became 10 design sub-tasks (T10a, T13a, S2a, S4a, S4d, S6b, S7a, T17a, T20a, T24a); the other 26 sub-tasks moved to Sonnet or Haiku. T7b is listed now (it was missing from the earlier table).
 
 ## Risks
 
