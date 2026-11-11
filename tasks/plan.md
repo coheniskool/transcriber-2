@@ -316,11 +316,13 @@ Order: T10a ∥ T10b ∥ T10c → T10d. T10b and T10c need only this interface, 
   - Map STRUM's lanes, cymbal/tom markers, velocity and confidence onto `DrumHit`. Anything dropped is listed with the reason.
   - Peak VRAM and the CPU fallback.
 - **Done when:** one real song gives drum hits, and every STRUM drum lane is either mapped or listed as dropped.
+- **Findings (T10a, 2026-11-11):** **Done.** Wolfmother - Back Round: 1,731 hits, all 5 STRUM lanes mapped, none dropped; CUDA peak 1,088 MB; `t2 run` end to end validates. Tempo source = STRUM's own mix analysis; hits in audio seconds; drumsep off (assets missing); velocity, tick and per-hit confidence dropped (STRUM has none). See `tasks/findings/T10a.md`.
 
 ##### T10b Drum stage wiring
 - **Needs:** T8 (interface above) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** a `detect.drums` stage in `t2 run` (a T8c `Stage`), cached on (stem, settings, version). It writes the drums field as `Detected` with the detector named. A failure is recorded as `failed` with its remedy, and the other stages still finish. Tests use a fake adapter, no GPU.
 - **Done when:** `t2 run` with the fake adapter fills the drums field and the output validates; an injected failure leaves the other stages intact.
+- **Findings (T10b, 2026-11-11):** **Done.** `detect.drums` stage with injectable adapter and tempo source; fake-adapter tests fill and validate, injected failure is isolated. The default-tempo test was replaced in T10a once the default became real STRUM.
 
 ##### T10c Onset-F1 module and drum score against T4b charts
 - **Needs:** T8 (interface above), T4b · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
@@ -328,6 +330,7 @@ Order: T10a ∥ T10b ∥ T10c → T10d. T10b and T10c need only this interface, 
   - `engine/t2/bench/onset_f1.py`: onset F1 per lane, ±100 ms tolerance, global offset search (STRUM's `eval_benchmark.py` method), reusing `eval/metrics.py` where it fits. T11, S5, S6c and T20 reuse it, so it is built once.
   - A drum scorer that reads the reference drums from a T4b audio-matched chart with `data/chartio.py` (S2's parser does not exist yet).
 - **Done when:** a chart scored against itself gives 100%, the same chart shifted by 40 ms recovers the shift and scores 100%, and a shuffled chart scores near the floor.
+- **Findings (T10c, 2026-11-11):** **Done.** `t2.bench.onset_f1` + `t2.bench.drum_score` + `t2 bench drums`; self 100%, 40 ms shift recovered at 100%, shuffled floor about 0.20–0.34. See `tasks/findings/T10c.md`.
 
 ##### T10d Real-song drum check
 - **Needs:** T10a, T10b, T10c · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
@@ -361,6 +364,7 @@ Order: T13a ∥ T13b → T13c → T13d.
   - Fix the disagreement thresholds (BPM, phase in ms, tempo changes, time signatures) and how a disagreement becomes a low-confidence `Span`.
   - A short ADR. Unit tests on hand-built agreeing and disagreeing inputs.
 - **Done when:** the function and ADR exist, and the tests show the flag fires on disagreement and stays quiet on agreement.
+- **Findings (T13a, 2026-11-11):** **Done.** `t2.tempo.reconcile.reconcile_tempo` returns `Reconciled(tempo_map, review, confidence, stats)` (schema `ReviewSpan`, not `Span`). Map keeps STRUM's tempo; beat-this checks it; flags `tempo_disagreement` + kind (bpm, phase, octave, meter). ADR-010 **Proposed** for Checkpoint 2; thresholds not yet tried on real songs (T13d). 17 unit tests. See `tasks/findings/T13a.md`.
 
 ##### T13b Sections adapter
 - **Needs:** T10 (adapter pattern) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
