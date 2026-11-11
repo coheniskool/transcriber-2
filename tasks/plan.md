@@ -1,6 +1,6 @@
 # Transcriber 2.0: Implementation plan
 
-Version 3 · 2026-11-11 · Status: **Checkpoint 1 passed; T8 done (ADR-008 awaits Aaron's OK); T9 onward not started. The nine remaining Opus tasks are split into sub-tasks.**
+Version 3 · 2026-11-11 · Status: **Checkpoint 1 passed; T8 done (ADR-008 accepted); T9 onward not started. The nine remaining Opus tasks are split into sub-tasks.**
 
 Covers both specs:
 - `SPEC.md` (Transcriber 2.0, approved 2026-11-08);
