@@ -1,6 +1,6 @@
 """Song cache keyed by (audio sha256, model, settings).
 
-Layout: <T2_DATA>/songs/<audio-sha256>/stems/<model>[--<settings>]/*.wav plus
+Layout: <T2_DATA>/songs/<audio-sha256>/stems/<model>[--<settings>]/*.flac (older entries: *.wav) plus
 a manifest.json written last, so a half-written folder is never a cache hit.
 The folder name is the plain model name when settings are the defaults.
 """
@@ -46,9 +46,15 @@ def lookup(folder: Path, spec: ModelSpec, settings: dict) -> dict | None:
         return None
     if manifest.get("model") != spec.name or manifest.get("settings") != settings:
         return None
-    if not all((folder / f"{s}.wav").is_file() for s in manifest.get("stems", [])):
+    if not all(stem_file(folder, s).is_file() for s in manifest.get("stems", [])):
         return None
     return manifest
+
+
+def stem_file(folder: Path, name: str) -> Path:
+    """The cached stem's path: `<name>.flac` if present, else the older `<name>.wav`."""
+    flac = folder / f"{name}.flac"
+    return flac if flac.is_file() else folder / f"{name}.wav"
 
 
 def write_manifest(folder: Path, manifest: dict) -> None:

@@ -38,6 +38,7 @@ import numpy as np
 from t2 import config
 from t2.bench import metrics
 from t2.emit import emit
+from t2.separate import cache
 
 SR = 44100
 METRIC_VERSION = 2  # 2: per-target reference level relative to the mix
@@ -327,7 +328,7 @@ def run_song(song: BenchSong, models: list[str], out: Path, device: str, sanity:
         else:
             res = separate_file(mix_path, model, None, None, device)
             folder = Path(res["folder"])
-            estimates = {s: _read(folder / f"{s}.wav") for s in res["stems"]}
+            estimates = {s: _read(cache.stem_file(folder, s)) for s in res["stems"]}
             sep = {k: res.get(k) for k in ("runtime_s", "peak_vram_mb", "audio_seconds",
                                             "device", "fallback", "cache_hit", "settings")}  # fmt: skip
             sep["stems_folder"] = res["folder"]

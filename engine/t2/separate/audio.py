@@ -46,5 +46,9 @@ def _ffmpeg_decode(path: Path, sr: int) -> np.ndarray:
 
 
 def write_stem(path: Path, data: np.ndarray, sr: int) -> None:
-    """Write a (channels, n) array as a 32-bit float WAV (values above 1.0 survive)."""
-    sf.write(str(path), np.ascontiguousarray(data.T), sr, subtype="FLOAT", format="WAV")
+    """Write a (channels, n) array: 24-bit FLAC for `.flac` (values beyond +-1.0 clip), else float32 WAV."""
+    arr = np.ascontiguousarray(data.T)
+    if path.suffix == ".flac":
+        sf.write(str(path), np.clip(arr, -1.0, 1.0), sr, subtype="PCM_24", format="FLAC")
+    else:
+        sf.write(str(path), arr, sr, subtype="FLOAT", format="WAV")

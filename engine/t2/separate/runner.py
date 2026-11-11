@@ -81,7 +81,8 @@ def separate_file(
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
         for stem in manifest["stems"]:
-            shutil.copyfile(folder / f"{stem}.wav", out / f"{stem}.wav")
+            src = cache.stem_file(folder, stem)
+            shutil.copyfile(src, out / src.name)
     result = {**manifest, "cache_hit": cache_hit, "folder": str(folder)}
     emit(type="done", command="separate", **result)
     return result
@@ -117,7 +118,7 @@ def _compute(audio_path, audio_hash, spec, settings, folder, device) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     (folder / cache.MANIFEST).unlink(missing_ok=True)
     for name, data in stems.items():
-        write_stem(folder / f"{name}.wav", data, spec.samplerate)
+        write_stem(folder / f"{name}.flac", data, spec.samplerate)
         emit(type="stem", name=name)
     manifest = {
         "model": spec.name,
