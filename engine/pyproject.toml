@@ -27,6 +27,7 @@ dependencies = [
     "mir-eval>=0.8.2",
     "pretty-midi>=0.2.11",
     "audioread>=3.0.0",
+    "jsonschema>=4.26.0",
 ]
 
 [project.scripts]
