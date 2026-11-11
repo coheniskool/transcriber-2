@@ -15,9 +15,9 @@ Cache key = sha256 of (audio sha256, stage name, canonical-JSON settings, stage 
 the keys of the upstream stages). Chaining upstream keys is what makes a changed setting
 invalidate that stage and everything after it, while earlier stages keep their key and hit.
 
-Failure isolation groundwork (AC7, finished in T14): a stage raising `StageError` is recorded
-as failed, its dependants are skipped, independent stages still run, and failures are never
-cached. Any other exception is a bug and propagates.
+Failure isolation (AC7, T14): a stage that raises is recorded as failed with its error and remedy
+(`StageError` supplies both; any other exception gets a generic remedy), its dependants are
+skipped, independent stages still run, and failures are never cached.
 """
 
 import hashlib
@@ -168,6 +168,17 @@ def _write_manifest(folder: Path, manifest: dict[str, Any]) -> None:
     tmp.replace(folder / MANIFEST)
 
 
+def _failure(stage: str, e: Exception) -> tuple[str, str]:
+    """(message, remedy) recorded for a failed stage: a `StageError` carries its own, anything else
+    is an unexpected error that still must not stop the other stages (AC7)."""
+    if isinstance(e, StageError):
+        return e.message, e.remedy
+    return (
+        f"unexpected {type(e).__name__}: {str(e)[:300]}",
+        f"re-run with `--force {stage}`; if it repeats, report it with this message",
+    )
+
+
 def order_stages(stages: list[Stage]) -> list[Stage]:
     """Dependency order (stable for ties). Raises ValueError on unknown deps, dups or cycles."""
     by_name: dict[str, Stage] = {}
@@ -206,7 +217,7 @@ def run_stages(
 
     `force` names stages to re-run; they and everything downstream skip the cache (and
     overwrite their entries). Emits `progress` per stage and an `info` line per cache hit.
-    `emit_done=False` leaves the final `done` line to the caller (`t2 run`). Never raises for a `StageError`; see `RunRecord` for the outcome (AC7 groundwork).
+    `emit_done=False` leaves the final `done` line to the caller (`t2 run`). Never raises for a failing stage; see `RunRecord` for the outcome (AC7).
     """
     t_run = time.perf_counter()
     ordered = order_stages(stages)
@@ -261,14 +272,15 @@ def run_stages(
         try:
             out = stage.run(ctx, {d: outputs[d] for d in stage.deps})
             json.dumps(out)  # fail before the manifest, never after
-        except StageError as e:
+        except Exception as e:  # noqa: BLE001 - AC7: any failing stage is recorded, never fatal
+            message, remedy = _failure(stage.name, e)
             shutil.rmtree(folder, ignore_errors=True)  # never cache a failure
             bad.add(stage.name)
             secs = time.perf_counter() - t0
             record.stages.append(
-                StageRecord(stage.name, key, "failed", False, secs, e.message, e.remedy)
+                StageRecord(stage.name, key, "failed", False, secs, message, remedy)
             )
-            emit(type="error", stage=stage.name, message=e.message, remedy=e.remedy)
+            emit(type="error", stage=stage.name, message=message, remedy=remedy)
             continue
         manifest = {
             "key": key,
