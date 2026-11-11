@@ -64,7 +64,7 @@ def fake_drums(monkeypatch):
     from t2.detect import drums
     from t2.transcribe.drum_types import DrumResult
 
-    monkeypatch.setattr(drums, "drum_tempo", lambda stem: (120.0, 0.0, "fake"))
+    monkeypatch.setattr(drums, "drum_tempo", lambda stem, mix: (120.0, 0.0, "fake"))
     monkeypatch.setattr(
         drums, "load_adapter", lambda: lambda stem, **kw: DrumResult([], "cpu", None, 0.0)
     )
