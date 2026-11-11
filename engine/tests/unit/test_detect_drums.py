@@ -34,7 +34,7 @@ class FakeAdapter:
         return DrumResult(list(HITS), "cuda", 2500.0, 0.2)
 
 
-def fake_tempo(stem):
+def fake_tempo(stem, mix):
     return 120.0, 12.5, "fake"
 
 
@@ -88,8 +88,14 @@ def test_adapter_failure_isolated(song, tmp_path, monkeypatch, capsys):  # noqa:
     assert {s["stage"]: s["status"] for s in d["run"]["stages"]}["detect.drums"] == "failed"
 
 
-def test_missing_adapter_and_tempo_default(song, tmp_path, monkeypatch, capsys):  # noqa: F811
-    # No injection: the default tempo source raises NotImplementedError -> failed, others fine.
+def test_unavailable_tempo_source_fails_stage(song, tmp_path, monkeypatch, capsys):  # noqa: F811
+    # A tempo source that cannot run -> drums failed with a remedy, others fine. (Since T10a the
+    # default source is real STRUM, which a unit test must not load.)
+    def no_tempo(stem, mix):
+        raise NotImplementedError("no tempo")
+
+    monkeypatch.setattr(drums_mod, "drum_tempo", no_tempo)
+    monkeypatch.setattr(drums_mod, "load_adapter", lambda: FakeAdapter())
     out = tmp_path / "out"
     assert run(song, out, monkeypatch, FakeSeparation(tmp_path / "sep")) == 0
     f = analysis(out)["parts"]["drums"]

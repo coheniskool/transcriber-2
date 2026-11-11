@@ -4,8 +4,8 @@ The stage depends on `separate.htdemucs_ft`, reads its drum stem, gets a tempo a
 `drum_tempo`, and calls the STRUM adapter. Two module-level injection points, both looked up at call
 time so tests (and T10a) can replace them:
 
-    drum_tempo(stem) -> (tempo_bpm, phase_offset_ms, source_name)
-        default raises NotImplementedError (recorded as a failed stage until T10a supplies one)
+    drum_tempo(stem, mix) -> (tempo_bpm, phase_offset_ms, source_name)
+        default (T10a): STRUM's `analyze_audio` on the full mix, as STRUM's own pipeline does
     load_adapter() -> transcribe_drums callable
         default imports `t2.transcribe.strum_drums.transcribe_drums` lazily; a missing module is a
         failed stage with remedy "STRUM drum adapter not installed (T10a)"
@@ -27,19 +27,28 @@ from t2.transcribe.drum_types import DrumResult
 from t2.util.errors import StageError
 
 STAGE_NAME = "detect.drums"
-STAGE_VERSION = "1"
+STAGE_VERSION = "2"  # 2: T10a real adapter + STRUM tempo from the mix
 DETECTOR = "strum.drums"
 UPSTREAM = "separate.htdemucs_ft"
 ADAPTER_MODULE = "t2.transcribe.strum_drums"
 MISSING_REMEDY = "STRUM drum adapter not installed (T10a)"
+#: Bumped with `t2.transcribe.strum_drums.ADAPTER_VERSION`; part of the cache key via settings.
+ADAPTER_VERSION = "1"
 
 Adapter = Callable[..., DrumResult]
-TempoSource = Callable[[Path], tuple[float, float, str]]
+TempoSource = Callable[[Path, Path], tuple[float, float, str]]
 
 
-def drum_tempo(stem: Path) -> tuple[float, float, str]:
-    """(tempo_bpm, phase_offset_ms, source_name) for the drum stem. T10a replaces this."""
-    raise NotImplementedError("no drum tempo source wired yet (T10a)")
+def drum_tempo(stem: Path, mix: Path) -> tuple[float, float, str]:
+    """(tempo_bpm, phase_offset_ms, source_name) for STRUM's snap grid (T10a).
+
+    STRUM's `process_song` takes tempo and phase from the full mix, not the drum stem, so this does
+    too; `stem` is accepted for other tempo sources. T13a reconciles this grid with `beat-this`.
+    """
+    from t2.transcribe.strum_drums import strum_tempo
+
+    t = strum_tempo(mix)
+    return t["tempo_bpm"], t["phase_offset_ms"], t["source"]
 
 
 def load_adapter() -> Adapter:
@@ -64,14 +73,14 @@ def hit_from_dict(d: dict[str, Any]) -> DrumHit:
 
 def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None) -> Stage:
     """Build the stage. `adapter`/`tempo` default to the module-level `load_adapter()`/`drum_tempo`."""
-    settings = {"detector": DETECTOR, "device": "auto"}
+    settings = {"detector": DETECTOR, "device": "auto", "adapter_version": ADAPTER_VERSION}
 
     def run(ctx: StageContext, inputs: dict[str, Outputs]) -> Outputs:
         up = inputs[UPSTREAM]
         stem = ctx.dep_dirs[UPSTREAM] / up["stems"]["drums"]["file"]
         try:
             fn = adapter or load_adapter()
-            bpm, phase, tempo_source = (tempo or drum_tempo)(stem)
+            bpm, phase, tempo_source = (tempo or drum_tempo)(stem, ctx.audio_path)
             res = fn(stem, tempo_bpm=bpm, phase_offset_ms=phase, device="auto")
         except StageError:
             raise
@@ -93,6 +102,10 @@ def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None
             "peak_vram_mb": res.peak_vram_mb,
             "runtime_s": res.seconds,
             "hits": [hit_to_dict(h) for h in res.hits],
+            "fallback": getattr(res, "fallback", None),
+            "warnings": list(getattr(res, "warnings", [])),
+            "dropped": dict(getattr(res, "dropped", {})),
+            "adapter_settings": dict(getattr(res, "settings", {})),
         }
 
     return Stage(STAGE_NAME, STAGE_VERSION, run, settings=settings, deps=(UPSTREAM,))
@@ -114,6 +127,9 @@ def drums_field(rec: StageRecord | None, version: str = "") -> Detected[Track]:
         "tempo_bpm": o["tempo_bpm"],
         "phase_offset_ms": o["phase_offset_ms"],
         "tempo_source": o["tempo_source"],
+        **({"adapter": o["adapter_settings"]} if o.get("adapter_settings") else {}),
+        **({"fallback": o["fallback"]} if o.get("fallback") else {}),
+        **({"dropped": o["dropped"]} if o.get("dropped") else {}),
     }
     track = Track(part="drums", hits=[hit_from_dict(h) for h in o["hits"]])
     return Detected(by=by, status="ok", value=track, seconds=o.get("runtime_s"))
