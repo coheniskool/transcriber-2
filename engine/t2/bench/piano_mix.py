@@ -283,13 +283,27 @@ def score_entry(e: dict, key: str, truth, level: float, paths: Paths) -> dict:
 # ---------------------------------------------------------------- aggregation, decision, report
 
 
+def _wilcoxon_exact(diffs: list[float]) -> float | None:
+    """Paired Wilcoxon p, unrounded (the 4-decimal rounding in piano_stem turns 1e-20 into 0.0)."""
+    nz = [x for x in diffs if x != 0]
+    if len(nz) < 5:
+        return None
+    from scipy.stats import wilcoxon
+
+    return float(wilcoxon(nz).pvalue)
+
+
+def fmt_p(p: float | None) -> str:
+    return "n/a" if p is None else ("<1e-4" if p < 1e-4 else f"{p:.4f}")
+
+
 def paired(recs: list[dict], inp: str, base: str = MIX, group: str = "exact") -> dict | None:
     diffs = [r["inputs"][inp][group]["onset_f1"] - r["inputs"][base][group]["onset_f1"]
              for r in recs if inp in r["inputs"] and base in r["inputs"]]  # fmt: skip
     if not diffs:
         return None
     return {**ps._stats(diffs), "better": sum(x > 0 for x in diffs), "worse": sum(x < 0 for x in diffs),
-            "wilcoxon_p": ps._wilcoxon(diffs)}  # fmt: skip
+            "wilcoxon_p": _wilcoxon_exact(diffs)}  # fmt: skip
 
 
 def aggregate(records: list[dict]) -> dict:
@@ -330,7 +344,7 @@ def decide(summary: dict) -> dict:
     levels = summary["levels"]
     rows = {lv: (d["inputs"][PRIMARY].get("delta_vs_mix") or {}) for lv, d in levels.items()}
     helps = [lv for lv, r in rows.items()
-             if r.get("median", 0) >= STEM_BENEFIT_DELTA and (r.get("wilcoxon_p") or 1) < STEM_BENEFIT_P
+             if r.get("median", 0) >= STEM_BENEFIT_DELTA and (1.0 if r.get("wilcoxon_p") is None else r["wilcoxon_p"]) < STEM_BENEFIT_P
              and r["better"] > r["worse"]]  # fmt: skip
     negative = [lv for lv, r in rows.items() if r.get("median", 0) < 0]
     need = 2 if len(levels) >= 3 else len(levels)
@@ -409,7 +423,7 @@ def render_markdown(summary: dict, decision: dict, meta: dict, checks: list[dict
           "| level (dB) | n | median change | better / worse | Wilcoxon p |", "|---|---|---|---|---|"]  # fmt: skip
     for lv, r in decision["primary"].items():
         L.append(
-            f"| {lv} | {r.get('n')} | {r.get('median'):+.3f} | {r.get('better')} / {r.get('worse')} | {r.get('wilcoxon_p')} |"
+            f"| {lv} | {r.get('n')} | {r.get('median'):+.3f} | {r.get('better')} / {r.get('worse')} | {fmt_p(r.get('wilcoxon_p'))} |"
         )
     L += ["", (f"Rule: helps at >= 2 levels with median >= +{STEM_BENEFIT_DELTA} and p < {STEM_BENEFIT_P}; "
           "does not help if no level reaches that or if the change is negative at 2+ levels; mixed otherwise."), ""]  # fmt: skip
@@ -434,7 +448,7 @@ def render_markdown(summary: dict, decision: dict, meta: dict, checks: list[dict
                 cells.append(
                     ""
                     if not st
-                    else f"{st['median']:+.3f} ({st['better']}/{st['worse']}, p={st['wilcoxon_p']})"
+                    else f"{st['median']:+.3f} ({st['better']}/{st['worse']}, p={fmt_p(st['wilcoxon_p'])})"
                 )
             L.append(
                 f"| change in onset F1 vs mix, {label} (better/worse, p) | "

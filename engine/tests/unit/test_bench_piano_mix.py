@@ -194,3 +194,19 @@ def test_mixer_rejects_wrong_level(env, monkeypatch):
     )
     with pytest.raises(RuntimeError, match="level"):
         pm.run_entry(e, piece, song, pm.entry_key(e, 1), paths, "cpu", pm.LEVELS_DB, False)
+
+
+def test_tiny_p_value_is_not_treated_as_missing():
+    """Regression: p rounded to 0.0 was falsy and made a 150/0 sweep read 'do not help'."""
+    sure = _r(0.12, 1e-20, 148, 2)
+    levels = ("0.0", "-6.0", "-12.0")
+    assert pm.decide(_summary(dict.fromkeys(levels, sure)))["verdict"] == "stems help"
+    assert pm.decide(_summary(dict.fromkeys(levels, _r(0.12, 0.0, 148, 2))))["verdict"] == (
+        "stems help"
+    )
+    assert pm.decide(_summary(dict.fromkeys(levels, _r(0.12, None, 148, 2))))["verdict"] != (
+        "stems help"
+    )
+    diffs = [0.1 + 0.001 * i for i in range(150)]
+    assert 0 < pm._wilcoxon_exact(diffs) < 1e-20
+    assert pm.fmt_p(1e-20) == "<1e-4" and pm.fmt_p(0.0123) == "0.0123"
