@@ -265,11 +265,23 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
 - **Needs:** T8a, T8c · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** `t2 run <file> --out <dir>`: ingest → separate (per T7) → `analysis.json` skeleton with detector fields empty.
 - **Done when:** one real song produces a skeleton that passes T8b's validator.
+- **Findings (T8d, 2026-11-11):** see `tasks/findings/T8d.md`.
+  - `engine/t2/pipeline.py` + `t2 run <file> --out <dir> [--force STAGE]`: stages ingest → one separation stage per ADR-007 model (`htdemucs_ft` drums+bass, `htdemucs_6s` guitar, `melband_roformer` vocals, `htdemucs` `other` → keys) → `analysis.json` skeleton. Stems are hardlinked or copied to `<out>/stems/{drums,bass,guitar,keys,vocals}.flac`. A failed model leaves its stems `failed` and the rest `ok`. 8 unit tests, no GPU.
+  - Real song: `A Day To Remember - Best Of Me` (207.9 s, single `song.opus`). Run 1: 117 s wall, cold. Run 2: 1 s wall, all 5 stages cache hits. Peak VRAM 2057 MB (`htdemucs_ft`), below ADR-007's 4.3 GB; the measurement methods probably differ (not checked).
+  - At merge, the coordinator switched `write_analysis` to T8b's `io.dump` (it now validates before writing) and resolved a `cli.py` conflict (both subcommands kept). T8d's real `analysis.json` validates with 0 errors. 257 unit tests pass.
+  - App protocol: one `stem` line per stem, then one final `done` with `command="run"`, `status` complete/partial, `failed_stems` and the `analysis` path (the runner's own `done` is turned off here).
+  - Not done: YouTube and stems-folder ingest (T14); title/artist from `song.ini` (untagged opus gives null); `--force separate.X` still hits the separation cache under `T2_DATA\songs\<sha>`; a file deleted inside a complete cache entry raises instead of being recorded as failed.
 
 ##### T8e Real-song check and timing
 - **Needs:** T8b, T8d · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
 - **Build:** run one real song through `t2 run`, validate the output, re-run and time it.
 - **Done when:** one real song validates, and a re-run finishes in under 30 s (AC6).
+- **Findings (T8e, 2026-11-11):** **PASS** on both criteria; see `tasks/findings/T8e.md`.
+  - Song: `Wolfmother - Back Round` (240.3 s, single `song.opus`, test split), output `F:\transcriber-2\out\t8e\wolfmother-back-round\`.
+  - Run 1 (cold): 124.2 s wall, status complete, 5/5 stems `ok`, peak VRAM 2216 MB. Run 2: **1.02 s wall** including `uv run` start-up, all 5 stages cache hits (AC6 < 30 s).
+  - `analysis.json` validates with 0 errors after both runs (re-checked by the coordinator). 257 unit tests pass.
+  - Not measured: stem quality by ear; AC5 (≤15 min with every detector) waits for T12. Run 2's `peak_vram_mb` is carried from the cached run, since no separation ran.
+- **T8 summary:** schema v1 (ADR-008, proposed), stage runner, validator and `t2 run` skeleton done on two real songs. ADR-008 needs Aaron's OK.
 
 ### Wave 2 (parallel)
 
