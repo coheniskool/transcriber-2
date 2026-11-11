@@ -58,18 +58,6 @@ class FakeSeparation:
         }
 
 
-@pytest.fixture(autouse=True)
-def fake_drums(monkeypatch):
-    """T10b: `detect.drums` runs in every `t2 run`; give it an empty-handed fake adapter."""
-    from t2.detect import drums
-    from t2.transcribe.drum_types import DrumResult
-
-    monkeypatch.setattr(drums, "drum_tempo", lambda stem, mix: (120.0, 0.0, "fake"))
-    monkeypatch.setattr(
-        drums, "load_adapter", lambda: lambda stem, **kw: DrumResult([], "cpu", None, 0.0)
-    )
-
-
 @pytest.fixture
 def song(tmp_path: Path) -> Path:
     p = tmp_path / "in" / "song.wav"

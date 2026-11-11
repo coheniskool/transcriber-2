@@ -12,6 +12,8 @@ from t2.schema import io
 from t2.schema.events import DrumHit, NoteFlag
 from t2.transcribe.drum_types import DrumResult
 
+REAL_LOAD_ADAPTER = drums_mod.load_adapter  # before conftest's autouse fake replaces it
+
 HITS = [
     DrumHit(0.5, 0, 100, 0.9),
     DrumHit(1.0, 1, 90, 0.8, flags=(NoteFlag.ACCENT,)),
@@ -107,7 +109,7 @@ def test_missing_adapter_module_remedy(monkeypatch):
     from t2.util.errors import StageError
 
     with pytest.raises(StageError) as e:
-        drums_mod.load_adapter()
+        REAL_LOAD_ADAPTER()
     assert e.value.remedy == "STRUM drum adapter not installed (T10a)"
 
 
