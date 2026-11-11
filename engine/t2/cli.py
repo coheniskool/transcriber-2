@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from t2 import config, models
 from t2.bench import piano_mix as bench_piano_mix
@@ -90,6 +91,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
     models.add_parser(sub)
+    run_p = sub.add_parser("run", help="ingest, separate, write the analysis.json skeleton")
+    run_p.add_argument("audio", type=Path)
+    run_p.add_argument("--out", type=Path, required=True, help="song folder to write into")
+    run_p.add_argument(
+        "--force", nargs="+", default=[], metavar="STAGE", help="re-run these stages and later ones"
+    )
+    run_p.set_defaults(func=_run)
     separate_cli.add_parser(sub)
     data_p = sub.add_parser("data", help="reference datasets and library index")
     data_sub = data_p.add_subparsers(dest="data_command", required=True)
@@ -105,6 +113,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "doctor":
         return doctor()
     return args.func(args) if hasattr(args, "func") else 2
+
+
+def _run(args: argparse.Namespace) -> int:
+    """Lazy import so `t2 doctor` never loads the separation stack."""
+    from t2.pipeline import run_song
+
+    return run_song(args.audio, args.out, tuple(args.force))
 
 
 def _list_refs(_args: argparse.Namespace) -> int:

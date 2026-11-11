@@ -165,12 +165,13 @@ def run_stages(
     *,
     force: Iterable[str] = (),
     audio_hash: str | None = None,
+    emit_done: bool = True,
 ) -> RunRecord:
     """Run stages in dependency order, using the per-song cache under `cache_root`.
 
     `force` names stages to re-run; they and everything downstream skip the cache (and
     overwrite their entries). Emits `progress` per stage and an `info` line per cache hit.
-    Never raises for a `StageError`; see `RunRecord` for the outcome (AC7 groundwork).
+    `emit_done=False` leaves the final `done` line to the caller (`t2 run`). Never raises for a `StageError`; see `RunRecord` for the outcome (AC7 groundwork).
     """
     t_run = time.perf_counter()
     ordered = order_stages(stages)
@@ -243,6 +244,8 @@ def run_stages(
         emit(type="info", stage=stage.name, status="ran", seconds=round(secs, 3))
 
     record.seconds = time.perf_counter() - t_run
+    if not emit_done:
+        return record
     summary = [
         {"stage": r.stage, "status": r.status, "hit": r.hit, "seconds": round(r.seconds, 3)}
         for r in record.stages

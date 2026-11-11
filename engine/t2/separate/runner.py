@@ -66,8 +66,13 @@ def separate_file(
     overrides: dict | None = None,
     out: Path | None = None,
     device: str = "auto",
+    announce: bool = True,
 ) -> dict:
-    """Separate audio_path with a model; returns the manifest plus cache_hit and folder."""
+    """Separate audio_path with a model; returns the manifest plus cache_hit and folder.
+
+    `announce=False` suppresses the `stem` and `done` protocol lines, for callers (`t2 run`,
+    F2.1) that emit their own so the app sees one unambiguous final `done`.
+    """
     spec = get_spec(model)
     settings = spec.resolve_settings(overrides)
     audio_hash = cache.audio_sha256(audio_path)
@@ -77,18 +82,19 @@ def separate_file(
     if cache_hit:
         emit(type="progress", stage="cache", pct=100, message="cache hit")
     else:
-        manifest = _compute(audio_path, audio_hash, spec, settings, folder, device)
+        manifest = _compute(audio_path, audio_hash, spec, settings, folder, device, announce)
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
         for stem in manifest["stems"]:
             src = cache.stem_file(folder, stem)
             shutil.copyfile(src, out / src.name)
     result = {**manifest, "cache_hit": cache_hit, "folder": str(folder)}
-    emit(type="done", command="separate", **result)
+    if announce:
+        emit(type="done", command="separate", **result)
     return result
 
 
-def _compute(audio_path, audio_hash, spec, settings, folder, device) -> dict:
+def _compute(audio_path, audio_hash, spec, settings, folder, device, announce=True) -> dict:
     import torch
 
     emit(type="progress", stage="load", pct=0, message=f"decoding {audio_path.name}")
@@ -119,7 +125,8 @@ def _compute(audio_path, audio_hash, spec, settings, folder, device) -> dict:
     (folder / cache.MANIFEST).unlink(missing_ok=True)
     for name, data in stems.items():
         write_stem(folder / f"{name}.flac", data, spec.samplerate)
-        emit(type="stem", name=name)
+        if announce:
+            emit(type="stem", name=name)
     manifest = {
         "model": spec.name,
         "settings": settings,

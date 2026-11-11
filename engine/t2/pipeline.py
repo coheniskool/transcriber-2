@@ -1,0 +1,408 @@
+"""`t2 run`: ingest, separate per stem, write the `analysis.json` skeleton (SPEC F2.1, AC5-AC7).
+
+Stages (T8c runner, cached under `<out>/.cache`):
+
+    ingest                    hash, probe and tag-read the file (local files only; YouTube and stems
+                              folders are T14)
+    separate.<model>          one stage per model ADR-007 needs, each wrapping `t2.separate.runner`
+                              (its stems cache and `gpu.lock` are reused, not reimplemented) and
+                              keeping only the stems that model supplies:
+                                htdemucs_ft -> drums, bass     htdemucs_6s -> guitar
+                                melband_roformer -> vocals     htdemucs `other` -> keys
+
+A failed model never stops the others (AC7): its stems become `failed` in the file and the rest are
+`ok`. Everything written outside the cache (`source.*`, `stems/*.flac`, `analysis.json`) happens after
+the stages, so a cache hit still leaves a complete song folder. The skeleton has every song-level and
+part field `pending` with `value=None`, each naming its default detector (ADR-008, F2.3); detector
+tasks T9-T15 fill them.
+
+Final protocol line: exactly one `done` with `command="run"` (the stage runner's and the separation
+runner's own `done` lines are suppressed here), preceded by a `stem` line per stem available.
+"""
+
+import contextlib
+import dataclasses
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from datetime import datetime
+from importlib import metadata
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import soundfile as sf
+
+from t2.emit import emit
+from t2.jobs import Outputs, RunRecord, Stage, StageContext, StageRecord, run_stages
+from t2.schema.analysis import (
+    AnalysisFile,
+    Detected,
+    Provenance,
+    RunInfo,
+    SongAnalysis,
+    Source,
+    StageTiming,
+    StemAudio,
+    StemName,
+)
+from t2.schema.events import Part
+from t2.separate import cache as sep_cache
+from t2.separate import runner
+from t2.separate.registry import get_spec
+from t2.util.errors import StageError
+
+STAGE_VERSION = "1"
+ANALYSIS_FILE = "analysis.json"
+CACHE_DIR = ".cache"
+RMS_FRAME = 2048
+
+#: ADR-007: model -> {stem we keep: that model's output name}. Order is the stage order.
+STEM_PLAN: dict[str, dict[StemName, str]] = {
+    "htdemucs_ft": {"drums": "drums", "bass": "bass"},
+    "htdemucs_6s": {"guitar": "guitar"},
+    "melband_roformer": {"vocals": "vocals"},
+    "htdemucs": {"keys": "other"},
+}
+STEM_ORDER: tuple[StemName, ...] = ("drums", "bass", "guitar", "keys", "vocals")
+
+
+def engine_version() -> str:
+    """Installed `t2` package version (`t2` has no `__version__`); "unknown" if not installed."""
+    try:
+        return metadata.version("t2")
+    except metadata.PackageNotFoundError:
+        return "unknown"
+
+
+def stage_name(model: str) -> str:
+    """Stage name of one separation model, e.g. `separate.htdemucs_ft`."""
+    return f"separate.{model}"
+
+
+def all_stage_names() -> list[str]:
+    """Every stage `t2 run` has, in order (valid `--force` values)."""
+    return ["ingest", *(stage_name(m) for m in STEM_PLAN)]
+
+
+# -- helpers -------------------------------------------------------------------------------------
+
+
+def link_or_copy(src: Path, dst: Path) -> None:
+    """Make `dst` a copy of `src`: hardlink when on one volume, else copy. No-op if identical."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        with contextlib.suppress(OSError):
+            if os.path.samefile(src, dst):
+                return
+        if dst.stat().st_size == src.stat().st_size and _sha(dst) == _sha(src):
+            return
+        dst.unlink()
+    try:
+        os.link(src, dst)
+    except OSError:
+        tmp = dst.with_name(dst.name + ".tmp")
+        shutil.copyfile(src, tmp)
+        tmp.replace(dst)
+
+
+def _sha(path: Path) -> str:
+    return sep_cache.audio_sha256(path)
+
+
+def rms_median(path: Path) -> float | None:
+    """Median RMS over non-overlapping 2048-sample frames of the mono mix of the file."""
+    data, _ = sf.read(str(path), dtype="float32", always_2d=True)
+    mono = data.mean(axis=1)
+    n = len(mono) // RMS_FRAME
+    if n == 0:
+        return None
+    frames = mono[: n * RMS_FRAME].reshape(n, RMS_FRAME).astype(np.float64)
+    return round(float(np.median(np.sqrt((frames**2).mean(axis=1)))), 6)
+
+
+def _probe(path: Path) -> tuple[float, int, int]:
+    """(duration s, sample rate, channels) via soundfile, else ffprobe."""
+    with contextlib.suppress(Exception):  # unknown container: fall through to ffprobe
+        info = sf.info(str(path))
+        return info.duration, info.samplerate, info.channels
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise StageError(
+            "ingest",
+            f"cannot read {path.name}: unsupported format and no ffprobe on PATH",
+            remedy="install ffmpeg, or convert the file to wav, flac, ogg or mp3",
+        )
+    cmd = [ffprobe, "-v", "error", "-select_streams", "a:0", "-show_entries"]
+    cmd += ["stream=sample_rate,channels:format=duration", "-of", "json", str(path)]
+    try:
+        out = json.loads(subprocess.run(cmd, check=True, capture_output=True, text=True).stdout)
+        return (
+            float(out["format"]["duration"]),
+            int(out["streams"][0]["sample_rate"]),
+            int(out["streams"][0]["channels"]),
+        )
+    except (subprocess.CalledProcessError, KeyError, IndexError, ValueError) as e:
+        raise StageError(
+            "ingest", f"cannot read {path.name}: {e}", remedy="check the file is audio"
+        ) from e
+
+
+def _tags(path: Path) -> dict[str, str | None]:
+    """title, artist, album from the file's tags; None for anything missing or unreadable."""
+    out: dict[str, str | None] = {"title": None, "artist": None, "album": None}
+    with contextlib.suppress(Exception):  # tags are a nicety, never a failure
+        import mutagen
+
+        f = mutagen.File(str(path), easy=True)
+        for key in out:
+            vals = f.tags.get(key) if f is not None and f.tags else None
+            out[key] = str(vals[0]) if vals else None
+    return out
+
+
+# -- stages --------------------------------------------------------------------------------------
+
+
+def ingest_stage() -> Stage:
+    """Probe the file: hash, duration, sample rate, channels, tags (F2.1)."""
+
+    def run(ctx: StageContext, _inputs: dict[str, Outputs]) -> Outputs:
+        duration, sr, channels = _probe(ctx.audio_path)
+        return {
+            "audio_sha256": ctx.audio_hash,
+            "duration": round(duration, 3),
+            "sample_rate": sr,
+            "channels": channels,
+            "ext": ctx.audio_path.suffix.lower(),
+            **_tags(ctx.audio_path),
+        }
+
+    return Stage("ingest", STAGE_VERSION, run)
+
+
+def separation_stage(model: str) -> Stage:
+    """Run one model through `t2.separate.runner` and keep the stems ADR-007 takes from it.
+
+    Output: model facts (device, runtime, `peak_vram_mb` for AC5) and, per kept stem, its file in
+    the stage's cache entry plus sample rate, channels, duration, `rms_median` and sha256.
+    """
+    spec = get_spec(model)
+    plan = STEM_PLAN[model]
+    name = stage_name(model)
+    settings = {"model": model, "model_settings": spec.resolve_settings(), "stems": plan}
+
+    def run(ctx: StageContext, _inputs: dict[str, Outputs]) -> Outputs:
+        try:
+            result = runner.separate_file(ctx.audio_path, model, announce=False)
+        except Exception as e:
+            raise StageError(
+                name,
+                f"{type(e).__name__}: {str(e)[:300]}",
+                remedy="run `t2 doctor`; check GPU memory and `t2 models fetch`, then re-run",
+            ) from e
+        folder = Path(result["folder"])
+        stems: dict[str, Any] = {}
+        for stem, model_stem in plan.items():
+            if model_stem not in result["stems"]:
+                raise StageError(name, f"{model} produced no {model_stem!r} stem")
+            src = sep_cache.stem_file(folder, model_stem)
+            dst = ctx.entry_dir / f"{stem}{src.suffix}"
+            link_or_copy(src, dst)
+            info = sf.info(str(dst))
+            stems[stem] = {
+                "file": dst.name,
+                "model_stem": model_stem,
+                "sample_rate": info.samplerate,
+                "channels": info.channels,
+                "duration": round(info.duration, 3),
+                "rms_median": rms_median(dst),
+                "sha256": _sha(dst),
+            }
+        return {
+            "model": model,
+            "settings": result["settings"],
+            "device": result.get("device"),
+            "fallback": result.get("fallback"),
+            "runtime_s": result.get("runtime_s"),
+            "peak_vram_mb": result.get("peak_vram_mb"),
+            "stems": stems,
+        }
+
+    return Stage(name, STAGE_VERSION, run, settings=settings, deps=("ingest",))
+
+
+def build_stages() -> list[Stage]:
+    """The `t2 run` stage list: ingest, then one separation stage per model."""
+    return [ingest_stage(), *(separation_stage(m) for m in STEM_PLAN)]
+
+
+# -- assembly ------------------------------------------------------------------------------------
+
+#: Default detector (F2.3) and the fields it reads, per song-level field (ADR-008 table).
+_SONG_DETECTORS: dict[str, tuple[str, tuple[str, ...]]] = {
+    "tuning": ("v1.tuning", ("source",)),
+    "tempo": ("strum.tempo", ("source", "stems.drums")),
+    "key": ("v1.key", ("source",)),
+    "chords": ("v1.chords.chroma", ("source",)),
+    "sections": ("strum.sections", ("source",)),
+    "lyrics": ("lrclib", ("source", "stems.vocals")),
+}
+
+#: Default detector per part, reading its stem.
+_PART_DETECTORS: dict[Part, tuple[str, StemName]] = {
+    "drums": ("strum.drums", "drums"),
+    "guitar": ("strum.guitar", "guitar"),
+    "bass": ("strum.bass", "bass"),
+    "keys": ("v1.piano", "keys"),
+    "vocals": ("strum.vocals", "vocals"),
+}
+
+
+def _pending(detector: str, inputs: tuple[str, ...]) -> Detected[Any]:
+    return Detected(by=Provenance(detector=detector, inputs=inputs))
+
+
+def _stem_field(name: StemName, model: str, rec: StageRecord | None) -> Detected[StemAudio]:
+    """The `stems.<name>` field from its model stage's record."""
+    by = Provenance(
+        detector=f"separation.{model}",
+        version=engine_version(),
+        settings=dict(rec.outputs["settings"]) if rec and rec.outputs else {},
+        inputs=("source",),
+    )
+    if rec is None or rec.status != "ok" or rec.outputs is None:
+        status = rec.status if rec and rec.status in ("failed", "skipped") else "failed"
+        return Detected(
+            by=by,
+            status=status,
+            error=(rec.error if rec else "") or "stage did not run",
+            remedy=(rec.remedy if rec else "") or None,
+        )
+    s = rec.outputs["stems"][name]
+    audio = StemAudio(
+        path=f"stems/{s['file']}",
+        model=model,
+        model_stem=s["model_stem"],
+        sample_rate=s["sample_rate"],
+        channels=s["channels"],
+        duration=s["duration"],
+        rms_median=s["rms_median"],
+        sha256=s["sha256"],
+    )
+    return Detected(by=by, status="ok", value=audio)
+
+
+def assemble(
+    uri: str, record: RunRecord, ingest: Outputs, *, seconds: float, source_path: str
+) -> AnalysisFile:
+    """Build the `AnalysisFile` skeleton from the stage records (ADR-008, F2.2)."""
+    source = Source(
+        kind="file",
+        uri=uri,
+        audio_sha256=ingest["audio_sha256"],
+        duration=ingest["duration"],
+        sample_rate=ingest["sample_rate"],
+        channels=ingest["channels"],
+        audio_path=source_path,
+        title=ingest.get("title"),
+        artist=ingest.get("artist"),
+        album=ingest.get("album"),
+    )
+    stems: dict[StemName, Detected[StemAudio]] = {}
+    for model, plan in STEM_PLAN.items():
+        rec = next((r for r in record.stages if r.stage == stage_name(model)), None)
+        for stem in plan:
+            stems[stem] = _stem_field(stem, model, rec)
+    stems = {k: stems[k] for k in STEM_ORDER if k in stems}
+    song = SongAnalysis(**{k: _pending(d, i) for k, (d, i) in _SONG_DETECTORS.items()})
+    parts = {p: _pending(d, (f"stems.{s}",)) for p, (d, s) in _PART_DETECTORS.items()}
+    outs = [r.outputs for r in record.stages if r.outputs and "peak_vram_mb" in r.outputs]
+    peaks = [o["peak_vram_mb"] for o in outs if o["peak_vram_mb"] is not None]
+    device = "cuda" if any(o.get("device") == "cuda" for o in outs) else "cpu"
+    timings = [
+        StageTiming(
+            r.stage, r.key, r.status, r.hit, round(r.seconds, 3), r.error or None, r.remedy or None
+        )
+        for r in record.stages
+    ]
+    run = RunInfo(
+        engine_version=engine_version(),
+        created_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+        device=device,
+        seconds=round(seconds, 3),
+        peak_vram_mb=max(peaks) if peaks else None,
+        stages=timings,
+    )
+    return AnalysisFile(source=source, song=song, run=run, stems=stems, parts=parts, review=[])
+
+
+def write_analysis(af: AnalysisFile, path: Path) -> None:
+    """Write `analysis.json` atomically (temp file, then replace); ADR-008 item 8."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(dataclasses.asdict(af), indent=2)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        Path(tmp).replace(path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+
+
+# -- entry point ---------------------------------------------------------------------------------
+
+
+def run_song(audio: Path, out: Path, force: tuple[str, ...] = ()) -> int:
+    """Run the pipeline on one local file; returns the process exit code.
+
+    Writes `<out>/source.<ext>`, `<out>/stems/<stem>.flac` and `<out>/analysis.json`. Exit 0 when
+    the file was written (even if some stems failed, AC7); 1 when it could not be (missing file,
+    unreadable audio). Emits progress, a `stem` per stem available, then one `done`.
+    """
+    t0 = time.perf_counter()
+    if not audio.is_file():
+        emit(type="error", message=f"audio file not found: {audio}")
+        return 1
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        record = run_stages(build_stages(), audio, out / CACHE_DIR, force=force, emit_done=False)
+    except ValueError as e:  # unknown --force name
+        emit(type="error", message=str(e))
+        return 1
+    ing = record.get("ingest")
+    if ing.status != "ok" or ing.outputs is None:
+        return 1  # run_stages already emitted the error line
+
+    source_rel = f"source{ing.outputs['ext']}"
+    link_or_copy(audio, out / source_rel)
+    af = assemble(
+        str(audio), record, ing.outputs, seconds=time.perf_counter() - t0, source_path=source_rel
+    )
+    for name, field in af.stems.items():
+        if field.status != "ok" or field.value is None:
+            continue
+        rec = record.get(stage_name(field.value.model or ""))
+        src = out / CACHE_DIR / rec.stage / rec.key / Path(field.value.path).name
+        link_or_copy(src, out / field.value.path)
+        emit(type="stem", name=name, path=field.value.path, model=field.value.model, cached=rec.hit)
+    target = out / ANALYSIS_FILE
+    write_analysis(af, target)
+    failed = sorted(n for n, f in af.stems.items() if f.status != "ok")
+    emit(
+        type="done",
+        command="run",
+        analysis=str(target),
+        status="partial" if failed else "complete",
+        failed_stems=failed,
+        seconds=round(time.perf_counter() - t0, 3),
+        stages=[
+            {"stage": r.stage, "status": r.status, "hit": r.hit, "seconds": round(r.seconds, 3)}
+            for r in record.stages
+        ],
+    )
+    return 0
