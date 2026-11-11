@@ -1,0 +1,113 @@
+"""Unit tests for the `detect.drums` stage (T10b): fake adapter, no GPU."""
+
+import json
+from pathlib import Path
+
+import pytest
+from test_run_pipeline import FakeSeparation, lines, run, song  # noqa: F401
+
+from t2 import pipeline
+from t2.detect import drums as drums_mod
+from t2.schema import io
+from t2.schema.events import DrumHit, NoteFlag
+from t2.transcribe.drum_types import DrumResult
+
+HITS = [
+    DrumHit(0.5, 0, 100, 0.9),
+    DrumHit(1.0, 1, 90, 0.8, flags=(NoteFlag.ACCENT,)),
+    DrumHit(1.5, 2, None, None, cymbal=True),
+]
+
+
+class FakeAdapter:
+    def __init__(self, fail: Exception | None = None):
+        self.calls: list[dict] = []
+        self.fail = fail
+
+    def __call__(self, stem: Path, *, tempo_bpm, phase_offset_ms, device):
+        assert stem.is_file() and stem.name.startswith("drums")
+        self.calls.append(
+            {"tempo_bpm": tempo_bpm, "phase_offset_ms": phase_offset_ms, "device": device}
+        )
+        if self.fail:
+            raise self.fail
+        return DrumResult(list(HITS), "cuda", 2500.0, 0.2)
+
+
+def fake_tempo(stem):
+    return 120.0, 12.5, "fake"
+
+
+def wire(monkeypatch, adapter):
+    monkeypatch.setattr(drums_mod, "load_adapter", lambda: adapter)
+    monkeypatch.setattr(drums_mod, "drum_tempo", fake_tempo)
+
+
+def analysis(out):
+    return json.loads((out / "analysis.json").read_text(encoding="utf-8"))
+
+
+def test_drums_filled_and_valid(song, tmp_path, monkeypatch, capsys):  # noqa: F811
+    ad = FakeAdapter()
+    wire(monkeypatch, ad)
+    out = tmp_path / "out"
+    assert run(song, out, monkeypatch, FakeSeparation(tmp_path / "sep")) == 0
+    d = analysis(out)
+    assert io.validate(d) == []
+    f = d["parts"]["drums"]
+    assert f["status"] == "ok" and f["by"]["detector"] == "strum.drums"
+    assert f["by"]["settings"]["tempo_source"] == "fake"
+    assert len(f["value"]["hits"]) == 3
+    assert f["value"]["hits"][1]["flags"] == ["accent"]
+    assert ad.calls == [{"tempo_bpm": 120.0, "phase_offset_ms": 12.5, "device": "auto"}]
+    assert d["run"]["peak_vram_mb"] >= 2500.0
+    assert pipeline.all_stage_names()[-1] == "detect.drums"
+    assert f["value"]["hits"][2]["cymbal"] is True
+
+
+def test_second_run_is_cached(song, tmp_path, monkeypatch, capsys):  # noqa: F811
+    ad = FakeAdapter()
+    wire(monkeypatch, ad)
+    out = tmp_path / "out"
+    fake = FakeSeparation(tmp_path / "sep")
+    run(song, out, monkeypatch, fake)
+    run(song, out, monkeypatch, fake)
+    assert len(ad.calls) == 1
+    assert analysis(out)["parts"]["drums"]["status"] == "ok"
+
+
+def test_adapter_failure_isolated(song, tmp_path, monkeypatch, capsys):  # noqa: F811
+    wire(monkeypatch, FakeAdapter(fail=RuntimeError("boom")))
+    out = tmp_path / "out"
+    assert run(song, out, monkeypatch, FakeSeparation(tmp_path / "sep")) == 0
+    d = analysis(out)
+    assert io.validate(d) == []
+    f = d["parts"]["drums"]
+    assert f["status"] == "failed" and "boom" in f["error"] and f["remedy"]
+    assert all(s["status"] == "ok" for s in d["stems"].values())
+    assert {s["stage"]: s["status"] for s in d["run"]["stages"]}["detect.drums"] == "failed"
+
+
+def test_missing_adapter_and_tempo_default(song, tmp_path, monkeypatch, capsys):  # noqa: F811
+    # No injection: the default tempo source raises NotImplementedError -> failed, others fine.
+    out = tmp_path / "out"
+    assert run(song, out, monkeypatch, FakeSeparation(tmp_path / "sep")) == 0
+    f = analysis(out)["parts"]["drums"]
+    assert f["status"] == "failed" and f["remedy"]
+
+
+def test_missing_adapter_module_remedy(monkeypatch):
+    monkeypatch.setattr(drums_mod, "ADAPTER_MODULE", "t2.transcribe._no_such_adapter")
+    from t2.util.errors import StageError
+
+    with pytest.raises(StageError) as e:
+        drums_mod.load_adapter()
+    assert e.value.remedy == "STRUM drum adapter not installed (T10a)"
+
+
+def test_drums_skipped_when_separation_fails(song, tmp_path, monkeypatch, capsys):  # noqa: F811
+    wire(monkeypatch, FakeAdapter())
+    out = tmp_path / "out"
+    run(song, out, monkeypatch, FakeSeparation(tmp_path / "sep", fail=("htdemucs_ft",)))
+    f = analysis(out)["parts"]["drums"]
+    assert f["status"] == "skipped" and f["value"] is None
