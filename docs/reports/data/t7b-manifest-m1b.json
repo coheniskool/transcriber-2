@@ -1,0 +1,1515 @@
+{
+  "version": 1,
+  "seed": 20261110,
+  "pieces_wanted": 150,
+  "levels": [
+    0.0,
+    -6.0,
+    -12.0
+  ],
+  "entries": [
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_07_R1_2015_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in G-sharp Minor, WTC I, BWV 863",
+      "start": 123.77,
+      "backing_song": "Songs/Oasis - The Nature Of Reality",
+      "backing_start": 36.67,
+      "backing_notes_per_s": 0.3,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_02_7_10_13_Group_MID--AUDIO_12_R3_2013_wav--2",
+      "composer": "Franz Schubert",
+      "title": "Sonata in A Major, Op. 120, I. Allegro moderato",
+      "start": 119.29,
+      "backing_song": "Songs/Disturbed - Innocence",
+      "backing_start": 109.61,
+      "backing_notes_per_s": 1.783,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_04_R2_2008_01-04_ORIG_MID--AUDIO_04_R2_2008_wav--3",
+      "composer": "Franz Schubert",
+      "title": "Impromptu Op. 90 No. 4 in A-flat Major",
+      "start": 40.82,
+      "backing_song": "Songs/Megadeth - Public Enemy No. 1 (2x Bass Pedal Expert+)",
+      "backing_start": 127.55,
+      "backing_notes_per_s": 0.267,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_16_R2_2009_01_ORIG_MID--AUDIO_16_R2_2009_16_R2_2009_01_WAV",
+      "composer": "Franz Schubert",
+      "title": "Sonata in C Major, D840",
+      "start": 397.98,
+      "backing_song": "Songs/Nirvana - You Know You're Right",
+      "backing_start": 133.8,
+      "backing_notes_per_s": 0.483,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_071_PIANO071_MID--AUDIO-split_07-08-17_Piano-e_1-04_wav--2",
+      "composer": "Franz Schubert",
+      "title": "Sonata in A Major, D. 664, I. Allegro moderato",
+      "start": 106.09,
+      "backing_song": "Songs/Avenged Sevenfold - Critical Acclaim (2x Bass Pedal Expert+)",
+      "backing_start": 239.84,
+      "backing_notes_per_s": 0.0,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_05_R1_2008_01-04_ORIG_MID--AUDIO_05_R1_2008_wav--4",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etude-Tableaux Op. 39 No. 5 in E-flat Minor",
+      "start": 176.3,
+      "backing_song": "Songs/The White Stripes - You Don't Know What Love Is (You Just Do as You're Told)",
+      "backing_start": 63.27,
+      "backing_notes_per_s": 1.783,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_17_R1_2009_01-03_ORIG_MID--AUDIO_17_R1_2009_17_R1_2009_02_WAV",
+      "composer": "Richard Wagner / Franz Liszt",
+      "title": "Isolde's Liebestod",
+      "start": 59.71,
+      "backing_song": "Songs/Mayday Parade - Jamie All Over",
+      "backing_start": 97.14,
+      "backing_notes_per_s": 0.917,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_04-05_R1_2014_MID--AUDIO_04_R1_2014_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 18 in E-flat Major, Op. 31, No. 3 (Complete)",
+      "start": 439.67,
+      "backing_song": "Songs/Serianna - Inheritors (2x Bass Pedal Expert+)",
+      "backing_start": 180.25,
+      "backing_notes_per_s": 1.0,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_06_R1_2015_wav--6",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Etude Op. 10 No. 12",
+      "start": 51.85,
+      "backing_song": "Songs/Anthrax - Madhouse (Live) (2x Bass Pedal Expert+)",
+      "backing_start": 44.09,
+      "backing_notes_per_s": 0.133,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_02_R1_2011_MID--AUDIO_R1-D1_10_Track10_wav",
+      "composer": "Franz Liszt",
+      "title": "Concert Etude No. 2, \"Gnomenreigen\", S. 145/2",
+      "start": 20.22,
+      "backing_song": "Songs/The Cars - You're All I've Got Tonight",
+      "backing_start": 142.43,
+      "backing_notes_per_s": 1.8,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_18_R1_2011_MID--AUDIO_R1-D7_07_Track07_wav",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in D Major, WTC I, BWV 850",
+      "start": 46.94,
+      "backing_song": "Songs/Iron Maiden - The Trooper",
+      "backing_start": 58.3,
+      "backing_notes_per_s": 2.883,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_01-03_R1_2014_MID--AUDIO_01_R1_2014_wav--2",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata in A Major, K. 208",
+      "start": 73.62,
+      "backing_song": "Songs/All Shall Perish - Spineless (2x Bass Pedal Expert+)",
+      "backing_start": 62.72,
+      "backing_notes_per_s": 0.283,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_11_R1_2009_06-09_ORIG_MID--AUDIO_11_R1_2009_11_R1_2009_07_WAV",
+      "composer": "Alexander Scriabin",
+      "title": "Entragete, Op.63",
+      "start": 17.71,
+      "backing_song": "Songs/Foreigner - Double Vision",
+      "backing_start": 55.48,
+      "backing_notes_per_s": 1.35,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_046_PIANO046_MID--AUDIO-split_07-06-17_Piano-e_2-02_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 16 Op. 31 No. 1 in G Major, I. Allegro vivace",
+      "start": 111.04,
+      "backing_song": "Songs/Coelacanths - Apocalypse for Breakfast",
+      "backing_start": 34.56,
+      "backing_notes_per_s": 1.067,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R2_D2-19-21-22_mid--AUDIO-from_mp3_19_R2_2015_wav--3",
+      "composer": "Franz Schubert",
+      "title": "Impromptu Op. 90 No. 4 in A-flat Major",
+      "start": 87.04,
+      "backing_song": "Songs/Bon Jovi - You Give Love a Bad Name",
+      "backing_start": 124.18,
+      "backing_notes_per_s": 1.05,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_16_R2_2009_01_ORIG_MID--AUDIO_16_R2_2009_16_R2_2009_04_WAV",
+      "composer": "Franz Schubert",
+      "title": "Sonata in C Major, D843",
+      "start": 169.62,
+      "backing_song": "Songs/Drivin' N' Cryin' - I See Georgia",
+      "backing_start": 147.3,
+      "backing_notes_per_s": 0.633,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_17_R2_2008_01-04_ORIG_MID--AUDIO_17_R2_2008_wav--1",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Nocturne in F-sharp Major, Op. 15, No. 2",
+      "start": 110.81,
+      "backing_song": "Songs/30 Seconds to Mars - Kings and Queens (Harmonix)",
+      "backing_start": 226.12,
+      "backing_notes_per_s": 0.433,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_02_R1_2015_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in  F-sharp Major, WTC I , BWV 858",
+      "start": 57.48,
+      "backing_song": "Songs/The Fury - Beauty Queen (2x Bass Pedal Expert+)",
+      "backing_start": 35.19,
+      "backing_notes_per_s": 1.45,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_19_R1_2013_wav--2",
+      "composer": "Joseph Haydn",
+      "title": "Sonata in C Minor, Hob. XVI:20, 1st mov.",
+      "start": 46.79,
+      "backing_song": "Songs/The Jimi Hendrix Experience - She's So Fine",
+      "backing_start": 74.58,
+      "backing_notes_per_s": 0.433,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_080_PIANO080_MID--AUDIO-split_07-09-17_Piano-e_1-06_wav--3",
+      "composer": "Franz Schubert",
+      "title": "Fantasia in C Major, \"Wanderer\", D. 760",
+      "start": 755.93,
+      "backing_song": "Songs/Papa Roach - Last Resort",
+      "backing_start": 130.04,
+      "backing_notes_per_s": 1.167,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_11_R1_2009_01-05_ORIG_MID--AUDIO_11_R1_2009_11_R1_2009_04_WAV",
+      "composer": "Claude Debussy",
+      "title": "Etude \"Pour les accords\"",
+      "start": 68.95,
+      "backing_song": "Songs/Pantera - 5 Minutes Alone (2x Bass Pedal Expert+)",
+      "backing_start": 203.49,
+      "backing_notes_per_s": 0.0,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_065_PIANO065_MID--AUDIO-split_07-07-17_Piano-e_3-01_wav--3",
+      "composer": "Franz Liszt",
+      "title": "\u00c9tudes d'ex\u00e9cution transcendante, No. 10 in F Minor, S.139/10",
+      "start": 31.37,
+      "backing_song": "Songs/Alien Downlink - Heavy Plastic",
+      "backing_start": 95.32,
+      "backing_notes_per_s": 2.783,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_052_PIANO052_MID--AUDIO-split_07-06-17_Piano-e_3-03_wav--3",
+      "composer": "Wolfgang Amadeus Mozart",
+      "title": "Sonata in B-flat Major, K. 333, I. Allegro",
+      "start": 24.89,
+      "backing_song": "Songs/Metallica - Ride the Lightning (6 Fret)",
+      "backing_start": 279.85,
+      "backing_notes_per_s": 0.483,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_09_R1_2008_01-05_ORIG_MID--AUDIO_09_R1_2008_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 18 in E-flat Major, Op. 31 No. 3, First Movement",
+      "start": 74.63,
+      "backing_song": "Songs/Avenged Sevenfold - Unholy Confessions (2x Bass Pedal Expert+)",
+      "backing_start": 92.1,
+      "backing_notes_per_s": 0.85,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_19_R1_2011_MID--AUDIO_R1-D7_15_Track15_wav",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Rondo in C Minor, Op. 1",
+      "start": 185.89,
+      "backing_song": "Songs/Single White Infidel - What's Left of the Right Brain",
+      "backing_start": 66.32,
+      "backing_notes_per_s": 0.717,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_17_R1_2015_wav--3",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etude-Tableau in E-flat Minor, op. 39 No. 5",
+      "start": 196.61,
+      "backing_song": "Songs/Between the Buried and Me - Obfuscation (2x Bass Pedal Expert+)",
+      "backing_start": 106.37,
+      "backing_notes_per_s": 0.783,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_19-20-21_R2_2014_MID--AUDIO_20_R2_2014_wav",
+      "composer": "Franz Schubert",
+      "title": "Sonata in C major, D. 840 (Complete)",
+      "start": 286.38,
+      "backing_song": "Songs/No Doubt - It's My Life",
+      "backing_start": 56.85,
+      "backing_notes_per_s": 1.717,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_11_R1_2013_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in D-sharp Minor, WTC II, BWV 877",
+      "start": 237.92,
+      "backing_song": "Songs/James Gang - Funk #49",
+      "backing_start": 95.67,
+      "backing_notes_per_s": 1.367,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2018/MIDI-Unprocessed_Recital9-11_MID--AUDIO_09_R1_2018_wav--2",
+      "composer": "Franz Schubert / Franz Liszt",
+      "title": "Gretchen am Spinnrade",
+      "start": 113.11,
+      "backing_song": "Songs/Wargasm - Engine (2x Bass Pedal Expert+)",
+      "backing_start": 83.28,
+      "backing_notes_per_s": 0.167,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_23_R3_2011_MID--AUDIO_R3-D8_04_Track04_wav",
+      "composer": "Robert Schumann",
+      "title": "Romances Op. 28, Nos. 2 and 3",
+      "start": 29.66,
+      "backing_song": "Songs/Pantera - Walk (2x Bass Pedal Expert+)",
+      "backing_start": 228.33,
+      "backing_notes_per_s": 0.917,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_16_R1_2015_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 5 in C Minor, Op. 10 No. 1, I. Allegro molto e con brio",
+      "start": 96.11,
+      "backing_song": "Songs/All Shall Perish - Embrace the Curse (2x Bass Pedal Expert+)",
+      "backing_start": 86.79,
+      "backing_notes_per_s": 1.5,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_7_13_Group__MID--AUDIO_11_R1_2013_wav--4",
+      "composer": "Franz Liszt",
+      "title": "Transcendental Etude No. 8 \"Wilde Jagd\"",
+      "start": 217.01,
+      "backing_song": "Songs/Wolfmother - New Moon Rising",
+      "backing_start": 133.47,
+      "backing_notes_per_s": 0.933,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_8_13_Group__MID--AUDIO_07_R2_2013_wav--2",
+      "composer": "Franz Schubert",
+      "title": "Moment Musical Op. 94 No. 4 in C-sharp Minor, D780",
+      "start": 333.87,
+      "backing_song": "Songs/RIBS - Alarms",
+      "backing_start": 105.69,
+      "backing_notes_per_s": 0.35,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_18_R1_2004_01-02_ORIG_MID--AUDIO_18_R1_2004_05_Track05_wav",
+      "composer": "Franz Schubert / Franz Liszt",
+      "title": "Song Transcriptions: Aufenthalt, Gretchen am Spinnrade, Standchen von Shakespeare, Der Erlkonig",
+      "start": 56.15,
+      "backing_song": "Songs/Of Mice & Men - Those in Glass Houses (2x Bass Pedal Expert+)",
+      "backing_start": 23.6,
+      "backing_notes_per_s": 1.85,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D2-13-20_mid--AUDIO-from_mp3_15_R1_2015_wav--4",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Valse brillante No. 1 in A-flat Major, Op. 34",
+      "start": 221.78,
+      "backing_song": "Songs/Standing Shadows - Circus Freak",
+      "backing_start": 96.75,
+      "backing_notes_per_s": 2.017,
+      "redraws": 3
+    },
+    {
+      "piece_id": "2018/MIDI-Unprocessed_Recital9-11_MID--AUDIO_09_R1_2018_wav--5",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata in D Minor, K. 213",
+      "start": 17.18,
+      "backing_song": "Songs/Stone Temple Pilots - Big Empty",
+      "backing_start": 55.1,
+      "backing_notes_per_s": 1.517,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_059_PIANO059_MID--AUDIO-split_07-07-17_Piano-e_2-03_wav--4",
+      "composer": "Felix Mendelssohn",
+      "title": "Fantasy in F-sharp Minor, Op. 28 (Complete)",
+      "start": 269.38,
+      "backing_song": "Songs/The Stanleys - Kid's Gonna Rock",
+      "backing_start": 93.07,
+      "backing_notes_per_s": 2.9,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_19_R1_2004_01-02_ORIG_MID--AUDIO_19_R1_2004_02_Track02_wav",
+      "composer": "Joseph Haydn",
+      "title": "Sonata in D Major, Hob. XVI:24",
+      "start": 162.15,
+      "backing_song": "Songs/Seether - Remedy",
+      "backing_start": 95.69,
+      "backing_notes_per_s": 0.65,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_01-03_R1_2014_MID--AUDIO_03_R1_2014_wav--4",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Nocturne in B Major, Op. 9, No. 3",
+      "start": 186.95,
+      "backing_song": "Songs/Impaled - The Last Gasp (2x Bass Pedal Expert+)",
+      "backing_start": 25.58,
+      "backing_notes_per_s": 0.233,
+      "redraws": 3
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_24_R1_2011_MID--AUDIO_R1-D9_11_Track11_wav",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Etudes Op. 10 Nos. 9",
+      "start": 21.86,
+      "backing_song": "Songs/In This Moment - Forever (2x Bass Pedal Expert+)",
+      "backing_start": 84.65,
+      "backing_notes_per_s": 1.883,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_06_R1_2015_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 16 in G Major, Op. 31 No. 1, I. and II. ",
+      "start": 392.73,
+      "backing_song": "Songs/Oasis - Soldier On",
+      "backing_start": 14.28,
+      "backing_notes_per_s": 1.25,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_17_R1_2008_01-04_ORIG_MID--AUDIO_17_R1_2008_wav--3",
+      "composer": "Franz Liszt",
+      "title": "Concert Etude \"Waldesrauschen\"",
+      "start": 80.19,
+      "backing_song": "Songs/Chevelle - Send the Pain Below",
+      "backing_start": 141.05,
+      "backing_notes_per_s": 2.1,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_075_PIANO075_MID--AUDIO-split_07-08-17_Piano-e_2-06_wav--3",
+      "composer": "Franz Liszt",
+      "title": "Tristan and Isolde - Liebestod, S.447",
+      "start": 158.38,
+      "backing_song": "Songs/30 Seconds to Mars - From Yesterday (Neversoft)",
+      "backing_start": 104.03,
+      "backing_notes_per_s": 0.617,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_02_7_6_13_Group__MID--AUDIO_08_R1_2013_wav--5",
+      "composer": "Franz Liszt",
+      "title": "Concert Etude No. 2 \"Gnomenreigen\"",
+      "start": 52.62,
+      "backing_song": "Songs/Metallica - Fight Fire with Fire",
+      "backing_start": 148.92,
+      "backing_notes_per_s": 0.267,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_03_R1_2006_01-05_ORIG_MID--AUDIO_03_R1_2006_04_Track04_wav",
+      "composer": "Claude Debussy",
+      "title": "SuiteBergamasque",
+      "start": 651.83,
+      "backing_song": "Songs/Ben Harper and Relentless7 - Shimmer & Shine",
+      "backing_start": 62.31,
+      "backing_notes_per_s": 2.667,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-9-12_mid--AUDIO-from_mp3_11_R1_2015_wav--3",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Etude Op. 10 No. 12",
+      "start": 35.32,
+      "backing_song": "Songs/Arsis - We Are the Nightmare (2x Bass Pedal Expert+)",
+      "backing_start": 34.52,
+      "backing_notes_per_s": 0.783,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_08_R1_2009_01-04_ORIG_MID--AUDIO_08_R1_2009_08_R1_2009_04_WAV",
+      "composer": "Franz Schubert",
+      "title": "\"Erlkoenig\"",
+      "start": 161.17,
+      "backing_song": "Songs/Wolfmother - Sundial",
+      "backing_start": 143.18,
+      "backing_notes_per_s": 0.45,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_10_R2_2008_01-05_ORIG_MID--AUDIO_10_R2_2008_wav--1",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata in D Minor, K. 9 L. 413",
+      "start": 18.15,
+      "backing_song": "Songs/Glasvegas - Geraldine",
+      "backing_start": 47.09,
+      "backing_notes_per_s": 2.3,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_12_R3_2008_01-04_ORIG_MID--AUDIO_12_R3_2008_wav--3",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Prelude Op. 23 No. 6 in E-flat Major",
+      "start": 44.25,
+      "backing_song": "Songs/The Story Changes - New Ground",
+      "backing_start": 30.54,
+      "backing_notes_per_s": 0.567,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_10_R2_2008_01-05_ORIG_MID--AUDIO_10_R2_2008_wav--2",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata in D Major, K. 96 L. 465",
+      "start": 13.91,
+      "backing_song": "Songs/Scum of the Earth - Bombshell from Hell",
+      "backing_start": 114.31,
+      "backing_notes_per_s": 0.1,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_14_R1_2008_01-05_ORIG_MID--AUDIO_14_R1_2008_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in D major, WTC I",
+      "start": 50.5,
+      "backing_song": "Songs/KISS - Rock and Roll All Nite (Live)",
+      "backing_start": 81.1,
+      "backing_notes_per_s": 1.517,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_04_R1_2011_MID--AUDIO_R1-D2_03_Track03_wav",
+      "composer": "Joseph Haydn",
+      "title": "Sonata E-Flat Major, Hob. XVI:49, First Movement",
+      "start": 216.81,
+      "backing_song": "Songs/Stone Temple Pilots - Trippin' on a Hole in a Paper Heart",
+      "backing_start": 35.21,
+      "backing_notes_per_s": 0.933,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_22_R2_2011_MID--AUDIO_R2-D5_11_Track11_wav",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise Op. 53 in A-flat Major",
+      "start": 51.89,
+      "backing_song": "Songs/Arsis - We Are the Nightmare (2x Bass Pedal Expert+)",
+      "backing_start": 121.59,
+      "backing_notes_per_s": 0.483,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_03_7_8_13_Group__MID--AUDIO_19_R2_2013_wav--4",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise Op. 53 in A-flat Major",
+      "start": 81.31,
+      "backing_song": "Songs/Oasis - Soldier On",
+      "backing_start": 169.17,
+      "backing_notes_per_s": 2.7,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_17_R1_2009_01-03_ORIG_MID--AUDIO_17_R1_2009_17_R1_2009_01_WAV",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata in E Major, Op. 14, No. 1",
+      "start": 333.07,
+      "backing_song": "Songs/M\u00f6tley Cr\u00fce - Rattlesnake Shake",
+      "backing_start": 71.38,
+      "backing_notes_per_s": 0.133,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_02_7_6_13_Group__MID--AUDIO_08_R1_2013_wav--4",
+      "composer": "Franz Liszt",
+      "title": "Au bord d'une source",
+      "start": 82.02,
+      "backing_song": "Songs/Johnny Cooper - Don't Feel Like That Anymore (RB3 version)",
+      "backing_start": 165.68,
+      "backing_notes_per_s": 2.9,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_04_R3_2008_01-07_ORIG_MID--AUDIO_04_R3_2008_wav--6",
+      "composer": "Franz Liszt",
+      "title": "Transcendental Etude No. 10 in F Minor \"Appassionata\"",
+      "start": 177.29,
+      "backing_song": "Songs/Rishloo - Weevil Bride (2x Bass Pedal Expert+)",
+      "backing_start": 242.25,
+      "backing_notes_per_s": 0.233,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_16_R2_2009_01_ORIG_MID--AUDIO_16_R2_2009_16_R2_2009_02_WAV",
+      "composer": "Franz Schubert",
+      "title": "Sonata in C Major, D841",
+      "start": 365.06,
+      "backing_song": "Songs/August Burns Red - Marianas Trench (2x Bass Pedal Expert+)",
+      "backing_start": 163.56,
+      "backing_notes_per_s": 0.067,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_20_R1_2009_01-05_ORIG_MID--AUDIO_20_R1_2009_20_R1_2009_02_WAV",
+      "composer": "Robert Schumann",
+      "title": "Toccata in C, Op. 7",
+      "start": 73.39,
+      "backing_song": "Songs/Green Day - Wake Me Up When September Ends",
+      "backing_start": 120.51,
+      "backing_notes_per_s": 1.2,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_05_R1_2015_wav--4",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Etude Op. 10 No. 12",
+      "start": 12.75,
+      "backing_song": "Songs/Wounded Soul - Rx",
+      "backing_start": 156.78,
+      "backing_notes_per_s": 2.8,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_14-15_R1_2014_MID--AUDIO_15_R1_2014_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Rondo, Op. 129",
+      "start": 44.56,
+      "backing_song": "Songs/Tutankamon - Starting to Appreciate",
+      "backing_start": 102.3,
+      "backing_notes_per_s": 0.55,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_057_PIANO057_MID--AUDIO-split_07-07-17_Piano-e_1-07_wav--3",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Nocturne in C-sharp Minor, Op. 27 No. 1",
+      "start": 213.19,
+      "backing_song": "Songs/Madlife - Everyone",
+      "backing_start": 88.88,
+      "backing_notes_per_s": 0.667,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_01_R1_2006_01-09_ORIG_MID--AUDIO_01_R1_2006_04_Track04_wav",
+      "composer": "Alexander Scriabin",
+      "title": "Sonata No. 9",
+      "start": 245.91,
+      "backing_song": "Songs/My Ruin - Highly Explosive",
+      "backing_start": 12.01,
+      "backing_notes_per_s": 1.867,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_11_R1_2011_MID--AUDIO_R1-D4_07_Track07_wav",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fuge in G-sharp Minor, WTC I, BWV 863",
+      "start": 85.87,
+      "backing_song": "Songs/Taking Back Sunday - Liar (It Takes One to Know One)",
+      "backing_start": 123.19,
+      "backing_notes_per_s": 2.883,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_04_R3_2008_01-07_ORIG_MID--AUDIO_04_R3_2008_wav--7",
+      "composer": "Franz Liszt",
+      "title": "Transcendental Etude No. 11 \"Harmonies du Soir\"",
+      "start": 279.51,
+      "backing_song": "Songs/IDLEMINE - Circus",
+      "backing_start": 107.72,
+      "backing_notes_per_s": 2.983,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_07_R1_2009_01-03_ORIG_MID--AUDIO_07_R1_2009_07_R1_2009_03_WAV",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise-Fantasie, Op. 61",
+      "start": 294.8,
+      "backing_song": "Songs/Underoath - Writing on the Walls",
+      "backing_start": 42.0,
+      "backing_notes_per_s": 0.933,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_04_R1_2004_03-05_ORIG_MID--AUDIO_04_R1_2004_06_Track06_wav",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata, K239",
+      "start": 34.03,
+      "backing_song": "Songs/Matter in the Medium - Persistence of Vision (2x Bass Pedal Expert+)",
+      "backing_start": 190.11,
+      "backing_notes_per_s": 0.767,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_14_R1_2008_01-05_ORIG_MID--AUDIO_14_R1_2008_wav--3",
+      "composer": "Franz Liszt",
+      "title": "Concert Etude \"Gnomenreigen\"",
+      "start": 78.68,
+      "backing_song": "Songs/Glass Hammer - Hyperbole (2x Bass Pedal Expert+)",
+      "backing_start": 85.85,
+      "backing_notes_per_s": 1.767,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_12_R1_2006_01-08_ORIG_MID--AUDIO_12_R1_2006_07_Track07_wav",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etudes-Tableaux",
+      "start": 27.4,
+      "backing_song": "Songs/Metallica - Suicide And Redemption J.H",
+      "backing_start": 217.59,
+      "backing_notes_per_s": 0.267,
+      "redraws": 3
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_11_R1_2009_06-09_ORIG_MID--AUDIO_11_R1_2009_11_R1_2009_08_WAV",
+      "composer": "Alexander Scriabin",
+      "title": "Sonata No. 9, Op. 68",
+      "start": 23.46,
+      "backing_song": "Songs/Testament - Electric Crown",
+      "backing_start": 174.04,
+      "backing_notes_per_s": 0.417,
+      "redraws": 6
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_05_R1_2008_01-04_ORIG_MID--AUDIO_05_R1_2008_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 16 in G Major, Op. 31 No. 1, First Movement",
+      "start": 148.01,
+      "backing_song": "Songs/Blackberry Wednesday - Hey I",
+      "backing_start": 193.01,
+      "backing_notes_per_s": 1.667,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_02_7_7_13_Group__MID--AUDIO_16_R1_2013_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata in C Major, Op. 2 No. 3, 1st mov.",
+      "start": 48.03,
+      "backing_song": "Songs/Metallica - Chasing Light",
+      "backing_start": 114.86,
+      "backing_notes_per_s": 0.617,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_14_R1_2004_04_ORIG_MID--AUDIO_14_R1_2004_05_Track05_wav",
+      "composer": "Wolfgang Amadeus Mozart",
+      "title": "Sonata in F Major, K280",
+      "start": 33.64,
+      "backing_song": "Songs/Francisco Meza - Rage and Pain (2x Bass Pedal Expert+)",
+      "backing_start": 54.42,
+      "backing_notes_per_s": 0.2,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_14_R1_2011_MID--AUDIO_R1-D6_04_Track04_wav",
+      "composer": "Franz Liszt",
+      "title": "Transcendental Etude No. 8, \"Wilde Jagd\", S. 139/8",
+      "start": 202.79,
+      "backing_song": "Songs/Faith No More - Epic",
+      "backing_start": 229.49,
+      "backing_notes_per_s": 1.083,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_19-20_R1_2014_MID--AUDIO_19_R1_2014_wav--8",
+      "composer": "Robert Schumann",
+      "title": "Toccata in C Major, Op. 7",
+      "start": 138.73,
+      "backing_song": "Songs/Superchick - Stand in the Rain",
+      "backing_start": 86.2,
+      "backing_notes_per_s": 0.817,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_01-03_R1_2014_MID--AUDIO_02_R1_2014_wav--4",
+      "composer": "Robert Schumann",
+      "title": "Ges\u00e4nge der Fr\u00fche, Op. 133",
+      "start": 410.89,
+      "backing_song": "Songs/Toadies - Tyler",
+      "backing_start": 93.97,
+      "backing_notes_per_s": 0.2,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_05_R1_2011_MID--AUDIO_R1-D2_12_Track12_wav",
+      "composer": "Wolfgang Amadeus Mozart",
+      "title": "Rondo in A Minor,  K. 511",
+      "start": 68.76,
+      "backing_song": "Songs/Avenged Sevenfold - Lips Of Deceit",
+      "backing_start": 135.21,
+      "backing_notes_per_s": 1.7,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2018/MIDI-Unprocessed_Recital17-19_MID--AUDIO_19_R1_2018_wav--3",
+      "composer": "Franz Liszt",
+      "title": "Transcendental Etude No. 10 in F Minor, S. 139/10",
+      "start": 21.62,
+      "backing_song": "Songs/Mastodon - Blood and Thunder (2x Bass Pedal Expert+)",
+      "backing_start": 12.11,
+      "backing_notes_per_s": 0.2,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_23_R2_2011_MID--AUDIO_R2-D6_03_Track03_wav",
+      "composer": "Franz Schubert",
+      "title": "Moment Musical Op. 94 No. 4, in C-sharp Minor, D780",
+      "start": 54.98,
+      "backing_song": "Songs/George Thorogood & the Destroyers - Bad to the Bone",
+      "backing_start": 80.83,
+      "backing_notes_per_s": 2.25,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_08_R1_2004_04-06_ORIG_MID--AUDIO_08_R1_2004_05_Track05_wav--1",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Prelude Op. 32, No. 10",
+      "start": 57.88,
+      "backing_song": "Songs/Madlife - Everyone",
+      "backing_start": 51.38,
+      "backing_notes_per_s": 0.983,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_065_PIANO065_MID--AUDIO-split_07-07-17_Piano-e_3-01_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 3, Op. 2 No. 3 in C major, I. Allegro con brio",
+      "start": 72.64,
+      "backing_song": "Songs/Otep - Fists Fall (2x Bass Pedal Expert+)",
+      "backing_start": 65.71,
+      "backing_notes_per_s": 0.467,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_053_PIANO053_MID--AUDIO-split_07-06-17_Piano-e_3-04_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in D Major, WTC I, BWV 850",
+      "start": 93.13,
+      "backing_song": "Songs/All Shall Perish - Spineless (2x Bass Pedal Expert+)",
+      "backing_start": 91.14,
+      "backing_notes_per_s": 0.35,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_07_R1_2011_MID--AUDIO_R1-D3_03_Track03_wav",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Etude Op. 10 No. 12 in C Minor",
+      "start": 24.1,
+      "backing_song": "Songs/All Shall Perish - Rebirth (2x Bass Pedal Expert+)",
+      "backing_start": 247.73,
+      "backing_notes_per_s": 1.017,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R2_D1-2-3-6-7-8-11_mid--AUDIO-from_mp3_06_R2_2015_wav--1",
+      "composer": "Franz Schubert",
+      "title": "Impromptu Op. 90 No. 4 in A-flat Major",
+      "start": 267.23,
+      "backing_song": "Songs/Queen - C-lebrity",
+      "backing_start": 18.4,
+      "backing_notes_per_s": 1.367,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_24_R1_2006_01-05_ORIG_MID--AUDIO_24_R1_2006_03_Track03_wav",
+      "composer": "Alexander Scriabin",
+      "title": "Sonata No. 9",
+      "start": 280.01,
+      "backing_song": "Songs/Ministry - Thieves (2x Bass Pedal Expert+)",
+      "backing_start": 179.65,
+      "backing_notes_per_s": 0.0,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_12_R2_2015_wav--3",
+      "composer": "Claude Debussy",
+      "title": "Pour le piano (Complete)",
+      "start": 598.32,
+      "backing_song": "Songs/The Jimi Hendrix Experience - Spanish Castle Magic",
+      "backing_start": 25.16,
+      "backing_notes_per_s": 1.9,
+      "redraws": 7
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R2_D2-12-13-15_mid--AUDIO-from_mp3_13_R2_2015_wav--4",
+      "composer": "Franz Liszt",
+      "title": "Hungarian Rhapsody No. 9 in E-flat Major, S. 244",
+      "start": 351.52,
+      "backing_song": "Songs/Iron Maiden - Can I Play with Madness",
+      "backing_start": 93.89,
+      "backing_notes_per_s": 2.817,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_05_R1_2015_wav--3",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 3 in C Major, Op. 2 No. 3, I. Allegro con brio",
+      "start": 14.27,
+      "backing_song": "Songs/Creedence Clearwater Revival - Bad Moon Rising",
+      "backing_start": 27.45,
+      "backing_notes_per_s": 2.983,
+      "redraws": 3
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_SMF_02_R1_2004_01-05_ORIG_MID--AUDIO_02_R1_2004_08_Track08_wav",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etude-Tableaux, Opus 39 No. 8 in D Minor",
+      "start": 84.84,
+      "backing_song": "Songs/Hyro da Hero - Dirty South Rock",
+      "backing_start": 200.55,
+      "backing_notes_per_s": 1.05,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_066_PIANO066_MID--AUDIO-split_07-07-17_Piano-e_3-02_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 18, Op. 31 No. 3 in E-flat Major, I. Allegro",
+      "start": 39.35,
+      "backing_song": "Songs/God Forbid - Empire of the Gun (2x Bass Pedal Expert+)",
+      "backing_start": 180.71,
+      "backing_notes_per_s": 0.7,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2018/MIDI-Unprocessed_Recital17-19_MID--AUDIO_17_R1_2018_wav--2",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etude Tableau Op. 39 No. 5",
+      "start": 131.84,
+      "backing_song": "Songs/The Raconteurs - Consoler Of The Lonely",
+      "backing_start": 139.3,
+      "backing_notes_per_s": 2.95,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_SMF_02_R1_2004_01-05_ORIG_MID--AUDIO_02_R1_2004_10_Track10_wav",
+      "composer": "Robert Schumann",
+      "title": "Toccata in C Major, Opus 7",
+      "start": 17.49,
+      "backing_song": "Songs/Destruction of a Rose - Rise and Shine (2x Bass Pedal Expert+)",
+      "backing_start": 141.53,
+      "backing_notes_per_s": 2.383,
+      "redraws": 3
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_01_R1_2009_01-04_ORIG_MID--AUDIO_01_R1_2009_01_R1_2009_04_WAV",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise-Fantasie, Op. 61",
+      "start": 131.38,
+      "backing_song": "Songs/Terrorizer - Hordes of Zombies",
+      "backing_start": 42.09,
+      "backing_notes_per_s": 0.0,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_03_R1_2008_01-04_ORIG_MID--AUDIO_03_R1_2008_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in B-flat Minor, WTC II",
+      "start": 170.16,
+      "backing_song": "Songs/Strikken - Ashes (2x Bass Pedal Expert+)",
+      "backing_start": 43.76,
+      "backing_notes_per_s": 0.467,
+      "redraws": 5
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_04_R1_2013_wav--3",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etude-Tableaux Op. 39 No. 5",
+      "start": 69.5,
+      "backing_song": "Songs/The New Regime - Take Control",
+      "backing_start": 131.54,
+      "backing_notes_per_s": 1.533,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_22_R2_2011_MID--AUDIO_R2-D5_10_Track10_wav",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Nocturne Op. 27 No. 1 in C-sharp Minor",
+      "start": 102.98,
+      "backing_song": "Songs/Metallica - All Nightmare Long",
+      "backing_start": 407.64,
+      "backing_notes_per_s": 0.35,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-1-8_mid--AUDIO-from_mp3_04_R1_2015_wav--2",
+      "composer": "Joseph Haydn",
+      "title": "Sonata in E flat Major, Hob. XVI: 49, I. Allegro",
+      "start": 13.18,
+      "backing_song": "Songs/Evile - Nosophoros (2x Bass Pedal Expert+)",
+      "backing_start": 14.14,
+      "backing_notes_per_s": 0.25,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_13_R1_2008_01-04_ORIG_MID--AUDIO_13_R1_2008_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in A-flat Major, WTC I",
+      "start": 31.5,
+      "backing_song": "Songs/Bumblefoot - Guitars SUCK (2x Bass Pedal Expert+)",
+      "backing_start": 74.96,
+      "backing_notes_per_s": 2.0,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_03_R1_2009_03-08_ORIG_MID--AUDIO_03_R1_2009_03_R1_2009_03_WAV",
+      "composer": "Franz Schubert",
+      "title": "Valse-Caprice No. 6 from Soirees de Vienne",
+      "start": 158.56,
+      "backing_song": "Songs/megaphone - Gravitate",
+      "backing_start": 34.11,
+      "backing_notes_per_s": 2.167,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2018/MIDI-Unprocessed_Recital17-19_MID--AUDIO_18_R1_2018_wav--3",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata in D Major, K96",
+      "start": 55.35,
+      "backing_song": "Songs/Yeah Yeah Yeahs - Date with the Night",
+      "backing_start": 25.84,
+      "backing_notes_per_s": 0.467,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_04_R1_2013_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in A-flat Major, WTC I, BWV 862",
+      "start": 102.07,
+      "backing_song": "Songs/Fake Shark-Real Zombie! - Angel Lust",
+      "backing_start": 90.59,
+      "backing_notes_per_s": 2.1,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_05_R1_2008_01-04_ORIG_MID--AUDIO_05_R1_2008_wav--3",
+      "composer": "Claude Debussy",
+      "title": "Pagodas from Estampes No. 1",
+      "start": 235.21,
+      "backing_song": "Songs/Silvertide - Blue Jeans",
+      "backing_start": 125.34,
+      "backing_notes_per_s": 2.45,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_03_R1_2013_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in G-sharp Minor, WTC I, BWV 863",
+      "start": 169.46,
+      "backing_song": "Songs/Crooked X - Gone (2x Bass Pedal Expert+)",
+      "backing_start": 53.83,
+      "backing_notes_per_s": 0.25,
+      "redraws": 4
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_04_R1_2008_01-04_ORIG_MID--AUDIO_04_R1_2008_wav--4",
+      "composer": "Franz Liszt",
+      "title": "Hungarian Rhapsody No. 9",
+      "start": 506.48,
+      "backing_song": "Songs/Linkin Park - Burning In the Skies",
+      "backing_start": 103.83,
+      "backing_notes_per_s": 2.45,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_056_PIANO056_MID--AUDIO-split_07-07-17_Piano-e_1-05_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in G-sharp Minor, WTC I, BWV 863",
+      "start": 37.17,
+      "backing_song": "Songs/Vesuvius - Promised Land",
+      "backing_start": 97.54,
+      "backing_notes_per_s": 1.783,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_03_R1_2004_01-02_ORIG_MID--AUDIO_03_R1_2004_01_Track01_wav",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in B-Moll, No. 22 WTKII",
+      "start": 345.66,
+      "backing_song": "Songs/Oh Darling - Young Love",
+      "backing_start": 26.2,
+      "backing_notes_per_s": 2.117,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_05_R1_2011_MID--AUDIO_R1-D2_10_Track10_wav",
+      "composer": "Joseph Haydn",
+      "title": "Sonata in G Major, Hob. XVI:6, First Movement",
+      "start": 92.09,
+      "backing_song": "Songs/Big Dipper - She's Fetching",
+      "backing_start": 83.63,
+      "backing_notes_per_s": 0.7,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_02_7_10_13_Group_MID--AUDIO_14_R3_2013_wav--2",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Sonata No. 2 in B-flat Minor, Op. 35",
+      "start": 821.2,
+      "backing_song": "Songs/REO Speedwagon - Take It on the Run",
+      "backing_start": 72.49,
+      "backing_notes_per_s": 1.317,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_SMF_17_R1_2004_03-06_ORIG_MID--AUDIO_20_R2_2004_12_Track12_wav--1",
+      "composer": "Claude Debussy",
+      "title": "Etude No. 7 \"Study in Chromatic Steps\"",
+      "start": 18.61,
+      "backing_song": "Songs/Scum of the Earth - Bombshell from Hell",
+      "backing_start": 34.04,
+      "backing_notes_per_s": 0.017,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_11-13_R1_2014_MID--AUDIO_13_R1_2014_wav--4",
+      "composer": "Robert Schumann",
+      "title": "Toccata in C Major, Op. 7",
+      "start": 192.53,
+      "backing_song": "Songs/Alien Ant Farm - Courage v1",
+      "backing_start": 62.01,
+      "backing_notes_per_s": 1.983,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_08_R1_2008_01-05_ORIG_MID--AUDIO_08_R1_2008_wav--3",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etude Tableaux Op. 39 No. 1 in C Minor",
+      "start": 75.98,
+      "backing_song": "Songs/Jane's Addiction - Standing in the Shower__ Thinking",
+      "backing_start": 86.35,
+      "backing_notes_per_s": 1.25,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_02_R2_2011_MID--AUDIO_R2-D1_02_Track02_wav",
+      "composer": "Franz Schubert",
+      "title": "Impromptu Op. 142 No. 4, in F Minor, D935",
+      "start": 240.31,
+      "backing_song": "Songs/Cynic - Evolutionary Sleeper (2x Bass Pedal Expert+)",
+      "backing_start": 76.1,
+      "backing_notes_per_s": 1.35,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_11_R1_2004_01-02_ORIG_MID--AUDIO_11_R1_2004_02_Track02_wav",
+      "composer": "Robert Schumann",
+      "title": "Intermezzi, Opus 4",
+      "start": 203.42,
+      "backing_song": "Songs/Kings of Leon - Crawl",
+      "backing_start": 25.99,
+      "backing_notes_per_s": 0.767,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-9-12_mid--AUDIO-from_mp3_09_R1_2015_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 3 in C Major, Op. 2 No. 3, I. and II. ",
+      "start": 282.61,
+      "backing_song": "Songs/Spinal Tap - America",
+      "backing_start": 151.97,
+      "backing_notes_per_s": 0.833,
+      "redraws": 4
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_15_R1_2004_03_ORIG_MID--AUDIO_15_R1_2004_03_Track03_wav",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata Op. 31, No. 3 in E-flat Major",
+      "start": 429.09,
+      "backing_song": "Songs/Taylor Swift - Love Story",
+      "backing_start": 112.01,
+      "backing_notes_per_s": 1.967,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_07_R1_2006_01-04_ORIG_MID--AUDIO_07_R1_2006_04_Track04_wav",
+      "composer": "Franz Liszt",
+      "title": "Rem. of Don Juan",
+      "start": 737.01,
+      "backing_song": "Songs/Mastodon - Megalodon (2x Bass Pedal Expert+)",
+      "backing_start": 173.96,
+      "backing_notes_per_s": 0.333,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_09_R2_2008_01-05_ORIG_MID--AUDIO_09_R2_2008_wav--3",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise Op. 26 in E-flat Minor",
+      "start": 350.94,
+      "backing_song": "Songs/The Jimi Hendrix Experience - Little Wing",
+      "backing_start": 45.07,
+      "backing_notes_per_s": 2.633,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_09_R1_2009_01-04_ORIG_MID--AUDIO_09_R1_2009_09_R1_2009_03_WAV",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 8 in C Minor, Op.13",
+      "start": 207.63,
+      "backing_song": "Songs/Quartered - Eternity Below (2x Bass Pedal Expert+)",
+      "backing_start": 54.12,
+      "backing_notes_per_s": 0.5,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_072_PIANO072_MID--AUDIO-split_07-08-17_Piano-e_1-06_wav--2",
+      "composer": "Franz Schubert",
+      "title": "Impromptu Op. 142 No. 4 in F Minor, D. 935",
+      "start": 231.64,
+      "backing_song": "_Duplicates/Good Charlotte - The Anthem [from Rock Band 3 DLC 200]",
+      "backing_start": 66.71,
+      "backing_notes_per_s": 1.85,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_10_13_Group_MID--AUDIO_07_R3_2013_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Overture in the French Style in B Minor, BWV 831",
+      "start": 283.85,
+      "backing_song": "Songs/Steve Vai - Get the Hell Out of Here (2x Bass Pedal Expert+)",
+      "backing_start": 131.39,
+      "backing_notes_per_s": 0.0,
+      "redraws": 3
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_04_R3_2008_01-07_ORIG_MID--AUDIO_04_R3_2008_wav--3",
+      "composer": "Franz Liszt",
+      "title": "Transcendental Etude No. 3 \"Paysage\"",
+      "start": 56.64,
+      "backing_song": "Songs/Van Friscia - Epic Symphony in A Flat Minor, Second Movement Blitz (2x Bass Pedal Expert+)",
+      "backing_start": 134.87,
+      "backing_notes_per_s": 0.783,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_03_7_6_13_Group__MID--AUDIO_09_R1_2013_wav--3",
+      "composer": "Wolfgang Amadeus Mozart",
+      "title": "Sonata in F Major, K. 280, 1st mov.",
+      "start": 68.66,
+      "backing_song": "Songs/Pantera - 5 Minutes Alone (2x Bass Pedal Expert+)",
+      "backing_start": 10.69,
+      "backing_notes_per_s": 0.0,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2018/MIDI-Unprocessed_Recital13-15_MID--AUDIO_14_R1_2018_wav--3",
+      "composer": "Ludwig van Beethoven",
+      "title": "Rondo a capriccioso \"Rage over a Lost Penny\", Op. 129",
+      "start": 203.26,
+      "backing_song": "Songs/Devin Townsend - N9 (2x Bass Pedal Expert+)",
+      "backing_start": 189.96,
+      "backing_notes_per_s": 0.083,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_11_R3_2008_01-04_ORIG_MID--AUDIO_11_R3_2008_wav--1",
+      "composer": "Johann Sebastian Bach",
+      "title": "Prelude and Fugue in C-sharp Minor, WTC II",
+      "start": 47.62,
+      "backing_song": "Songs/Jonathan Lee - Sound of the Redeemed",
+      "backing_start": 159.92,
+      "backing_notes_per_s": 2.167,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_06_R1_2008_01-04_ORIG_MID--AUDIO_06_R1_2008_wav--3",
+      "composer": "Franz Liszt",
+      "title": "Concert Etude \"Waldesrauschen\"",
+      "start": 130.05,
+      "backing_song": "Songs/Coldplay - In My Place",
+      "backing_start": 25.8,
+      "backing_notes_per_s": 2.833,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_18_R1_2004_01-02_ORIG_MID--AUDIO_18_R1_2004_03_Track03_wav",
+      "composer": "Franz Schubert / Franz Liszt",
+      "title": "Song Transcriptions: Aufenthalt, Gretchen am Spinnrade, Standchen von Shakespeare, Der Erlkonig",
+      "start": 33.24,
+      "backing_song": "Songs/Guns N' Roses - There Was a Time",
+      "backing_start": 153.25,
+      "backing_notes_per_s": 0.433,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2004/MIDI-Unprocessed_XP_14_R1_2004_04_ORIG_MID--AUDIO_14_R1_2004_04_Track04_wav",
+      "composer": "Wolfgang Amadeus Mozart",
+      "title": "Sonata in F Major, K280",
+      "start": 69.38,
+      "backing_song": "Songs/Norma Jean - Deathbed Atheist",
+      "backing_start": 94.25,
+      "backing_notes_per_s": 0.65,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_06_R1_2008_01-04_ORIG_MID--AUDIO_06_R1_2008_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 12 in A-flat Major, Op. 26, First Movement",
+      "start": 289.21,
+      "backing_song": "Songs/Nirvana - School (2x Bass Pedal Expert+)",
+      "backing_start": 30.73,
+      "backing_notes_per_s": 1.483,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_16_R1_2006_01-04_ORIG_MID--AUDIO_16_R1_2006_02_Track02_wav",
+      "composer": "Richard Wagner / Franz Liszt",
+      "title": "IsoldasLiebestod",
+      "start": 289.12,
+      "backing_song": "Songs/Pearl Jam - Got Some",
+      "backing_start": 25.07,
+      "backing_notes_per_s": 1.65,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_03_7_10_13_Group_MID--AUDIO_17_R3_2013_wav--1",
+      "composer": "Wolfgang Amadeus Mozart",
+      "title": "Sonata in B-flat Major, K. 333, 1st mov.",
+      "start": 137.76,
+      "backing_song": "Songs/Silversun Pickups - Melatonin",
+      "backing_start": 110.08,
+      "backing_notes_per_s": 1.85,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_04-05_R1_2014_MID--AUDIO_04_R1_2014_wav--5",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Etude-Tableau in C Minor, Op. 39, No. 1",
+      "start": 55.02,
+      "backing_song": "Songs/The Material - Moving to Seattle",
+      "backing_start": 65.56,
+      "backing_notes_per_s": 0.5,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_18_R1_2008_01-04_ORIG_MID--AUDIO_18_R1_2008_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 18 in E-flat Major, Op. 31 No. 3, First Movement",
+      "start": 225.61,
+      "backing_song": "Songs/Nine Inch Nails - The Collector",
+      "backing_start": 110.0,
+      "backing_notes_per_s": 2.417,
+      "redraws": 5
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_17_R1_2006_01-06_ORIG_MID--AUDIO_17_R1_2006_02_Track02_wav",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise-Fantasie",
+      "start": 175.37,
+      "backing_song": "Songs/Faithful Darkness - Stay Awake (2x Bass Pedal Expert+)",
+      "backing_start": 37.9,
+      "backing_notes_per_s": 0.667,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2018/MIDI-Unprocessed_Recital13-15_MID--AUDIO_15_R1_2018_wav--1",
+      "composer": "Alexander Scriabin",
+      "title": "Sonata No. 9, Op. 68, \"Black Mass\"",
+      "start": 70.11,
+      "backing_song": "Songs/Free Spirit - Until the Night",
+      "backing_start": 65.85,
+      "backing_notes_per_s": 2.317,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_11-13_R1_2014_MID--AUDIO_11_R1_2014_wav--1",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata in D Minor, K. 9",
+      "start": 124.21,
+      "backing_song": "Songs/Robby Suave - Bean (2x Bass Pedal Expert+)",
+      "backing_start": 49.45,
+      "backing_notes_per_s": 2.017,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_08_R1_2009_01-04_ORIG_MID--AUDIO_08_R1_2009_08_R1_2009_03_WAV",
+      "composer": "Franz Schubert",
+      "title": "\"Gretchen am Spinnrade\"",
+      "start": 76.18,
+      "backing_song": "Songs/Jet (Steve Ouimette) - Are You Gonna Be My Girl_",
+      "backing_start": 138.37,
+      "backing_notes_per_s": 2.45,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2013/ORIG-MIDI_01_7_6_13_Group__MID--AUDIO_04_R1_2013_wav--4",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Rondo in C minor, Op. 1",
+      "start": 185.93,
+      "backing_song": "Songs/Robby Suave - Bean (2x Bass Pedal Expert+)",
+      "backing_start": 21.06,
+      "backing_notes_per_s": 2.717,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_12_R1_2008_01-04_ORIG_MID--AUDIO_12_R1_2008_wav--4",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise-Fantasie Op. 61",
+      "start": 445.0,
+      "backing_song": "Songs/All That Remains - For We Are Many (2x Bass Pedal Expert+)",
+      "backing_start": 26.03,
+      "backing_notes_per_s": 2.0,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_15_R1_2006_01-05_ORIG_MID--AUDIO_15_R1_2006_02_Track02_wav",
+      "composer": "Fr\u00e9d\u00e9ric Chopin",
+      "title": "Polonaise Op. 44",
+      "start": 381.33,
+      "backing_song": "Songs/SexTon - Echo (My Only Regret) (2x Bass Pedal Expert+)",
+      "backing_start": 295.01,
+      "backing_notes_per_s": 0.533,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_01_R1_2006_01-09_ORIG_MID--AUDIO_01_R1_2006_02_Track02_wav",
+      "composer": "Domenico Scarlatti",
+      "title": "Two Sonatas",
+      "start": 134.11,
+      "backing_song": "Songs/Black Rebel Motorcycle Club - Weapon of Choice",
+      "backing_start": 42.57,
+      "backing_notes_per_s": 1.267,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2014/MIDI-UNPROCESSED_11-13_R1_2014_MID--AUDIO_13_R1_2014_wav--6",
+      "composer": "Franz Liszt",
+      "title": "R\u00e9miniscences de Don Juan, S.418",
+      "start": 827.07,
+      "backing_song": "Songs/Soundgarden - Black Rain",
+      "backing_start": 53.3,
+      "backing_notes_per_s": 0.017,
+      "redraws": 1
+    },
+    {
+      "piece_id": "2011/MIDI-Unprocessed_04_R3_2011_MID--AUDIO_R3-D2_05_Track05_wav",
+      "composer": "Claude Debussy",
+      "title": "Jardins sous la pluie from Estampes",
+      "start": 61.7,
+      "backing_song": "Songs/Spinal Tap - Back from the Dead (2x Bass Pedal Expert+)",
+      "backing_start": 145.06,
+      "backing_notes_per_s": 1.117,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_10_R1_2006_01-04_ORIG_MID--AUDIO_10_R1_2006_03_Track03_wav",
+      "composer": "Franz Schubert",
+      "title": "Wanderer Fantasy",
+      "start": 148.78,
+      "backing_song": "Songs/Steve Vai - Get the Hell Out of Here (2x Bass Pedal Expert+)",
+      "backing_start": 140.86,
+      "backing_notes_per_s": 0.017,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2006/MIDI-Unprocessed_06_R1_2006_01-04_ORIG_MID--AUDIO_06_R1_2006_02_Track02_wav",
+      "composer": "Robert Schumann",
+      "title": "Toccata Op. 7",
+      "start": 167.45,
+      "backing_song": "Songs/Silversun Pickups - It's Nice To Know You Work Alone (Neversoft)",
+      "backing_start": 35.7,
+      "backing_notes_per_s": 0.017,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2009/MIDI-Unprocessed_15_R1_2009_01-02_ORIG_MID--AUDIO_15_R1_2009_15_R1_2009_02_WAV",
+      "composer": "Johannes Brahms",
+      "title": "Sonata 2 F-sharp Minor, Op. 2",
+      "start": 145.13,
+      "backing_song": "Songs/Boston - Rock & Roll Band",
+      "backing_start": 52.63,
+      "backing_notes_per_s": 2.117,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2017/MIDI-Unprocessed_044_PIANO044_MID--AUDIO-split_07-06-17_Piano-e_1-04_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 15 in D Major, Op. 28, I. Allegro",
+      "start": 349.21,
+      "backing_song": "Songs/Spiral Trance - The Me You See (2x Bass Pedal Expert+)",
+      "backing_start": 41.84,
+      "backing_notes_per_s": 1.15,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_10_R1_2008_01-04_ORIG_MID--AUDIO_10_R1_2008_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 3 in C Major, Op. 2 No. 3, First Movement",
+      "start": 73.19,
+      "backing_song": "Songs/Teenage Bottlerocket - Bigger than Kiss",
+      "backing_start": 61.47,
+      "backing_notes_per_s": 0.317,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_09_R3_2008_01-07_ORIG_MID--AUDIO_09_R3_2008_wav--1",
+      "composer": "Domenico Scarlatti",
+      "title": "Sonata K. 54",
+      "start": 41.42,
+      "backing_song": "Songs/Various Artists - Rock Band Network Megamix 01",
+      "backing_start": 479.68,
+      "backing_notes_per_s": 2.117,
+      "redraws": 2
+    },
+    {
+      "piece_id": "2008/MIDI-Unprocessed_17_R1_2008_01-04_ORIG_MID--AUDIO_17_R1_2008_wav--2",
+      "composer": "Ludwig van Beethoven",
+      "title": "Sonata No. 16 in G Major, Op. 31 No. 1, First movement",
+      "start": 180.98,
+      "backing_song": "Songs/Pearl Jam - Alive",
+      "backing_start": 163.94,
+      "backing_notes_per_s": 2.483,
+      "redraws": 0
+    },
+    {
+      "piece_id": "2015/MIDI-Unprocessed_R1_D1-9-12_mid--AUDIO-from_mp3_11_R1_2015_wav--5",
+      "composer": "Sergei Rachmaninoff",
+      "title": "Prelude Op. 32 No. 8 in A Minor",
+      "start": 25.8,
+      "backing_song": "Songs/Megasus - Megasus",
+      "backing_start": 106.99,
+      "backing_notes_per_s": 0.067,
+      "redraws": 0
+    }
+  ],
+  "skipped": [
+    "2008/MIDI-Unprocessed_09_R3_2008_01-07_ORIG_MID--AUDIO_09_R3_2008_wav--2"
+  ]
+}

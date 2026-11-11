@@ -102,3 +102,21 @@ Stems give a modest, real-song-only gain and do not address over-notation. Wheth
 3. **Rethink the piano path**, since stems do not fix over-notation: look at the transcriber or post-processing instead.
 
 Recommendation: 2, with 1's drums/bass/vocals choices adopted now (they are settled and independent of piano).
+
+## Addendum (2026-11-11): real-piano test, T7b
+
+Spec `SPEC-piano-testset.md`; findings `tasks/findings/T7b.md`; full tables `docs/reports/data/t7b-results-m1b.md`.
+
+**Result, by the pre-set rule: stems help.** 150 real MAESTRO test-split excerpts, mixed into CH band backings with no keys at piano levels 0, -6 and -12 dB. `htdemucs other` beats the plain mix in exact-pitch onset F1 at all three levels: +0.124, +0.134, +0.065 (148/2, 148/2, 142/5 excerpts better/worse; p < 1e-4). The mix finds few notes (recall 0.40 at 0 dB, 0.02 at -12 dB); stems raise recall at about equal precision.
+
+| onset F1 (median) | mix | 6s piano | 6s piano+other | htdemucs other | htdemucs_ft other | oracle |
+|---|---|---|---|---|---|---|
+| 0 dB | 0.518 | 0.562 | 0.587 | 0.645 | 0.636 | 0.974 |
+| -6 dB | 0.229 | 0.399 | 0.440 | 0.383 | 0.375 | 0.974 |
+| -12 dB | 0.035 | 0.229 | 0.295 | 0.120 | 0.120 | 0.974 |
+
+Not the same as M1's first answer: Slakh (synthetic) showed no gain; real piano does. The 6s inputs are inconsistent: they help on MAESTRO mixes (best at low piano levels) but not on real CH songs (cross-check below), so only `htdemucs other` is supported on both. `htdemucs_ft` gives no gain over `htdemucs`.
+
+Real-mix cross-check (40 CH songs with a keys stem; pseudo-truth = ByteDance on the clean keys stem), median change vs mix, exact / pitch class: `htdemucs other` +0.013 (p=0.0002) / +0.050 (p=0.0001); `htdemucs_ft other` +0.011 / +0.061; `6s piano` -0.005 / -0.020 (not better); `6s piano+other` 0.000 / +0.015 (marginal).
+
+Limits: clean-sum mixes of classical solo piano, no pop piano; backings were redrawn when ByteDance found 3+ notes/s in them (72 of 150 excerpts), which skews toward quieter bands. ADR-007's piano row is unchanged pending Aaron's OK.
