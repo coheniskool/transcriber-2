@@ -8,6 +8,7 @@ import sys
 from collections.abc import Sequence
 
 from t2 import config, models
+from t2.bench import piano_mix as bench_piano_mix
 from t2.bench import piano_stem as bench_piano_stem
 from t2.bench import separation as bench_separation
 from t2.data import ch_index
@@ -99,6 +100,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ch_index.register(sub)
     bench_separation.register(sub)
     bench_piano_stem.register(sub)
+    bench_piano_mix.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
