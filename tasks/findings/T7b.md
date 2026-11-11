@@ -51,4 +51,4 @@ About 59 GB on F: (mostly cached stems for 450 mixes, 5.1 GB of mix FLACs). Run 
 
 ## Effect on the plan
 
-ADR-007's piano row is **not** edited (needs Aaron's OK). Suggested change for Aaron to approve: piano front end = `htdemucs other` for real recordings, with `6s piano+other` as a low-level-piano fallback only if its CH disagreement is resolved; keep the mix as the fallback. Pop-piano covers remain unmeasured.
+ADR-007's piano row was updated on 2026-11-11 with Aaron's OK: `htdemucs other` is the default front end for real recordings, the mix is the fallback, `htdemucs_ft` and `6s piano` are not used. Whether a `6s piano+other` low-level fallback is worth adding stays open (it disagrees on real CH songs). Pop piano is unmeasured.
