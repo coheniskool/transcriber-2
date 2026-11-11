@@ -28,6 +28,7 @@ dependencies = [
     "pretty-midi>=0.2.11",
     "audioread>=3.0.0",
     "jsonschema>=4.26.0",
+    "yt-dlp>=2026.10.26",
 ]
 
 [project.scripts]

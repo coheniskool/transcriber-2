@@ -2,8 +2,9 @@
 
 Stages (T8c runner, cached under `<out>/.cache`):
 
-    ingest                    hash, probe and tag-read the file (local files only; YouTube and stems
-                              folders are T14)
+    ingest                    hash, probe and tag-read the file. The input itself (file, YouTube URL,
+                              stems folder) is resolved first by `t2.ingest` (T14); supplied stems
+                              replace the matching separation work, see `t2.ingest.stems_folder`
     separate.<model>          one stage per model ADR-007 needs, each wrapping `t2.separate.runner`
                               (its stems cache and `gpu.lock` are reused, not reimplemented) and
                               keeping only the stems that model supplies:
@@ -35,6 +36,8 @@ import numpy as np
 import soundfile as sf
 
 from t2.emit import emit
+from t2.ingest import InputError, adapt_stages, resolve_input
+from t2.ingest.stems_folder import supplied_field
 from t2.jobs import Outputs, RunRecord, Stage, StageContext, StageRecord, run_stages
 from t2.schema import io
 from t2.schema.analysis import (
@@ -283,7 +286,16 @@ def _stem_field(name: StemName, model: str, rec: StageRecord | None) -> Detected
             error=(rec.error if rec else "") or "stage did not run",
             remedy=(rec.remedy if rec else "") or None,
         )
-    s = rec.outputs["stems"][name]
+    s = rec.outputs["stems"].get(name)
+    if s is None:  # a partly supplied stage whose model failed: only the supplied stems exist
+        return Detected(
+            by=by,
+            status="failed",
+            error=rec.outputs.get("errors", {}).get(name, "stem missing"),
+            remedy=rec.outputs.get("remedy") or None,
+        )
+    if s.get("supplied"):
+        return supplied_field(name, s, engine_version())
     audio = StemAudio(
         path=f"stems/{s['file']}",
         model=model,
@@ -298,11 +310,17 @@ def _stem_field(name: StemName, model: str, rec: StageRecord | None) -> Detected
 
 
 def assemble(
-    uri: str, record: RunRecord, ingest: Outputs, *, seconds: float, source_path: str
+    uri: str,
+    record: RunRecord,
+    ingest: Outputs,
+    *,
+    seconds: float,
+    source_path: str,
+    kind: str = "file",
 ) -> AnalysisFile:
     """Build the `AnalysisFile` skeleton from the stage records (ADR-008, F2.2)."""
     source = Source(
-        kind="file",
+        kind=kind,  # type: ignore[arg-type]
         uri=uri,
         audio_sha256=ingest["audio_sha256"],
         duration=ingest["duration"],
@@ -357,39 +375,65 @@ def write_analysis(af: AnalysisFile, path: Path) -> None:
 # -- entry point ---------------------------------------------------------------------------------
 
 
-def run_song(audio: Path, out: Path, force: tuple[str, ...] = ()) -> int:
-    """Run the pipeline on one local file; returns the process exit code.
+def run_song(audio: "str | Path", out: Path, force: tuple[str, ...] = ()) -> int:
+    """Run the pipeline on one input (file, YouTube URL or stems folder); returns the exit code.
 
     Writes `<out>/source.<ext>`, `<out>/stems/<stem>.flac` and `<out>/analysis.json`. Exit 0 when
     the file was written (even if some stems failed, AC7); 1 when it could not be (missing file,
     unreadable audio). Emits progress, a `stem` per stem available, then one `done`.
     """
     t0 = time.perf_counter()
-    if not audio.is_file():
-        emit(type="error", message=f"audio file not found: {audio}")
-        return 1
     out.mkdir(parents=True, exist_ok=True)
+    try:  # a file, a YouTube URL or a stems folder (t2.ingest)
+        resolved = resolve_input(audio, out)
+    except InputError as e:
+        emit(type="error", message=e.message, remedy=e.remedy)
+        return 1
+    audio = resolved.audio
+    stages = adapt_stages(build_stages(), resolved)
     try:
-        record = run_stages(build_stages(), audio, out / CACHE_DIR, force=force, emit_done=False)
+        record = run_stages(
+            stages,
+            audio,
+            out / CACHE_DIR,
+            force=force,
+            audio_hash=resolved.audio_hash,
+            emit_done=False,
+        )
     except ValueError as e:  # unknown --force name
         emit(type="error", message=str(e))
         return 1
+    if resolved.prep is not None:  # the download / stems mix is timed like a stage
+        record.stages.insert(0, resolved.prep)
     ing = record.get("ingest")
     if ing.status != "ok" or ing.outputs is None:
         return 1  # run_stages already emitted the error line
 
     source_rel = f"source{ing.outputs['ext']}"
     link_or_copy(audio, out / source_rel)
+    ing.outputs.update({k: v for k, v in resolved.meta.items() if v})
     af = assemble(
-        str(audio), record, ing.outputs, seconds=time.perf_counter() - t0, source_path=source_rel
+        resolved.uri,
+        record,
+        ing.outputs,
+        seconds=time.perf_counter() - t0,
+        source_path=source_rel,
+        kind=resolved.kind,
     )
     for name, field in af.stems.items():
         if field.status != "ok" or field.value is None:
             continue
-        rec = record.get(stage_name(field.value.model or ""))
+        rec = record.get(stage_name(next(m for m, plan in STEM_PLAN.items() if name in plan)))
         src = out / CACHE_DIR / rec.stage / rec.key / Path(field.value.path).name
         link_or_copy(src, out / field.value.path)
-        emit(type="stem", name=name, path=field.value.path, model=field.value.model, cached=rec.hit)
+        emit(
+            type="stem",
+            name=name,
+            path=field.value.path,
+            model=field.value.model,
+            cached=rec.hit,
+            supplied=field.by.source == "input",
+        )
     target = out / ANALYSIS_FILE
     write_analysis(af, target)
     failed = sorted(n for n, f in af.stems.items() if f.status != "ok")

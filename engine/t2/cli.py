@@ -92,7 +92,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
     models.add_parser(sub)
     run_p = sub.add_parser("run", help="ingest, separate, write the analysis.json skeleton")
-    run_p.add_argument("audio", type=Path)
+    run_p.add_argument("audio", help="audio file, stems folder, or YouTube URL")
     run_p.add_argument("--out", type=Path, required=True, help="song folder to write into")
     run_p.add_argument(
         "--force", nargs="+", default=[], metavar="STAGE", help="re-run these stages and later ones"
