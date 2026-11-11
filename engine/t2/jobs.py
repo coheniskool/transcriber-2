@@ -52,6 +52,9 @@ class StageContext:
     audio_hash: str
     entry_dir: Path
     refresh: bool = False
+    #: Cache-entry folder of each upstream stage (name -> folder), so a stage can open files its
+    #: dependency left there (e.g. a separated stem).
+    dep_dirs: dict[str, Path] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -248,7 +251,13 @@ def run_stages(
         if folder.exists():  # half-written or forced: start clean
             shutil.rmtree(folder)
         folder.mkdir(parents=True)
-        ctx = StageContext(audio_path, ahash, folder, refresh=stage.name in forced)
+        ctx = StageContext(
+            audio_path,
+            ahash,
+            folder,
+            refresh=stage.name in forced,
+            dep_dirs={d: entry_dir(cache_root, d, keys[d]) for d in stage.deps},
+        )
         try:
             out = stage.run(ctx, {d: outputs[d] for d in stage.deps})
             json.dumps(out)  # fail before the manifest, never after

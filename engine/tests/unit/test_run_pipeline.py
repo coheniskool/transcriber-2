@@ -58,6 +58,18 @@ class FakeSeparation:
         }
 
 
+@pytest.fixture(autouse=True)
+def fake_drums(monkeypatch):
+    """T10b: `detect.drums` runs in every `t2 run`; give it an empty-handed fake adapter."""
+    from t2.detect import drums
+    from t2.transcribe.drum_types import DrumResult
+
+    monkeypatch.setattr(drums, "drum_tempo", lambda stem: (120.0, 0.0, "fake"))
+    monkeypatch.setattr(
+        drums, "load_adapter", lambda: lambda stem, **kw: DrumResult([], "cpu", None, 0.0)
+    )
+
+
 @pytest.fixture
 def song(tmp_path: Path) -> Path:
     p = tmp_path / "in" / "song.wav"
@@ -90,6 +102,9 @@ def test_skeleton_shape(song, tmp_path, monkeypatch, capsys):
     assert d["song"]["key"]["by"]["detector"] == "v1.key"
     assert set(d["parts"]) == set(PARTS)
     for name, f in d["parts"].items():
+        if name == "drums":  # filled by detect.drums (T10b)
+            assert f["status"] == "ok"
+            continue
         assert f["status"] == "pending" and f["value"] is None
         assert f["by"]["inputs"] == [f"stems.{'keys' if name == 'keys' else name}"]
     assert list(d["stems"]) == list(STEMS)
