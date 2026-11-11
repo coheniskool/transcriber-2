@@ -281,7 +281,7 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
   - Run 1 (cold): 124.2 s wall, status complete, 5/5 stems `ok`, peak VRAM 2216 MB. Run 2: **1.02 s wall** including `uv run` start-up, all 5 stages cache hits (AC6 < 30 s).
   - `analysis.json` validates with 0 errors after both runs (re-checked by the coordinator). 257 unit tests pass.
   - Not measured: stem quality by ear; AC5 (≤15 min with every detector) waits for T12. Run 2's `peak_vram_mb` is carried from the cached run, since no separation ran.
-- **T8 summary:** schema v1 (ADR-008, proposed), stage runner, validator and `t2 run` skeleton done on two real songs. ADR-008 needs Aaron's OK.
+- **T8 summary:** schema v1 (ADR-008), stage runner, validator and `t2 run` skeleton done on two real songs. ADR-008 accepted by Aaron on 2026-11-11.
 - **T8 follow-up fixes (2026-11-11, Aaron: "fix the problems and open items"):**
   - `--force separate.X` now re-separates: `StageContext.refresh` is True for stages named in `force` and reaches `runner.separate_file(refresh=True)`, which skips the `T2_DATA\songs` lookup and overwrites that entry. Stages re-run only because an upstream stage was forced (`--force ingest`) still reuse it. Real check on Wolfmother: `separate.htdemucs` ran on CUDA (9.1 s, 1077 MB), the other stages stayed hits.
   - A file deleted or truncated inside a complete cache entry is now a cache miss: manifests record `files` (name -> bytes) and `lookup` checks them, so the stage re-runs instead of raising `FileNotFoundError`. Older manifests without `files` are trusted. Real check: deleted `keys.flac` from the `separate.htdemucs` entry, re-run completed; next re-run all hits in 0.92 s.

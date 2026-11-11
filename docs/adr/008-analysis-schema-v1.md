@@ -1,6 +1,6 @@
 # ADR-008: `analysis.json` schema v1 and the shared note event model
 
-Status: **Proposed** (T8a, 2026-11-11). Real-song files from T8d and T8e validate against it; awaiting Aaron's OK.
+Status: **Accepted** (Aaron, 2026-11-11). Proposed in T8a; real-song files from T8d and T8e validate against it.
 Code: `engine/t2/schema/events.py` (event model), `engine/t2/schema/analysis.py` (`analysis.json` root).
 Serves: SPEC F2.2, F2.3, AC5–AC7; ADR-003 (one file feeds every output); SPEC-chart-style §11 decision 3.
 
