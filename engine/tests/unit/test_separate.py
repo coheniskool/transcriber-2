@@ -124,3 +124,32 @@ def test_cuda_oom_falls_back_to_cpu_and_is_recorded(tmp_path, monkeypatch):
     assert calls == ["cuda", "cpu"]
     assert result["device"] == "cpu" and "out of memory" in result["fallback"]
     assert (tmp_path / "data" / "songs").exists()
+
+
+def test_refresh_recomputes_despite_a_cache_hit(tmp_path, monkeypatch):
+    """`t2 run --force separate.X` reaches here as `refresh=True`: the shared stems cache under
+    `T2_DATA/songs` must not satisfy it (T8 finding: a forced stage used to hit that cache)."""
+    import numpy as np
+    import soundfile as sf
+
+    from t2.separate import runner
+
+    monkeypatch.setenv("T2_DATA", str(tmp_path / "data"))
+    audio = tmp_path / "tone.wav"
+    sf.write(str(audio), np.zeros((44100, 2), dtype="float32"), 44100)
+    calls = []
+
+    def fake(spec, settings, audio_arr, device):
+        calls.append(device)
+        return {"vocals": audio_arr}, None
+
+    monkeypatch.setattr(runner, "_separate_on_device", fake)
+    first = runner.separate_file(audio, "melband_roformer", device="cpu", announce=False)
+    again = runner.separate_file(audio, "melband_roformer", device="cpu", announce=False)
+    forced = runner.separate_file(
+        audio, "melband_roformer", device="cpu", announce=False, refresh=True
+    )
+
+    assert (first["cache_hit"], again["cache_hit"], forced["cache_hit"]) == (False, True, False)
+    assert len(calls) == 2
+    assert forced["folder"] == first["folder"]

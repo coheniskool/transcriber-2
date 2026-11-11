@@ -67,17 +67,19 @@ def separate_file(
     out: Path | None = None,
     device: str = "auto",
     announce: bool = True,
+    refresh: bool = False,
 ) -> dict:
     """Separate audio_path with a model; returns the manifest plus cache_hit and folder.
 
     `announce=False` suppresses the `stem` and `done` protocol lines, for callers (`t2 run`,
     F2.1) that emit their own so the app sees one unambiguous final `done`.
+    `refresh=True` ignores a cached result and overwrites it (`t2 run --force separate.X`).
     """
     spec = get_spec(model)
     settings = spec.resolve_settings(overrides)
     audio_hash = cache.audio_sha256(audio_path)
     folder = cache.stems_dir(audio_hash, spec, settings)
-    manifest = cache.lookup(folder, spec, settings)
+    manifest = None if refresh else cache.lookup(folder, spec, settings)
     cache_hit = manifest is not None
     if cache_hit:
         emit(type="progress", stage="cache", pct=100, message="cache hit")

@@ -196,7 +196,9 @@ def separation_stage(model: str) -> Stage:
 
     def run(ctx: StageContext, _inputs: dict[str, Outputs]) -> Outputs:
         try:
-            result = runner.separate_file(ctx.audio_path, model, announce=False)
+            result = runner.separate_file(
+                ctx.audio_path, model, announce=False, refresh=ctx.refresh
+            )
         except Exception as e:
             raise StageError(
                 name,

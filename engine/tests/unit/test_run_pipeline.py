@@ -22,10 +22,21 @@ class FakeSeparation:
         self.root = root
         self.fail = fail
         self.calls: list[str] = []
+        self.refresh: list[tuple[str, bool]] = []
 
-    def __call__(self, audio_path, model, overrides=None, out=None, device="auto", announce=True):
+    def __call__(
+        self,
+        audio_path,
+        model,
+        overrides=None,
+        out=None,
+        device="auto",
+        announce=True,
+        refresh=False,
+    ):
         assert announce is False
         self.calls.append(model)
+        self.refresh.append((model, refresh))
         if model in self.fail:
             raise RuntimeError("CUDA out of memory (fake)")
         spec = get_spec(model)
@@ -122,6 +133,20 @@ def test_second_run_all_cache_hits(song, tmp_path, monkeypatch, capsys):
     assert all((out / f["value"]["path"]).is_file() for f in d["stems"].values())
 
 
+def test_force_separation_stage_bypasses_the_stems_cache(song, tmp_path, monkeypatch, capsys):
+    """`--force separate.X` re-separates (refresh=True) instead of reusing `T2_DATA/songs`;
+    `--force ingest` re-runs the separation stages but lets them reuse that cache."""
+    out = tmp_path / "out"
+    fake = FakeSeparation(tmp_path / "sep")
+    run(song, out, monkeypatch, fake)
+    fake.refresh.clear()
+    run(song, out, monkeypatch, fake, force=("separate.htdemucs_ft",))
+    assert fake.refresh == [("htdemucs_ft", True)]
+    fake.refresh.clear()
+    run(song, out, monkeypatch, fake, force=("ingest",))
+    assert sorted(fake.refresh) == sorted((m, False) for m in pipeline.STEM_PLAN)
+
+
 def test_cache_hit_restores_deleted_stems(song, tmp_path, monkeypatch, capsys):
     out = tmp_path / "out"
     fake = FakeSeparation(tmp_path / "sep")
@@ -129,6 +154,18 @@ def test_cache_hit_restores_deleted_stems(song, tmp_path, monkeypatch, capsys):
     (out / "stems" / "drums.flac").unlink()
     run(song, out, monkeypatch, fake)
     assert (out / "stems" / "drums.flac").is_file() and len(fake.calls) == 4
+
+
+def test_cache_entry_with_deleted_stem_reruns_that_stage(song, tmp_path, monkeypatch, capsys):
+    out = tmp_path / "out"
+    fake = FakeSeparation(tmp_path / "sep")
+    run(song, out, monkeypatch, fake)
+    (entry_file,) = (out / ".cache" / "separate.htdemucs_ft").rglob("drums.flac")
+    entry_file.unlink()
+    assert run(song, out, monkeypatch, fake) == 0
+    assert fake.calls[4:] == ["htdemucs_ft"]
+    d = json.loads((out / "analysis.json").read_text(encoding="utf-8"))
+    assert all(f["status"] == "ok" for f in d["stems"].values())
 
 
 def test_one_model_failing_leaves_others_ok(song, tmp_path, monkeypatch, capsys):

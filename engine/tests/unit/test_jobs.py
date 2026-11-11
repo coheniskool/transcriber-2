@@ -132,6 +132,51 @@ def test_force_reruns_stage_and_downstream(audio, tmp_path):
         run_stages(chain(c), audio, root, force=["nope"])
 
 
+def test_refresh_only_for_stages_named_in_force(audio, tmp_path):
+    """`ctx.refresh` tells a stage with its own outside cache (separation) to recompute; only the
+    stages named in `force` get it, downstream stages re-run but may reuse such a cache."""
+    seen: dict[str, bool] = {}
+
+    def stage(name: str, deps: tuple[str, ...] = ()) -> Stage:
+        def run(ctx: StageContext, inputs: dict) -> dict:
+            seen[name] = ctx.refresh
+            return {"name": name}
+
+        return Stage(name=name, version="1", run=run, deps=deps)
+
+    stages = [stage("A"), stage("B", ("A",)), stage("C", ("B",))]
+    root = tmp_path / "cache"
+    run_stages(stages, audio, root)
+    assert seen == {"A": False, "B": False, "C": False}
+    seen.clear()
+    run_stages(stages, audio, root, force=["B"])
+    assert seen == {"B": True, "C": False}
+
+
+def test_entry_with_a_missing_file_is_a_miss(audio, tmp_path):
+    """A complete entry whose own file was deleted or truncated re-runs instead of returning
+    outputs that point at nothing (T8d finding)."""
+    calls = []
+
+    def run(ctx: StageContext, inputs: dict) -> dict:
+        calls.append(1)
+        (ctx.entry_dir / "out.bin").write_bytes(b"12345")
+        return {"file": "out.bin"}
+
+    stages = [Stage(name="A", version="1", run=run)]
+    root = tmp_path / "cache"
+    run_stages(stages, audio, root)
+    (f,) = root.rglob("out.bin")
+    f.unlink()
+    rec = run_stages(stages, audio, root)
+    assert hits(rec) == {"A": False} and len(calls) == 2
+    f.write_bytes(b"12")  # truncated
+    rec = run_stages(stages, audio, root)
+    assert hits(rec) == {"A": False} and len(calls) == 3
+    rec = run_stages(stages, audio, root)
+    assert hits(rec) == {"A": True} and len(calls) == 3
+
+
 def test_bad_graph(audio, tmp_path):
     c = Counter()
     with pytest.raises(ValueError):

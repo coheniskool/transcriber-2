@@ -40,11 +40,18 @@ Outputs = dict[str, Any]
 
 @dataclass(frozen=True)
 class StageContext:
-    """What a stage may see: the audio, its hash, and a folder it may write files into."""
+    """What a stage may see: the audio, its hash, and a folder it may write files into.
+
+    `refresh` is True when the stage was named in `force`. A stage that keeps its own cache
+    outside `cache_root` (separation's stems cache under `T2_DATA/songs`) must then recompute
+    instead of reusing it. Stages re-run only because an upstream stage was forced get False:
+    their inputs changed, not their own cached work.
+    """
 
     audio_path: Path
     audio_hash: str
     entry_dir: Path
+    refresh: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,15 +122,40 @@ def entry_dir(cache_root: Path, stage_name: str, key: str) -> Path:
 
 
 def lookup(folder: Path, key: str) -> Outputs | None:
-    """Outputs from a complete entry (manifest present and matching key), else None."""
+    """Outputs from a complete entry, else None.
+
+    Complete means: manifest present, key matches, and every file the stage left in the entry
+    (`files`, name -> size in bytes) is still there at that size. A deleted or truncated file
+    makes the entry a miss, so the stage re-runs instead of handing out a path to nothing.
+    Manifests written before `files` existed are trusted as they are.
+    """
     try:
         manifest = json.loads((folder / MANIFEST).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
     if not isinstance(manifest, dict) or manifest.get("key") != key:
         return None
+    files = manifest.get("files", {})
+    if not isinstance(files, dict) or not all(_size(folder / n) == z for n, z in files.items()):
+        return None
     outputs = manifest.get("outputs")
     return outputs if isinstance(outputs, dict) else None
+
+
+def _size(path: Path) -> int | None:
+    try:
+        return path.stat().st_size if path.is_file() else None
+    except OSError:
+        return None
+
+
+def _entry_files(folder: Path) -> dict[str, int]:
+    """Every file a stage wrote into its entry (POSIX relative path -> size), manifest excluded."""
+    return {
+        p.relative_to(folder).as_posix(): p.stat().st_size
+        for p in sorted(folder.rglob("*"))
+        if p.is_file() and p.name not in (MANIFEST, MANIFEST + ".tmp")
+    }
 
 
 def _write_manifest(folder: Path, manifest: dict[str, Any]) -> None:
@@ -216,7 +248,7 @@ def run_stages(
         if folder.exists():  # half-written or forced: start clean
             shutil.rmtree(folder)
         folder.mkdir(parents=True)
-        ctx = StageContext(audio_path, ahash, folder)
+        ctx = StageContext(audio_path, ahash, folder, refresh=stage.name in forced)
         try:
             out = stage.run(ctx, {d: outputs[d] for d in stage.deps})
             json.dumps(out)  # fail before the manifest, never after
@@ -236,6 +268,7 @@ def run_stages(
             "settings": stage.settings,
             "audio_sha256": ahash,
             "outputs": out,
+            "files": _entry_files(folder),
         }
         _write_manifest(folder, manifest)
         outputs[stage.name] = out
