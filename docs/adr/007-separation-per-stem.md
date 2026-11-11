@@ -1,6 +1,6 @@
 # ADR-007: Separation model chosen per stem by M1's measurements
 
-Status: **Proposed** (2026-11-10; Aaron reviews at Checkpoint 1)
+Status: **Accepted for drums, bass, guitar, vocals; piano row provisional** (Aaron, Checkpoint 1, 2026-11-10: option 2, continue 2.0 and test piano on a better set before relying on stems)
 Evidence: `docs/reports/m1-stems.md`
 
 ## Context
@@ -38,4 +38,4 @@ Piano/keys, specifically:
 
 - Piano on real recorded audio with real note truth is unmeasured; revisit this ADR once it is.
 - `htdemucs_ft` `other` on CH was not run for piano; no reason to expect a gain over `htdemucs` at 4× the time.
-- If Aaron reverses the piano default at Checkpoint 1, only the last row changes.
+- Next piano step (Aaron's call at CP1): a real-piano test set (MAESTRO-style audio with aligned MIDI; do not use CH keys charts as truth). Needs a spec before any plan task is written.
