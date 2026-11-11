@@ -91,6 +91,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="report environment: Python, torch/CUDA, GPU, ffmpeg, data root")
     models.add_parser(sub)
+    run_p = sub.add_parser("run", help="ingest, separate, write the analysis.json skeleton")
+    run_p.add_argument("audio", type=Path)
+    run_p.add_argument("--out", type=Path, required=True, help="song folder to write into")
+    run_p.add_argument(
+        "--force", nargs="+", default=[], metavar="STAGE", help="re-run these stages and later ones"
+    )
+    run_p.set_defaults(func=_run)
     separate_cli.add_parser(sub)
     data_p = sub.add_parser("data", help="reference datasets and library index")
     data_sub = data_p.add_subparsers(dest="data_command", required=True)
@@ -124,6 +131,13 @@ def _schema_export(args: argparse.Namespace) -> int:
         args.out.write_text(schema_text(), encoding="utf-8", newline="\n")
         emit(type="done", command="schema export", path=str(args.out))
     return 0
+
+
+def _run(args: argparse.Namespace) -> int:
+    """Lazy import so `t2 doctor` never loads the separation stack."""
+    from t2.pipeline import run_song
+
+    return run_song(args.audio, args.out, tuple(args.force))
 
 
 def _list_refs(_args: argparse.Namespace) -> int:
