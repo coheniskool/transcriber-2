@@ -44,6 +44,7 @@ import numpy as np
 from t2 import config
 from t2.bench import separation as sep
 from t2.emit import emit
+from t2.separate import cache
 
 SR = sep.SR
 SCORE_VERSION = 2  # 2: octave-aligned exact-pitch score (per-song octave from oracle)
@@ -484,7 +485,7 @@ def run_song(song: sep.BenchSong, inputs: list[str], paths: Paths, mix_out: Path
         for model in sorted({INPUT_SPEC[i][0] for i in missing if INPUT_SPEC[i][0]}):
             res = separate_file(mix_path, model, None, None, device)
             folder = Path(res["folder"])
-            stems[model] = {s: sep._read(folder / f"{s}.wav") for s in res["stems"]}
+            stems[model] = {s: sep._read(cache.stem_file(folder, s)) for s in res["stems"]}
             seps[model] = {k: res.get(k) for k in ("runtime_s", "peak_vram_mb", "audio_seconds",
                                                     "device", "cache_hit", "folder")}  # fmt: skip
         for name in missing:
