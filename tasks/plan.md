@@ -300,6 +300,7 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
   - Copy v1's tuning, `beat-this` rhythm, key and chroma chords (chroma is the default).
   - Try Chordino only if a prebuilt `vamp` wheel installs without MSVC; record the result in an ADR (open question 1).
 - **Done when:** these fields are filled for 3 real songs, and v1's unit tests for these modules pass in the new home.
+- **Findings (T9, 2026-11-11):** **Done.** Stages `detect.tuning`, `detect.key`, `detect.rhythm` (beat-this, CUDA under the GPU lock) and `detect.chords` (chroma); tuning, key and chords filled and valid for Wolfmother, A Day To Remember, Foo Fighters (about 18–20 s per song); v1's 302 tests pass in `t2/detect`. **Open for Checkpoint 2:** ADR-009 **Proposed** (chroma default, Chordino optional because `vamp` has no Windows cp312 wheel); v1's chroma defaults gave 0 chords on real mixes, so the stage uses no-chord prior 0.60 / self-transition 0.55; root agreement with Chordino 51–67% on the mix vs 61–73% on stems (stems would make chords depend on separation: Aaron's call); key confidence low on Everlong (drop D). beat-this beats are in the `detect.rhythm` stage outputs (`song.beats_from_outputs()`), not yet in `analysis.json` (T13c). See `tasks/findings/T9.md`.
 
 #### T10 Drums via STRUM adapter
 Split into four sub-tasks (2026-11-11) so only the mapping design needs Opus. **T10 as a dependency means T10a–T10d all done.** One commit per sub-task.
@@ -344,6 +345,7 @@ Order: T10a ∥ T10b ∥ T10c → T10d. T10b and T10c need only this interface, 
   - A failing detector is recorded and the other stems still finish (AC7).
   - Timings per stage.
 - **Done when:** an injected failure leaves the other outputs intact. AC5 (≤15 min for a 4-minute song, VRAM reported) is re-checked after T12.
+- **Findings (T14, 2026-11-11):** **Done.** YouTube input (yt-dlp, Unlicense; CC test video, 11 s download) and stems-folder input (name matching, `drums_1..4` summed, `rhythm` as bass only when no `bass` file) both run on real material and validate. Any stage exception is now recorded as failed with a remedy (AC7); an injected corrupt `guitar.ogg` left the other four stems and stages intact. Schema gaps noted, no dataclass changed: `Source` has no uploader/video id (uploader goes in `artist`). AC5 not re-checked (after T12). At merge the coordinator moved the unit-test detector fakes to a shared `conftest.py` (T14's stems test ran real STRUM otherwise). See `tasks/findings/T14.md`.
 
 ### Wave 3 (parallel)
 
@@ -370,6 +372,7 @@ Order: T13a ∥ T13b → T13c → T13d.
 - **Needs:** T10 (adapter pattern) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** STRUM's section classifier (`section_router.py` and its call in `batch_pipeline`) through `strum_loader`, mapped to schema `Section` with confidence, on T10a's pattern.
 - **Done when:** sections for one real song validate against the schema.
+- **Findings (T13b, 2026-11-11):** **Done.** `t2.transcribe.strum_sections.detect_sections(mix, *, tempo_bpm, ...)`; Wolfmother's 7 sections validate. STRUM's `section_classifier` labels playing style per second, not song parts, so the adapter uses `ChartEnhancer.detect_song_sections` (librosa heuristic, CPU, no confidence). Labels match the chart poorly (STRUM: 4 verses where the chart has verse/prechorus/chorus): treat sections as low-trust. Coordinator fix at merge: `strum_loader` pre-empts STRUM's import-time `logging.basicConfig(INFO)`. See `tasks/findings/T13b.md`.
 
 ##### T13c Wire tempo map and sections into `analysis.json`
 - **Needs:** T13a, T13b · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
