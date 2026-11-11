@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from t2 import config, models
 from t2.bench import piano_mix as bench_piano_mix
@@ -98,6 +99,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         func=_list_refs
     )
     ch_index.register(sub)
+    schema_p = sub.add_parser("schema", help="analysis.json JSON Schema")
+    schema_sub = schema_p.add_subparsers(dest="schema_command", required=True)
+    export_p = schema_sub.add_parser("export", help="write the generated JSON Schema")
+    export_p.add_argument("--out", type=Path, default=None, help="default: print to stdout")
+    export_p.set_defaults(func=_schema_export)
     bench_separation.register(sub)
     bench_piano_stem.register(sub)
     bench_piano_mix.register(sub)
@@ -105,6 +111,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "doctor":
         return doctor()
     return args.func(args) if hasattr(args, "func") else 2
+
+
+def _schema_export(args: argparse.Namespace) -> int:
+    """Write `json_schema()` (T24 generates TypeScript types from it). Lazy import, like `_list_refs`."""
+    from t2.schema.io import schema_text
+
+    if args.out is None:
+        sys.stdout.write(schema_text())
+    else:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(schema_text(), encoding="utf-8", newline="\n")
+        emit(type="done", command="schema export", path=str(args.out))
+    return 0
 
 
 def _list_refs(_args: argparse.Namespace) -> int:

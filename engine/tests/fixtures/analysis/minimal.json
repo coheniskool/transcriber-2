@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "kind": "file",
+    "uri": "songs/example/song.flac",
+    "audio_sha256": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855e",
+    "duration": 32.0,
+    "sample_rate": 44100,
+    "channels": 2,
+    "audio_path": "audio/mix.wav",
+    "title": "Example Song",
+    "artist": "Example Band",
+    "album": null
+  },
+  "song": {
+    "tuning": {
+      "by": {"detector": "v1.tuning", "version": "1.0.0", "inputs": ["source"]},
+      "status": "ok",
+      "value": {"cents": -12.5, "reference_hz": 436.8},
+      "confidence": 0.9,
+      "seconds": 0.4
+    },
+    "tempo": {
+      "by": {
+        "detector": "strum.tempo",
+        "version": "a1b2c3d",
+        "settings": {"cross_check": "beat_this", "min_bpm": 60},
+        "inputs": ["stems.drums", "source"]
+      },
+      "status": "ok",
+      "value": {
+        "tempos": [
+          {"time": 0.0, "bpm": 120.0, "tick": 0},
+          {"time": 16.0, "bpm": 100.0, "tick": 6144}
+        ],
+        "time_signatures": [{"time": 0.0, "numerator": 4, "denominator": 4, "tick": 0}],
+        "beats": [
+          {"time": 0.5, "downbeat": true, "confidence": 0.95},
+          {"time": 1.0, "downbeat": false, "confidence": 0.93},
+          {"time": 1.5, "downbeat": false},
+          {"time": 2.0, "downbeat": false, "confidence": 0.9}
+        ],
+        "resolution": 192
+      },
+      "confidence": 0.88,
+      "seconds": 2.1
+    },
+    "key": {
+      "by": {"detector": "v1.key", "version": "1.0.0", "inputs": ["source"]},
+      "status": "ok",
+      "value": {"tonic": "A", "mode": "minor"},
+      "confidence": 0.74,
+      "seconds": 0.2
+    },
+    "chords": {
+      "by": {"detector": "v1.chords.chroma", "version": "1.0.0", "inputs": ["source", "song.tempo"]},
+      "status": "ok",
+      "value": [
+        {"start": 0.0, "end": 2.0, "root": "A", "quality": "min", "confidence": 0.8},
+        {"start": 2.0, "end": 4.0, "root": "F", "quality": "maj7", "bass": "C", "confidence": 0.62},
+        {"start": 4.0, "end": 5.0, "root": "N", "quality": ""}
+      ],
+      "seconds": 1.3
+    },
+    "sections": {
+      "by": {"detector": "strum.sections", "version": "a1b2c3d", "inputs": ["song.tempo"]},
+      "status": "ok",
+      "value": [
+        {"start": 0.0, "name": "Intro", "end": 8.0, "confidence": 0.7},
+        {"start": 8.0, "name": "Verse 1"}
+      ],
+      "seconds": 0.8
+    },
+    "lyrics": {
+      "by": {
+        "detector": "lrclib",
+        "version": "1",
+        "source": "input",
+        "settings": {"query": "Example Band Example Song"}
+      },
+      "status": "ok",
+      "value": [
+        {"time": 8.0, "text": "Hel-", "end": 8.4},
+        {"time": 8.4, "text": "lo", "end": 8.9, "confidence": 0.6},
+        {"time": 9.0, "text": "world"}
+      ],
+      "seconds": 0.3
+    }
+  },
+  "stems": {
+    "drums": {
+      "by": {"detector": "separation.htdemucs_ft", "version": "4.0.1", "inputs": ["source"]},
+      "status": "ok",
+      "value": {
+        "path": "stems/drums.wav",
+        "model": "htdemucs_ft",
+        "model_stem": "drums",
+        "sample_rate": 44100,
+        "channels": 2,
+        "duration": 32.0,
+        "rms_median": 0.031,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "seconds": 11.5
+    },
+    "keys": {
+      "by": {"detector": "separation.htdemucs", "version": "4.0.1", "inputs": ["source"]},
+      "status": "ok",
+      "value": {
+        "path": "stems/keys.wav",
+        "model": "htdemucs",
+        "model_stem": "other",
+        "sample_rate": 44100,
+        "channels": 2,
+        "duration": 32.0
+      },
+      "seconds": 9.8
+    }
+  },
+  "parts": {
+    "drums": {
+      "by": {"detector": "strum.drums", "version": "a1b2c3d", "inputs": ["stems.drums", "song.tempo"]},
+      "status": "ok",
+      "value": {
+        "part": "drums",
+        "hits": [
+          {"time": 0.5, "lane": 0, "velocity": 100, "confidence": 0.97},
+          {"time": 1.0, "lane": 1, "velocity": 90, "confidence": 0.9, "cymbal": false},
+          {"time": 1.5, "lane": 2, "confidence": 0.7, "cymbal": true, "flags": ["cymbal_marker"]},
+          {"time": 2.0, "lane": 1, "velocity": 1, "flags": ["ghost"]}
+        ],
+        "spans": [{"kind": "fill", "start": 14.0, "end": 16.0}],
+        "settings": {"pro_drums": true, "five_lane_drums": false}
+      },
+      "confidence": 0.85,
+      "seconds": 3.2
+    },
+    "guitar": {
+      "by": {"detector": "strum.guitar", "version": "a1b2c3d", "inputs": ["stems.guitar"]},
+      "status": "ok",
+      "value": {
+        "part": "guitar",
+        "notes": [
+          {"onset": 0.5, "offset": 0.5, "lane": 0, "confidence": 0.9, "kind": "strum", "tick": 192, "tick_end": 192},
+          {"onset": 1.0, "offset": 1.4, "lane": 2, "kind": "hopo", "flags": ["force_flip"], "tick": 384, "tick_end": 460},
+          {"onset": 2.0, "offset": 2.0, "lane": 7, "kind": "tap", "flags": ["tap", "open"]}
+        ],
+        "spans": [{"kind": "star_power", "start": 0.0, "end": 2.5, "tick": 0, "tick_end": 960}],
+        "text_events": [{"time": 0.0, "text": "section Intro"}],
+        "settings": {"hopo_threshold_ticks": 65, "eighthnote_hopo": false}
+      },
+      "seconds": 2.4
+    },
+    "keys": {
+      "by": {"detector": "v1.piano", "version": "1.0.0", "inputs": ["stems.keys", "song.tuning"]},
+      "status": "ok",
+      "value": {
+        "part": "keys",
+        "notes": [
+          {"onset": 0.5, "offset": 1.0, "pitch": 57, "velocity": 80, "confidence": 0.85},
+          {"onset": 0.5, "offset": 1.0, "pitch": 60, "velocity": 78, "confidence": 0.8}
+        ]
+      },
+      "confidence": 0.82,
+      "seconds": 6.0
+    },
+    "vocals": {
+      "by": {"detector": "v1.vocals", "version": "1.0.0", "inputs": ["stems.vocals", "song.lyrics"]},
+      "status": "ok",
+      "value": {
+        "part": "vocals",
+        "notes": [
+          {"onset": 8.0, "offset": 8.4, "pitch": 64, "confidence": 0.7},
+          {"onset": 8.4, "offset": 8.9, "pitch": 66, "flags": ["slide"]}
+        ],
+        "lyrics": [
+          {"time": 8.0, "text": "Hel-", "end": 8.4},
+          {"time": 8.4, "text": "lo+", "end": 8.9}
+        ],
+        "spans": [{"kind": "phrase", "start": 8.0, "end": 9.5}]
+      },
+      "seconds": 4.5
+    },
+    "bass": {
+      "by": {"detector": "strum.bass", "version": "a1b2c3d", "inputs": ["stems.bass"]},
+      "status": "failed",
+      "error": "no bass stem: separation produced silence",
+      "remedy": "Check the mix has a bass part, or supply a bass stem with --stems.",
+      "seconds": 0.1
+    },
+    "harm1": {
+      "by": {"detector": "v1.vocals", "version": "1.0.0", "inputs": ["stems.vocals"]},
+      "status": "pending"
+    },
+    "harm2": {
+      "by": {"detector": "reference.chart", "version": "1", "source": "reference"},
+      "status": "skipped",
+      "checks": [
+        {
+          "by": {"detector": "reference.chart", "version": "1", "source": "reference"},
+          "metric": "onset_f1_100ms",
+          "value": 0.71,
+          "details": {"matched": 120, "reference_notes": 160}
+        }
+      ]
+    }
+  },
+  "review": [
+    {
+      "target": "song.chords",
+      "start": 2.0,
+      "end": 4.0,
+      "detector": "v1.chords.chroma",
+      "score": 0.62,
+      "flags": ["low_confidence"],
+      "message": "lowest-confidence 10% of chords"
+    }
+  ],
+  "run": {
+    "engine_version": "0.1.0",
+    "created_at": "2026-11-11T10:30:00-07:00",
+    "device": "cuda",
+    "seconds": 42.5,
+    "peak_vram_mb": 5120.0,
+    "stages": [
+      {"stage": "separate", "key": "a3f1c0de9b2e4d57", "status": "ok", "hit": false, "seconds": 21.3},
+      {"stage": "beats", "key": "77aa11bb22cc33dd", "status": "ok", "hit": true, "seconds": 0.0}
+    ]
+  }
+}

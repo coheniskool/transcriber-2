@@ -1,0 +1,286 @@
+{
+  "source": {
+    "kind": "file",
+    "uri": "songs/example/song.flac",
+    "audio_sha256": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855e",
+    "duration": 32.0,
+    "sample_rate": 44100,
+    "channels": 2,
+    "audio_path": null,
+    "title": null,
+    "artist": null,
+    "album": null
+  },
+  "song": {
+    "tuning": {
+      "by": {
+        "detector": "v1.tuning",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "tempo": {
+      "by": {
+        "detector": "strum.tempo",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "key": {
+      "by": {
+        "detector": "v1.key",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "chords": {
+      "by": {
+        "detector": "v1.chords.chroma",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "sections": {
+      "by": {
+        "detector": "strum.sections",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "lyrics": {
+      "by": {
+        "detector": "lrclib",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    }
+  },
+  "run": {
+    "engine_version": "0.1.0",
+    "created_at": "2026-11-11T10:30:00-07:00",
+    "device": "cuda",
+    "seconds": 0.0,
+    "peak_vram_mb": null,
+    "stages": []
+  },
+  "stems": {
+    "drums": {
+      "by": {
+        "detector": "separation.htdemucs_ft",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "bass": {
+      "by": {
+        "detector": "separation.htdemucs_ft",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "guitar": {
+      "by": {
+        "detector": "separation.htdemucs_ft",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "keys": {
+      "by": {
+        "detector": "separation.htdemucs_ft",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "vocals": {
+      "by": {
+        "detector": "separation.htdemucs_ft",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    }
+  },
+  "parts": {
+    "drums": {
+      "by": {
+        "detector": "strum.drums",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "bass": {
+      "by": {
+        "detector": "strum.bass",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "guitar": {
+      "by": {
+        "detector": "strum.guitar",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "keys": {
+      "by": {
+        "detector": "strum.keys",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    },
+    "vocals": {
+      "by": {
+        "detector": "strum.vocals",
+        "version": "",
+        "source": "detector",
+        "settings": {},
+        "inputs": []
+      },
+      "status": "pending",
+      "value": null,
+      "confidence": null,
+      "error": null,
+      "remedy": null,
+      "seconds": null,
+      "checks": []
+    }
+  },
+  "review": [],
+  "schema_version": "1.0"
+}
