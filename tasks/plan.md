@@ -249,6 +249,11 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
 - **Needs:** CP1 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S · *(independent of the schema; runs alongside T8a)*
 - **Build:** a stage interface and runner. Cache key = (audio hash, stage, settings, version). Per-stage timing.
 - **Done when:** a stage re-run with the same inputs is a cache hit, and changing a setting invalidates only that stage and later ones.
+- **Findings (T8c, 2026-11-11):** see `tasks/findings/T8c.md`.
+  - `engine/t2/jobs.py`: `Stage(name, version, run, settings, deps)`, `run_stages(stages, audio_path, cache_root, force=)` → `RunRecord` of `StageRecord(stage, key, status, hit, seconds, error, remedy, outputs)`; 12 unit tests.
+  - Key = sha256 of (audio hash, stage, canonical settings, version, upstream keys), so a changed setting misses only that stage and later ones. `StageError` → failed, not cached; dependants skipped; independent stages still run.
+  - Real check: a two-stage pipeline on a synthesised 1 s WAV re-ran as 2 hits in about 2 ms.
+  - Not done: the runner emits its own final `done` line (T8d decides), a cache hit does not re-check files inside the entry, no `stem` messages, stages run serially, `separate/cache.py` keeps its own layout.
 
 ##### T8d `t2 run` wiring
 - **Needs:** T8a, T8c · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
