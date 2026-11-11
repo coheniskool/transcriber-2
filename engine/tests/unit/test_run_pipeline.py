@@ -8,6 +8,7 @@ import pytest
 import soundfile as sf
 
 from t2 import cli, pipeline
+from t2.jobs import Stage
 from t2.separate.registry import get_spec
 
 STEMS = ("drums", "bass", "guitar", "keys", "vocals")
@@ -58,6 +59,28 @@ class FakeSeparation:
         }
 
 
+def fake_song_stages() -> list[Stage]:
+    """Canned song-detector stages (T9's real ones are tested in test_detect_song.py)."""
+    out = {
+        "detect.tuning": {"cents": 3.0, "reference_hz": 440.8, "method": "fake"},
+        "detect.key": {"tonic": "A", "mode": "minor", "confidence": 0.5},
+        "detect.rhythm": {"beats": [{"time": 0.5, "downbeat": True, "confidence": 0.9}]},
+        "detect.chords": {
+            "recognizer": "chroma",
+            "chords": [{"start": 0.0, "end": 1.0, "root": "A", "quality": "min", "confidence": 1}],
+        },
+    }
+    deps = {"detect.chords": ("ingest", "detect.rhythm")}
+    return [
+        Stage(n, "1", lambda _c, _i, o=o: o, deps=deps.get(n, ("ingest",))) for n, o in out.items()
+    ]
+
+
+@pytest.fixture(autouse=True)
+def _fake_song_detectors(monkeypatch):
+    monkeypatch.setattr(pipeline.song_detect, "song_stages", fake_song_stages)
+
+
 @pytest.fixture
 def song(tmp_path: Path) -> Path:
     p = tmp_path / "in" / "song.wav"
@@ -86,8 +109,13 @@ def test_skeleton_shape(song, tmp_path, monkeypatch, capsys):
     assert set(d["song"]) == set(SONG_FIELDS)
     for name in SONG_FIELDS:
         f = d["song"][name]
-        assert f["status"] == "pending" and f["value"] is None and f["by"]["detector"]
+        assert f["by"]["detector"]
+        if name in ("tuning", "key", "chords"):  # filled by T9's stages
+            assert f["status"] == "ok" and f["value"] is not None
+        else:
+            assert f["status"] == "pending" and f["value"] is None
     assert d["song"]["key"]["by"]["detector"] == "v1.key"
+    assert d["song"]["key"]["value"] == {"tonic": "A", "mode": "minor"}
     assert set(d["parts"]) == set(PARTS)
     for name, f in d["parts"].items():
         assert f["status"] == "pending" and f["value"] is None
@@ -124,7 +152,7 @@ def test_second_run_all_cache_hits(song, tmp_path, monkeypatch, capsys):
     fake = FakeSeparation(tmp_path / "sep")
     run(song, out, monkeypatch, fake)
     n = len(fake.calls)
-    assert n == 4
+    assert n == 4  # only separation is counted; the song stages are fakes
     run(song, out, monkeypatch, fake)
     assert len(fake.calls) == n
     d = json.loads((out / "analysis.json").read_text(encoding="utf-8"))

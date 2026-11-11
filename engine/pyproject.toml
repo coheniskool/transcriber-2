@@ -28,6 +28,7 @@ dependencies = [
     "pretty-midi>=0.2.11",
     "audioread>=3.0.0",
     "jsonschema>=4.26.0",
+    "beat-this>=1.1.0",
 ]
 
 [project.scripts]
@@ -60,7 +61,11 @@ explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["integration: runs real models on real audio (slow)"]
+markers = [
+    "integration: runs real models on real audio (slow)",
+    "environment: asks whether this machine has an optional tool (vamp, Chordino) installed",
+    "slow: slower unit test (v1 marker)",
+]
 # Plain `pytest` skips GPU/model tests; `pytest -m integration` runs them (last -m wins).
 addopts = "-m 'not integration'"
 

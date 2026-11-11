@@ -34,6 +34,7 @@ from typing import Any
 import numpy as np
 import soundfile as sf
 
+from t2.detect import song as song_detect
 from t2.emit import emit
 from t2.jobs import Outputs, RunRecord, Stage, StageContext, StageRecord, run_stages
 from t2.schema import io
@@ -84,7 +85,7 @@ def stage_name(model: str) -> str:
 
 def all_stage_names() -> list[str]:
     """Every stage `t2 run` has, in order (valid `--force` values)."""
-    return ["ingest", *(stage_name(m) for m in STEM_PLAN)]
+    return ["ingest", *(stage_name(m) for m in STEM_PLAN), *song_detect.SONG_STAGES]
 
 
 # -- helpers -------------------------------------------------------------------------------------
@@ -237,8 +238,8 @@ def separation_stage(model: str) -> Stage:
 
 
 def build_stages() -> list[Stage]:
-    """The `t2 run` stage list: ingest, then one separation stage per model."""
-    return [ingest_stage(), *(separation_stage(m) for m in STEM_PLAN)]
+    """The `t2 run` stage list: ingest, one separation stage per model, then the song detectors."""
+    return [ingest_stage(), *(separation_stage(m) for m in STEM_PLAN), *song_detect.song_stages()]
 
 
 # -- assembly ------------------------------------------------------------------------------------
@@ -251,6 +252,13 @@ _SONG_DETECTORS: dict[str, tuple[str, tuple[str, ...]]] = {
     "chords": ("v1.chords.chroma", ("source",)),
     "sections": ("strum.sections", ("source",)),
     "lyrics": ("lrclib", ("source", "stems.vocals")),
+}
+
+#: Song fields filled by a T9 stage (the rest stay `pending` until their task lands).
+_SONG_STAGE_FIELDS = {
+    "tuning": song_detect.TUNING,
+    "key": song_detect.KEY,
+    "chords": song_detect.CHORDS,
 }
 
 #: Default detector per part, reading its stem.
@@ -320,6 +328,10 @@ def assemble(
             stems[stem] = _stem_field(stem, model, rec)
     stems = {k: stems[k] for k in STEM_ORDER if k in stems}
     song = SongAnalysis(**{k: _pending(d, i) for k, (d, i) in _SONG_DETECTORS.items()})
+    for fld, stage in _SONG_STAGE_FIELDS.items():  # T9: tuning, key, chords
+        det, inputs = _SONG_DETECTORS[fld]
+        rec = next((r for r in record.stages if r.stage == stage), None)
+        setattr(song, fld, song_detect.detected(fld, det, rec, engine_version(), inputs))
     parts = {p: _pending(d, (f"stems.{s}",)) for p, (d, s) in _PART_DETECTORS.items()}
     outs = [r.outputs for r in record.stages if r.outputs and "peak_vram_mb" in r.outputs]
     peaks = [o["peak_vram_mb"] for o in outs if o["peak_vram_mb"] is not None]
