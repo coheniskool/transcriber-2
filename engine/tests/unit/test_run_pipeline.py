@@ -86,8 +86,13 @@ def test_skeleton_shape(song, tmp_path, monkeypatch, capsys):
     assert set(d["song"]) == set(SONG_FIELDS)
     for name in SONG_FIELDS:
         f = d["song"][name]
-        assert f["status"] == "pending" and f["value"] is None and f["by"]["detector"]
+        assert f["by"]["detector"]
+        if name in ("tuning", "key", "chords"):  # filled by T9's stages
+            assert f["status"] == "ok" and f["value"] is not None
+        else:
+            assert f["status"] == "pending" and f["value"] is None
     assert d["song"]["key"]["by"]["detector"] == "v1.key"
+    assert d["song"]["key"]["value"] == {"tonic": "A", "mode": "minor"}
     assert set(d["parts"]) == set(PARTS)
     for name, f in d["parts"].items():
         if name == "drums":  # filled by detect.drums (T10b)
@@ -127,7 +132,7 @@ def test_second_run_all_cache_hits(song, tmp_path, monkeypatch, capsys):
     fake = FakeSeparation(tmp_path / "sep")
     run(song, out, monkeypatch, fake)
     n = len(fake.calls)
-    assert n == 4
+    assert n == 4  # only separation is counted; the song stages are fakes
     run(song, out, monkeypatch, fake)
     assert len(fake.calls) == n
     d = json.loads((out / "analysis.json").read_text(encoding="utf-8"))
