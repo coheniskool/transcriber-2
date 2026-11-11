@@ -215,16 +215,41 @@ Cross-stage links:
 ### Wave 1
 
 #### T8 `analysis.json` schema, event model and job runner
-- **Needs:** CP1 · **Model:** Opus 5.5 · **Effort:** xhigh · **Size:** L · *(every later task reads this schema)*
+Split into five sub-tasks (2026-11-11) so only the design step needs Opus. **T8 as a dependency means T8a–T8e all done**; every later task that lists T8 waits for T8e. One commit per sub-task.
+
+Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
+
+##### T8a Schema v1 and shared event model
+- **Needs:** CP1 · **Model:** Opus 5.5 · **Effort:** xhigh · **Size:** M · *(every later task reads this schema; only design step kept on Opus)*
 - **Build:**
-  - Schema v1 (dataclasses + JSON schema), covering:
+  - Dataclasses for:
     - song-level fields;
     - per-stem note events and drum hits;
     - lyrics;
     - per-span confidence;
     - the detector named on every field.
   - A shared note **event model**, also used by the chart parser (S2) and the chart writer (T17).
-  - `t2 run <file> --out <dir>`: ingest → separate (per T7) → `analysis.json`; stage runner with cache keys.
+  - Schema version field and a short ADR.
+- **Done when:** the dataclasses import, and the ADR lists each field with its consumer task.
+
+##### T8b JSON Schema, validator and fixture
+- **Needs:** T8a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** JSON Schema export from the dataclasses, a `validate` function, round-trip tests, and a hand-built fixture `analysis.json`.
+- **Done when:** the fixture validates, a corrupted copy is rejected, and round-trip is lossless.
+
+##### T8c Stage runner and cache keys
+- **Needs:** CP1 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S · *(independent of the schema; runs alongside T8a)*
+- **Build:** a stage interface and runner. Cache key = (audio hash, stage, settings, version). Per-stage timing.
+- **Done when:** a stage re-run with the same inputs is a cache hit, and changing a setting invalidates only that stage and later ones.
+
+##### T8d `t2 run` wiring
+- **Needs:** T8a, T8c · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** `t2 run <file> --out <dir>`: ingest → separate (per T7) → `analysis.json` skeleton with detector fields empty.
+- **Done when:** one real song produces a skeleton that passes T8b's validator.
+
+##### T8e Real-song check and timing
+- **Needs:** T8b, T8d · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** run one real song through `t2 run`, validate the output, re-run and time it.
 - **Done when:** one real song validates, and a re-run finishes in under 30 s (AC6).
 
 ### Wave 2 (parallel)
@@ -459,9 +484,9 @@ S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2
 
 | Model | Tasks | Count |
 |---|---|---|
-| Opus 5.5 | T2 T5 T6 T7 T8 T10 T13 T17 T20 T24 S2 S4 S6 S7 | 14 |
-| Sonnet 5.5 | T1 T3 T4 T4b T9 T11 T12 T14 T15 T16 T18 T19 T21 T23 T25 T26 T27 T28 S1 S3 S5 S8 | 22 |
-| Haiku 5.5 | T0 T22 | 2 |
+| Opus 5.5 | T2 T5 T6 T7 T8a T10 T13 T17 T20 T24 S2 S4 S6 S7 | 14 |
+| Sonnet 5.5 | T1 T3 T4 T4b T8b T8c T8d T9 T11 T12 T14 T15 T16 T18 T19 T21 T23 T25 T26 T27 T28 S1 S3 S5 S8 | 25 |
+| Haiku 5.5 | T0 T8e T22 | 3 |
 
 ## Risks
 

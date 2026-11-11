@@ -19,7 +19,12 @@ Format: task · needs · model / effort · size. Tasks in the same wave can run 
 - [x] **CHECKPOINT 1:** Aaron reviews M1 report
 
 ## Stage 2: Shared engine (M2)
-- [ ] W1 T8 `analysis.json` schema, event model, job runner · CP1 · Opus 5.5 / xhigh · L
+- [ ] W1 T8a Schema v1 + shared event model · CP1 · Opus 5.5 / xhigh · M
+- [ ] W1 T8c Stage runner + cache keys · CP1 · Sonnet 5.5 / medium · S (parallel to T8a)
+- [ ] W1 T8b JSON Schema, validator, fixture · T8a · Sonnet 5.5 / medium · S
+- [ ] W1 T8d `t2 run` wiring · T8a T8c · Sonnet 5.5 / medium · S
+- [ ] W1 T8e Real-song check + AC6 timing · T8b T8d · Haiku 5.5 / low · S
+(T8 in later rows means T8a–T8e all done)
 - [ ] W2 T9 Song-level detectors + chord ADR · T8 · Sonnet 5.5 / medium · M
 - [ ] W2 T10 Drums via STRUM · T8 T2 · Opus 5.5 / high · M
 - [ ] W2 T14 Inputs, failure isolation, runtime · T8 · Sonnet 5.5 / medium · M
