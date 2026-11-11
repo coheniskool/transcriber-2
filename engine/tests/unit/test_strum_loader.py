@@ -104,3 +104,15 @@ def test_strum_workdir_restores_cwd(tmp_path):
     with pytest.raises(RuntimeError), strum_loader.strum_workdir(tmp_path / "strum"):
         raise RuntimeError
     assert Path.cwd() == before
+
+
+def test_strum_basic_config_is_pre_empted(monkeypatch):
+    import logging
+
+    root = logging.getLogger()
+    monkeypatch.setattr(root, "handlers", [])
+    monkeypatch.setattr(root, "level", logging.WARNING)
+    strum_loader._pre_empt_basic_config()
+    logging.basicConfig(level=logging.INFO)  # what STRUM's scripts do at import
+    assert root.level == logging.WARNING
+    assert [h.level for h in root.handlers] == [logging.WARNING]
