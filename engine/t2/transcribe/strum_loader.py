@@ -18,6 +18,7 @@ paths explicitly from `t2.models.checkpoints_dir()`.
 
 import contextlib
 import importlib
+import logging
 import os
 import sys
 from collections.abc import Iterator
@@ -34,6 +35,21 @@ def strum_sys_paths() -> list[str]:
     return [str(STRUM_ROOT), str(STRUM_ROOT / "scripts")]
 
 
+def _pre_empt_basic_config() -> None:
+    """Make STRUM's import-time `logging.basicConfig(level=INFO)` a no-op.
+
+    Ten STRUM scripts call it when imported (some lazily, inside its functions), which would turn on
+    INFO output for the whole process. `basicConfig` does nothing once the root logger has a handler,
+    so give it one that prints WARNING and above to stderr, as Python's last-resort handler already
+    did. Adapters capture STRUM's warnings themselves.
+    """
+    root = logging.getLogger()
+    if not root.handlers:
+        handler = logging.StreamHandler()
+        handler.setLevel(logging.WARNING)
+        root.addHandler(handler)
+
+
 def load_batch_pipeline() -> ModuleType:
     """Put STRUM on sys.path (once) and return its `batch_pipeline` module."""
     if not (STRUM_ROOT / "scripts" / "batch_pipeline.py").is_file():
@@ -41,6 +57,7 @@ def load_batch_pipeline() -> ModuleType:
     for entry in reversed(strum_sys_paths()):
         if entry not in sys.path:
             sys.path.insert(0, entry)
+    _pre_empt_basic_config()
     return importlib.import_module("batch_pipeline")
 
 
