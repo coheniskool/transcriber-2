@@ -244,6 +244,12 @@ Order: T8a ∥ T8c → T8b ∥ T8d → T8e.
 - **Needs:** T8a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** JSON Schema export from the dataclasses, a `validate` function, round-trip tests, and a hand-built fixture `analysis.json`.
 - **Done when:** the fixture validates, a corrupted copy is rejected, and round-trip is lossless.
+- **Findings (T8b, 2026-11-11):** see `tasks/findings/T8b.md`.
+  - `engine/t2/schema/io.py`: `to_dict`/`from_dict`, `json_schema()` (draft 2020-12, generated from the dataclasses, strict), `validate(data) -> list[str]` (version major, then structure, then semantic rules, each error prefixed with its JSON path), atomic `dump`, validating `load`, `SchemaError`; `t2 schema export`.
+  - Committed `analysis.schema.json` (a test fails if it drifts from the dataclasses) and fixtures `minimal.json` (every type) and `skeleton.json` (all `pending`).
+  - 36 tests: both fixtures validate, 20 corrupted copies are rejected with their path, `load → dump → load` is equal and the second dump is byte-identical. Coordinator re-checked after merge: 249 unit tests pass.
+  - Added `jsonschema` (MIT). No schema defects found; dataclasses unchanged.
+  - Not done: no `default`s in the schema, placeholder `$id`, a track's contents are not checked against its part (ADR-008 states no such rule).
 
 ##### T8c Stage runner and cache keys
 - **Needs:** CP1 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S · *(independent of the schema; runs alongside T8a)*
