@@ -200,6 +200,14 @@ Cross-stage links:
 
 **═══ CHECKPOINT 1:** Aaron reviews the M1 report. If stems don't help, he decides whether 2.0 continues as designed.
 
+#### T7b Real-piano stems test (`SPEC-piano-testset.md`)
+- **Needs:** CP1 (Aaron chose option 2, 2026-11-10) · **Model:** Opus 5.5 · **Effort:** high · **Size:** M (about 1 day, plus an 8 h unattended run)
+- **Build:** `engine/t2/data/{maestro,backing}.py`, `engine/t2/bench/piano_mix.py`, tests; run `t2 bench piano-mix`; write the addendum to `docs/reports/m1-stems.md`.
+- **Done when:** the report states the decision-rule result on 150 test-split MAESTRO excerpts at 3 levels, plus the real-mix cross-check, with verified and unverified results separate.
+- **Verify:** unit tests green, every real-audio check passes, a 10-excerpt smoke run read before the full run. ADR-007 piano row changes only with Aaron's OK.
+- **Runs before T8** (T8 is not blocked by it technically; Aaron asked for it first).
+
+
 ---
 
 ## STAGE 2: Shared engine (M2)

@@ -15,6 +15,7 @@ Format: task · needs · model / effort · size. Tasks in the same wave can run 
 - [x] W3 T5 `t2 bench separation` · T3 T4 T4b · Opus 5.5 / high · M
 - [x] W4 T6 `t2 bench piano-stem` · T5 · Opus 5.5 / high · M
 - [x] W5 T7 M1 report + ADR-007 · T2 T5 T6 · Opus 5.5 / high · S
+- [ ] W5 T7b Real-piano stems test (SPEC-piano-testset.md) · CP1 · Opus 5.5 / high · M
 - [ ] **CHECKPOINT 1:** Aaron reviews M1 report
 
 ## Stage 2: Shared engine (M2)
