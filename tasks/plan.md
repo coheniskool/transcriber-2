@@ -353,6 +353,7 @@ Order: T10a ∥ T10b ∥ T10c → T10d. T10b and T10c need only this interface, 
 - **Needs:** T10 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
 - **Build:** the same adapter pattern on `htdemucs_6s` stems; `STRUM_*_BACKEND` exposed as a setting.
 - **Done when:** guitar and bass notes for 3 real songs; F1 logged on 5 T4b songs with T10c's module.
+- **Findings (T11, 2026-11-11):** **Done.** `detect.strum_tempo` (STRUM mix tempo, once per song; drums now read it), `detect.guitar` / `detect.bass` fill `parts.guitar` / `parts.bass`; notes in audio seconds. Vendored STRUM never ran its learned fret mapper (`viterbi_fret_decode.py` is a shim pasted over the real decoder: SyntaxError, silent rule-mapper fallback); the adapter loads the real decoder without touching `vendor/`. 6 real songs validate (guitar ~10 s, bass ~4 s, peak 0.4-0.8 GB). F1 on 5 T4b songs (stems summed into a mix: only 2 Tier 1 test songs ship a single mix): guitar lane 0.40 / onset 0.67, bass lane 0.26 / onset 0.74. Merge: `uv sync` drops the hand-installed `vamp` wheel (tuning fails until reinstalled). See `tasks/findings/T11.md`.
 
 #### T13 Tempo map and sections
 Split into four sub-tasks (2026-11-11). **T13 as a dependency means T13a–T13d all done.** One commit per sub-task.

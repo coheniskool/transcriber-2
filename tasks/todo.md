@@ -32,7 +32,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W2 T10c Onset-F1 module + drum score vs T4b charts · T8 T4b · Sonnet 5.5 / medium · S (parallel to T10a)
 - [ ] W2 T10d Real-song drum check · T10a T10b T10c · Haiku 5.5 / low · S
 - [x] W2 T14 Inputs, failure isolation, runtime · T8 · Sonnet 5.5 / medium · M
-- [ ] W3 T11 Guitar + bass via STRUM · T10 · Sonnet 5.5 / medium · M
+- [x] W3 T11 Guitar + bass via STRUM · T10 · Sonnet 5.5 / medium · M
 - [x] W3 T13a Tempo reconciliation + disagreement rule · T9 T10 · Opus 5.5 / high · M
 - [x] W3 T13b Sections adapter · T10 · Sonnet 5.5 / medium · S (parallel to T13a)
 - [ ] W3 T13c Wire tempo map + sections, flag test · T13a T13b · Sonnet 5.5 / medium · S
