@@ -8,6 +8,7 @@ from test_run_pipeline import FakeSeparation, lines, run, song  # noqa: F401
 
 from t2 import pipeline
 from t2.detect import drums as drums_mod
+from t2.detect import strum_tempo
 from t2.schema import io
 from t2.schema.events import DrumHit, NoteFlag
 from t2.transcribe.drum_types import DrumResult
@@ -36,13 +37,13 @@ class FakeAdapter:
         return DrumResult(list(HITS), "cuda", 2500.0, 0.2)
 
 
-def fake_tempo(stem, mix):
-    return 120.0, 12.5, "fake"
+def fake_tempo(mix):
+    return {"tempo_bpm": 120.0, "phase_offset_ms": 12.5, "tempo_events": [], "source": "fake"}
 
 
 def wire(monkeypatch, adapter):
     monkeypatch.setattr(drums_mod, "load_adapter", lambda: adapter)
-    monkeypatch.setattr(drums_mod, "drum_tempo", fake_tempo)
+    monkeypatch.setattr(strum_tempo, "compute_tempo", fake_tempo)
 
 
 def analysis(out):
@@ -63,7 +64,7 @@ def test_drums_filled_and_valid(song, tmp_path, monkeypatch, capsys):  # noqa: F
     assert f["value"]["hits"][1]["flags"] == ["accent"]
     assert ad.calls == [{"tempo_bpm": 120.0, "phase_offset_ms": 12.5, "device": "auto"}]
     assert d["run"]["peak_vram_mb"] >= 2500.0
-    assert pipeline.all_stage_names()[-1] == "detect.drums"
+    assert "detect.drums" in pipeline.all_stage_names()
     assert f["value"]["hits"][2]["cymbal"] is True
 
 
@@ -90,18 +91,37 @@ def test_adapter_failure_isolated(song, tmp_path, monkeypatch, capsys):  # noqa:
     assert {s["stage"]: s["status"] for s in d["run"]["stages"]}["detect.drums"] == "failed"
 
 
-def test_unavailable_tempo_source_fails_stage(song, tmp_path, monkeypatch, capsys):  # noqa: F811
-    # A tempo source that cannot run -> drums failed with a remedy, others fine. (Since T10a the
-    # default source is real STRUM, which a unit test must not load.)
-    def no_tempo(stem, mix):
+def test_tempo_stage_failure_skips_drums_and_keeps_stems(song, tmp_path, monkeypatch, capsys):  # noqa: F811
+    # detect.strum_tempo fails -> the stages that need it are skipped, the stems stay ok (AC7).
+    def no_tempo(mix):
         raise NotImplementedError("no tempo")
 
-    monkeypatch.setattr(drums_mod, "drum_tempo", no_tempo)
+    monkeypatch.setattr(strum_tempo, "compute_tempo", no_tempo)
     monkeypatch.setattr(drums_mod, "load_adapter", lambda: FakeAdapter())
     out = tmp_path / "out"
     assert run(song, out, monkeypatch, FakeSeparation(tmp_path / "sep")) == 0
-    f = analysis(out)["parts"]["drums"]
-    assert f["status"] == "failed" and f["remedy"]
+    d = analysis(out)
+    assert d["parts"]["drums"]["status"] == "skipped"
+    stages = {s["stage"]: s for s in d["run"]["stages"]}
+    assert (
+        stages["detect.strum_tempo"]["status"] == "failed"
+        and stages["detect.strum_tempo"]["remedy"]
+    )
+    assert all(s["status"] == "ok" for s in d["stems"].values())
+
+
+def test_injected_tempo_replaces_the_stage_output(tmp_path):
+    from t2.jobs import StageContext
+
+    dep = tmp_path / "dep"
+    dep.mkdir()
+    (dep / "drums.flac").write_bytes(b"x")
+    ad = FakeAdapter()
+    stage = drums_mod.drums_stage(adapter=ad, tempo=lambda stem, mix: (99.0, 1.0, "injected"))
+    ctx = StageContext(tmp_path / "a.wav", "h", tmp_path, dep_dirs={drums_mod.UPSTREAM: dep})
+    out = stage.run(ctx, {drums_mod.UPSTREAM: {"stems": {"drums": {"file": "drums.flac"}}}})
+    assert out["tempo_bpm"] == 99.0 and out["tempo_source"] == "injected"
+    assert strum_tempo.STAGE_NAME in stage.deps
 
 
 def test_missing_adapter_module_remedy(monkeypatch):

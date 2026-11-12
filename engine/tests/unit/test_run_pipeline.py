@@ -95,7 +95,11 @@ def test_skeleton_shape(song, tmp_path, monkeypatch, capsys):
     assert d["song"]["key"]["value"] == {"tonic": "A", "mode": "minor"}
     assert set(d["parts"]) == set(PARTS)
     for name, f in d["parts"].items():
-        if name == "drums":  # filled by detect.drums (T10b)
+        if name in (
+            "drums",
+            "guitar",
+            "bass",
+        ):  # filled by detect.drums (T10b), detect.guitar/bass (T11)
             assert f["status"] == "ok"
             continue
         assert f["status"] == "pending" and f["value"] is None

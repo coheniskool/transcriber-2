@@ -30,6 +30,8 @@ dependencies = [
     "jsonschema>=4.26.0",
     "yt-dlp>=2026.10.26",
     "beat-this>=1.1.0",
+    "basic-pitch>=0.4.0",
+    "onnxruntime>=1.31.1",
 ]
 
 [project.scripts]
@@ -74,3 +76,13 @@ addopts = "-m 'not integration'"
 line-length = 100
 target-version = "py312"
 extend-exclude = ["t2/separate/_vendor"]
+
+# basic-pitch (STRUM guitar/bass, T11) pins numpy<1.24 and tensorflow<2.16, neither installable on
+# py3.12 next to this stack. It runs on onnxruntime, so tensorflow is dropped and numpy is left free.
+[tool.uv]
+override-dependencies = [
+    "numpy>=1.26",
+    "tensorflow; sys_platform == 'never'",
+    "tensorflow-cpu; sys_platform == 'never'",
+    "tensorflow-macos; sys_platform == 'never'",
+]

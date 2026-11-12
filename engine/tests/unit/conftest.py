@@ -12,13 +12,21 @@ from t2.jobs import Stage
 
 @pytest.fixture(autouse=True)
 def fake_drums(monkeypatch):
-    """T10b: `detect.drums` runs in every `t2 run`; give it an empty-handed fake adapter."""
-    from t2.detect import drums
+    """T10b/T11: the STRUM stages (`detect.strum_tempo`, `detect.drums`, `detect.guitar`,
+    `detect.bass`) run in every `t2 run`; give them a fake tempo and empty-handed adapters."""
+    from t2.detect import drums, guitar_bass, strum_tempo
     from t2.transcribe.drum_types import DrumResult
+    from t2.transcribe.note_types import NoteResult
 
-    monkeypatch.setattr(drums, "drum_tempo", lambda stem, mix: (120.0, 0.0, "fake"))
+    fake_tempo = {"tempo_bpm": 120.0, "phase_offset_ms": 0.0, "tempo_events": [], "source": "fake"}
+    monkeypatch.setattr(strum_tempo, "compute_tempo", lambda mix: fake_tempo)
     monkeypatch.setattr(
         drums, "load_adapter", lambda: lambda stem, **kw: DrumResult([], "cpu", None, 0.0)
+    )
+    monkeypatch.setattr(
+        guitar_bass,
+        "load_adapter",
+        lambda part: lambda stem, **kw: NoteResult([], "cpu", None, 0.0),
     )
 
 
