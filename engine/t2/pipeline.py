@@ -36,7 +36,7 @@ import numpy as np
 import soundfile as sf
 
 from t2.detect import drums as drums_detect
-from t2.detect import guitar_bass, strum_tempo
+from t2.detect import guitar_bass, strum_tempo, tempo_map
 from t2.detect import song as song_detect
 from t2.emit import emit
 from t2.ingest import InputError, adapt_stages, resolve_input
@@ -47,6 +47,7 @@ from t2.schema.analysis import (
     AnalysisFile,
     Detected,
     Provenance,
+    ReviewSpan,
     RunInfo,
     SongAnalysis,
     Source,
@@ -95,6 +96,8 @@ def all_stage_names() -> list[str]:
         *(stage_name(m) for m in STEM_PLAN),
         strum_tempo.STAGE_NAME,
         *song_detect.SONG_STAGES,
+        tempo_map.TEMPO_STAGE,
+        tempo_map.SECTIONS_STAGE,
         drums_detect.STAGE_NAME,
         *(guitar_bass.stage_name(p) for p in guitar_bass.PARTS),
     ]
@@ -257,6 +260,7 @@ def build_stages() -> list[Stage]:
         *(separation_stage(m) for m in STEM_PLAN),
         strum_tempo.strum_tempo_stage(),
         *song_detect.song_stages(),
+        *tempo_map.stages(),
         drums_detect.drums_stage(),
         *(guitar_bass.part_stage(p) for p in guitar_bass.PARTS),
     ]
@@ -367,6 +371,18 @@ def assemble(
         det, inputs = _SONG_DETECTORS[fld]
         rec = next((r for r in record.stages if r.stage == stage), None)
         setattr(song, fld, song_detect.detected(fld, det, rec, engine_version(), inputs))
+    review: list[ReviewSpan] = []  # T13c: tempo disagreement spans
+    by_stage = {r.stage: r for r in record.stages}
+    song.tempo, tempo_review = tempo_map.tempo_field(
+        by_stage.get(tempo_map.TEMPO_STAGE),
+        by_stage.get(strum_tempo.STAGE_NAME),
+        engine_version(),
+        _SONG_DETECTORS["tempo"][1],
+    )
+    review += tempo_review
+    song.sections = tempo_map.sections_field(
+        by_stage.get(tempo_map.SECTIONS_STAGE), engine_version(), _SONG_DETECTORS["sections"][1]
+    )
     parts = {p: _pending(d, (f"stems.{s}",)) for p, (d, s) in _PART_DETECTORS.items()}
     drums_rec = next((r for r in record.stages if r.stage == drums_detect.STAGE_NAME), None)
     parts["drums"] = drums_detect.drums_field(drums_rec, engine_version())
@@ -390,7 +406,7 @@ def assemble(
         peak_vram_mb=max(peaks) if peaks else None,
         stages=timings,
     )
-    return AnalysisFile(source=source, song=song, run=run, stems=stems, parts=parts, review=[])
+    return AnalysisFile(source=source, song=song, run=run, stems=stems, parts=parts, review=review)
 
 
 def write_analysis(af: AnalysisFile, path: Path) -> None:
