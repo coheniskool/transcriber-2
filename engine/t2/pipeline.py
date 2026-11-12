@@ -37,7 +37,9 @@ import soundfile as sf
 
 from t2.detect import drums as drums_detect
 from t2.detect import guitar_bass, strum_tempo, tempo_map
+from t2.detect import keys as keys_detect
 from t2.detect import song as song_detect
+from t2.detect import vocals as vocals_detect
 from t2.emit import emit
 from t2.ingest import InputError, adapt_stages, resolve_input
 from t2.ingest.stems_folder import supplied_field
@@ -100,6 +102,8 @@ def all_stage_names() -> list[str]:
         tempo_map.SECTIONS_STAGE,
         drums_detect.STAGE_NAME,
         *(guitar_bass.stage_name(p) for p in guitar_bass.PARTS),
+        vocals_detect.STAGE_NAME,
+        keys_detect.STAGE_NAME,
     ]
 
 
@@ -252,9 +256,10 @@ def separation_stage(model: str) -> Stage:
     return Stage(name, STAGE_VERSION, run, settings=settings, deps=("ingest",))
 
 
-def build_stages() -> list[Stage]:
+def build_stages(meta: dict[str, Any] | None = None) -> list[Stage]:
     """The `t2 run` stage list: ingest, one separation stage per model, STRUM tempo, the song
-    detectors, drums, guitar and bass (listed in run order: `order_stages` runs dependency waves)."""
+    detectors, drums, guitar, bass, vocals and keys (listed in run order: `order_stages` runs
+    dependency waves). `meta` is the input's title/artist (stems folder, YouTube) for the lyrics lookup."""
     return [
         ingest_stage(),
         *(separation_stage(m) for m in STEM_PLAN),
@@ -263,6 +268,8 @@ def build_stages() -> list[Stage]:
         *tempo_map.stages(),
         drums_detect.drums_stage(),
         *(guitar_bass.part_stage(p) for p in guitar_bass.PARTS),
+        vocals_detect.vocals_stage(meta=meta),
+        keys_detect.keys_stage(),
     ]
 
 
@@ -389,6 +396,15 @@ def assemble(
     for part in guitar_bass.PARTS:
         rec = next((r for r in record.stages if r.stage == guitar_bass.stage_name(part)), None)
         parts[part] = guitar_bass.part_field(part, rec, engine_version())
+    voc_rec = by_stage.get(vocals_detect.STAGE_NAME)  # T12: vocals (+ harmony line) and lyrics
+    parts["vocals"] = vocals_detect.vocals_field(voc_rec, engine_version())
+    harm = vocals_detect.harmony_field(voc_rec, engine_version())
+    if harm is not None:
+        parts["harm1"] = harm
+    song.lyrics = vocals_detect.lyrics_field(voc_rec, engine_version())
+    keys_rec = by_stage.get(keys_detect.STAGE_NAME)
+    parts["keys"] = keys_detect.keys_field(keys_rec, engine_version())
+    review += keys_detect.keys_review(keys_rec, ingest["duration"])
     outs = [r.outputs for r in record.stages if r.outputs and "peak_vram_mb" in r.outputs]
     peaks = [o["peak_vram_mb"] for o in outs if o["peak_vram_mb"] is not None]
     device = "cuda" if any(o.get("device") == "cuda" for o in outs) else "cpu"
@@ -440,7 +456,7 @@ def run_song(audio: "str | Path", out: Path, force: tuple[str, ...] = ()) -> int
         emit(type="error", message=e.message, remedy=e.remedy)
         return 1
     audio = resolved.audio
-    stages = adapt_stages(build_stages(), resolved)
+    stages = adapt_stages(build_stages(resolved.meta), resolved)
     try:
         record = run_stages(
             stages,

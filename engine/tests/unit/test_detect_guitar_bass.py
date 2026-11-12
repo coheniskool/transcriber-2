@@ -80,7 +80,13 @@ def test_guitar_and_bass_filled_and_valid(song, tmp_path, monkeypatch, capsys): 
         assert [n["lane"] for n in notes] == [0, 2, 4]
         assert notes[1]["kind"] == "hopo" and notes[1]["offset"] == 1.75
         assert ads[part].calls == [{"tempo_bpm": 133.0, "backend": "hybrid", "device": "auto"}]
-    assert pipeline.all_stage_names()[-3:] == ["detect.drums", "detect.guitar", "detect.bass"]
+    assert pipeline.all_stage_names()[-5:] == [
+        "detect.drums",
+        "detect.guitar",
+        "detect.bass",
+        "detect.vocals",
+        "detect.keys",
+    ]
 
 
 def test_stems_come_from_the_adr007_models(song, tmp_path, monkeypatch, capsys):  # noqa: F811
