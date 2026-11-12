@@ -1,16 +1,15 @@
 """`detect.drums` stage: drum stem -> `parts["drums"]` (T10b; SPEC F2.2, ADR-008, AC7).
 
-The stage depends on `separate.htdemucs_ft`, reads its drum stem, gets a tempo and phase from
-`drum_tempo`, and calls the STRUM adapter. Two module-level injection points, both looked up at call
-time so tests (and T10a) can replace them:
+The stage depends on `separate.htdemucs_ft` and `detect.strum_tempo` (T11: the shared STRUM tempo
+analysis of the full mix, as STRUM's own pipeline does), reads the drum stem, and calls the STRUM
+adapter. One module-level injection point, looked up at call time so tests can replace it:
 
-    drum_tempo(stem, mix) -> (tempo_bpm, phase_offset_ms, source_name)
-        default (T10a): STRUM's `analyze_audio` on the full mix, as STRUM's own pipeline does
     load_adapter() -> transcribe_drums callable
         default imports `t2.transcribe.strum_drums.transcribe_drums` lazily; a missing module is a
         failed stage with remedy "STRUM drum adapter not installed (T10a)"
 
-`drums_stage(adapter=..., tempo=...)` also takes them directly. Outputs are JSON (hits as dicts) so the
+`drums_stage(adapter=..., tempo=...)` also takes them directly; a `tempo` callable
+`(stem, mix) -> (tempo_bpm, phase_offset_ms, source_name)` replaces the stage's tempo input (tests). Outputs are JSON (hits as dicts) so the
 T8c cache can store them; `drums_field` rebuilds the `Detected[Track]` for `analysis.json`.
 """
 
@@ -20,6 +19,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from t2.detect import strum_tempo
 from t2.jobs import Outputs, Stage, StageContext, StageRecord
 from t2.schema.analysis import Detected, Provenance
 from t2.schema.events import DrumHit, NoteFlag, Track
@@ -27,7 +27,7 @@ from t2.transcribe.drum_types import DrumResult
 from t2.util.errors import StageError
 
 STAGE_NAME = "detect.drums"
-STAGE_VERSION = "2"  # 2: T10a real adapter + STRUM tempo from the mix
+STAGE_VERSION = "3"  # 3: T11 tempo comes from detect.strum_tempo (2: T10a real adapter)
 DETECTOR = "strum.drums"
 UPSTREAM = "separate.htdemucs_ft"
 ADAPTER_MODULE = "t2.transcribe.strum_drums"
@@ -37,18 +37,6 @@ ADAPTER_VERSION = "1"
 
 Adapter = Callable[..., DrumResult]
 TempoSource = Callable[[Path, Path], tuple[float, float, str]]
-
-
-def drum_tempo(stem: Path, mix: Path) -> tuple[float, float, str]:
-    """(tempo_bpm, phase_offset_ms, source_name) for STRUM's snap grid (T10a).
-
-    STRUM's `process_song` takes tempo and phase from the full mix, not the drum stem, so this does
-    too; `stem` is accepted for other tempo sources. T13a reconciles this grid with `beat-this`.
-    """
-    from t2.transcribe.strum_drums import strum_tempo
-
-    t = strum_tempo(mix)
-    return t["tempo_bpm"], t["phase_offset_ms"], t["source"]
 
 
 def load_adapter() -> Adapter:
@@ -72,7 +60,7 @@ def hit_from_dict(d: dict[str, Any]) -> DrumHit:
 
 
 def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None) -> Stage:
-    """Build the stage. `adapter`/`tempo` default to the module-level `load_adapter()`/`drum_tempo`."""
+    """Build the stage. `adapter` defaults to `load_adapter()`; `tempo` to the `detect.strum_tempo` outputs."""
     settings = {"detector": DETECTOR, "device": "auto", "adapter_version": ADAPTER_VERSION}
 
     def run(ctx: StageContext, inputs: dict[str, Outputs]) -> Outputs:
@@ -80,7 +68,11 @@ def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None
         stem = ctx.dep_dirs[UPSTREAM] / up["stems"]["drums"]["file"]
         try:
             fn = adapter or load_adapter()
-            bpm, phase, tempo_source = (tempo or drum_tempo)(stem, ctx.audio_path)
+            if tempo:
+                bpm, phase, tempo_source = tempo(stem, ctx.audio_path)
+            else:
+                t = inputs[strum_tempo.STAGE_NAME]
+                bpm, phase, tempo_source = t["tempo_bpm"], t["phase_offset_ms"], t["source"]
             res = fn(stem, tempo_bpm=bpm, phase_offset_ms=phase, device="auto")
         except StageError:
             raise
@@ -108,7 +100,9 @@ def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None
             "adapter_settings": dict(getattr(res, "settings", {})),
         }
 
-    return Stage(STAGE_NAME, STAGE_VERSION, run, settings=settings, deps=(UPSTREAM,))
+    return Stage(
+        STAGE_NAME, STAGE_VERSION, run, settings=settings, deps=(UPSTREAM, strum_tempo.STAGE_NAME)
+    )
 
 
 def drums_field(rec: StageRecord | None, version: str = "") -> Detected[Track]:

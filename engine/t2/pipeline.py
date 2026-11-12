@@ -35,6 +35,7 @@ import numpy as np
 import soundfile as sf
 
 from t2.detect import drums as drums_detect
+from t2.detect import guitar_bass, strum_tempo
 from t2.emit import emit
 from t2.jobs import Outputs, RunRecord, Stage, StageContext, StageRecord, run_stages
 from t2.schema import io
@@ -85,7 +86,13 @@ def stage_name(model: str) -> str:
 
 def all_stage_names() -> list[str]:
     """Every stage `t2 run` has, in order (valid `--force` values)."""
-    return ["ingest", *(stage_name(m) for m in STEM_PLAN), drums_detect.STAGE_NAME]
+    return [
+        "ingest",
+        *(stage_name(m) for m in STEM_PLAN),
+        strum_tempo.STAGE_NAME,
+        drums_detect.STAGE_NAME,
+        *(guitar_bass.stage_name(p) for p in guitar_bass.PARTS),
+    ]
 
 
 # -- helpers -------------------------------------------------------------------------------------
@@ -239,7 +246,13 @@ def separation_stage(model: str) -> Stage:
 
 def build_stages() -> list[Stage]:
     """The `t2 run` stage list: ingest, then one separation stage per model."""
-    return [ingest_stage(), *(separation_stage(m) for m in STEM_PLAN), drums_detect.drums_stage()]
+    return [
+        ingest_stage(),
+        *(separation_stage(m) for m in STEM_PLAN),
+        strum_tempo.strum_tempo_stage(),
+        drums_detect.drums_stage(),
+        *(guitar_bass.part_stage(p) for p in guitar_bass.PARTS),
+    ]
 
 
 # -- assembly ------------------------------------------------------------------------------------
@@ -324,6 +337,9 @@ def assemble(
     parts = {p: _pending(d, (f"stems.{s}",)) for p, (d, s) in _PART_DETECTORS.items()}
     drums_rec = next((r for r in record.stages if r.stage == drums_detect.STAGE_NAME), None)
     parts["drums"] = drums_detect.drums_field(drums_rec, engine_version())
+    for part in guitar_bass.PARTS:
+        rec = next((r for r in record.stages if r.stage == guitar_bass.stage_name(part)), None)
+        parts[part] = guitar_bass.part_field(part, rec, engine_version())
     outs = [r.outputs for r in record.stages if r.outputs and "peak_vram_mb" in r.outputs]
     peaks = [o["peak_vram_mb"] for o in outs if o["peak_vram_mb"] is not None]
     device = "cuda" if any(o.get("device") == "cuda" for o in outs) else "cpu"
