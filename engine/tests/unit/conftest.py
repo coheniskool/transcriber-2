@@ -5,21 +5,33 @@ any model (they are slow, hold the shared GPU lock, and print to stdout). A test
 stage overrides these with its own `monkeypatch.setattr` (the later patch wins).
 """
 
+from types import SimpleNamespace
+
 import pytest
 
 from t2.jobs import Stage
+from t2.schema.events import Section
 
 
 @pytest.fixture(autouse=True)
 def fake_drums(monkeypatch):
     """T10b/T11: the STRUM stages (`detect.strum_tempo`, `detect.drums`, `detect.guitar`,
-    `detect.bass`) run in every `t2 run`; give them a fake tempo and empty-handed adapters."""
-    from t2.detect import drums, guitar_bass, strum_tempo
+    `detect.bass`, `detect.sections`) run in every `t2 run`; give them a fake tempo and empty-handed adapters."""
+    from t2.detect import drums, guitar_bass, strum_tempo, tempo_map
     from t2.transcribe.drum_types import DrumResult
     from t2.transcribe.note_types import NoteResult
 
     fake_tempo = {"tempo_bpm": 120.0, "phase_offset_ms": 0.0, "tempo_events": [], "source": "fake"}
     monkeypatch.setattr(strum_tempo, "compute_tempo", lambda mix: fake_tempo)
+    monkeypatch.setattr(
+        tempo_map,
+        "load_sections_adapter",
+        lambda: (
+            lambda mix, **kw: SimpleNamespace(
+                sections=[Section(0.0, "Intro", 1.0)], seconds=0.0, warnings=[], settings={}
+            )
+        ),
+    )
     monkeypatch.setattr(
         drums, "load_adapter", lambda: lambda stem, **kw: DrumResult([], "cpu", None, 0.0)
     )

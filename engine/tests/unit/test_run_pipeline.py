@@ -87,7 +87,7 @@ def test_skeleton_shape(song, tmp_path, monkeypatch, capsys):
     for name in SONG_FIELDS:
         f = d["song"][name]
         assert f["by"]["detector"]
-        if name in ("tuning", "key", "chords"):  # filled by T9's stages
+        if name in ("tuning", "key", "chords", "tempo", "sections"):  # T9, T13c stages
             assert f["status"] == "ok" and f["value"] is not None
         else:
             assert f["status"] == "pending" and f["value"] is None
