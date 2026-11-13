@@ -337,6 +337,7 @@ Order: T10a ∥ T10b ∥ T10c → T10d. T10b and T10c need only this interface, 
 - **Needs:** T10a, T10b, T10c · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
 - **Build:** run 3 real songs through the drums stage and record peak VRAM per song against the 6 GB limit, plus any CPU fallback. Score 5 T4b songs with T10c. Write the table into `tasks/findings/T10d.md`.
 - **Done when:** drum hits for 3 real songs with peak VRAM within 6 GB (CPU fallback recorded otherwise), and drum F1 for 5 songs logged.
+- **Findings (T10d, 2026-11-13):** **Criteria met, result poor.** 5 real songs gave 252-2,676 drum hits, run peak VRAM 1.8-2.8 GB, no CPU fallback. Drum F1 on 5 songs is 0.01-0.17, below T10c's shuffled floor (0.20-0.34); kick and snare 0.000 on 4 of 5; offsets up to +200 ms (edge of search window). Cause not found (alignment, scorer or drumless inputs). Def Leppard has no mix file; 3 Doors Down substituted. **Open for Checkpoint 2.** See `tasks/findings/T10d.md`.
 
 #### T14 Inputs, failure isolation, runtime
 - **Needs:** T8 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
@@ -379,11 +380,13 @@ Order: T13a ∥ T13b → T13c → T13d.
 - **Needs:** T13a, T13b · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** a stage that fills the tempo map, time signatures and sections. A synthetic click track with a known tempo change (rendered locally, no vendored audio) and one without, as fixtures.
 - **Done when:** the flag fires on the tempo-change fixture and stays quiet on the other; the output validates.
+- **Findings (T13c, 2026-11-13):** **Done.** Stages `detect.tempo` (reconcile STRUM grid + beat-this, fills tempo/time signatures/review spans) and `detect.sections`. Flag fires on the click-track tempo change, quiet on the constant one; 683 unit tests pass (11 new). Wolfmother validates; flag fires on 5 spans (grids drift 75-140 ms). Gaps: `Provenance` has no second-detector slot. See `tasks/findings/T13c.md`.
 
 ##### T13d Real-song tempo check
 - **Needs:** T13c · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
 - **Build:** run 3 real songs, plus one T4b song whose chart has tempo changes (pick from the index). Record the tempo map, sections and flagged spans in `tasks/findings/T13d.md`.
 - **Done when:** the tempo map and sections are in `analysis.json` for 3 real songs, and the result of the flag on the tempo-change song is recorded.
+- **Findings (T13d, 2026-11-13):** **Done.** Wolfmother, Garbage, No Doubt validate with tempo map and sections. Against chart beats, beat-this is right where it disagrees with STRUM (2-16 ms vs STRUM 35-52 ms off on Kings and Queens). Garbage map is half-time (80 vs chart 160): flagged as octave. Kings and Queens: both detectors same wrong octave, so octave rule quiet; the 332-338 s tempo burst is not flagged. No Doubt bpm/phase flags look like noise. Thresholds untouched: **Aaron's call at Checkpoint 2 (ADR-010).** See `tasks/findings/T13d.md`.
 
 ### Wave 4
 
@@ -393,6 +396,7 @@ Order: T13a ∥ T13b → T13c → T13d.
   - Vocals: STRUM's Whisper + pYIN path; lyrics text from v1's LRCLIB lookup first (only artist/title/duration leave the PC).
   - Keys: v1's piano detector on the keys stem, with STRUM's keys charter as the alternative for lanes.
 - **Done when:** vocal notes with lyric words, and keys notes, for 3 real songs. AC5 is re-checked end to end here.
+- **Findings (T12, 2026-11-13):** **Done.** `detect.vocals` (faster-whisper + pYIN, LRCLIB lyrics first) and `detect.keys`; 3 real songs validate (vocals 328-411 notes with lyric words, keys 270-2,521). **AC5 met:** 4-minute song cold in 312 s (limit 900 s), peak VRAM 2,238 MB. Gaps: Whisper dropped the first words on one run; keys on Frank Turner is guitar bleed in the `other` stem; keyboard check off by default; no F1 for vocals/keys. 741 unit tests pass. See `tasks/findings/T12.md`.
 
 ### Wave 5
 
