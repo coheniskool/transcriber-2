@@ -15,8 +15,8 @@ from t2.schema.events import Section
 
 @pytest.fixture(autouse=True)
 def fake_drums(monkeypatch):
-    """T10b/T11: the STRUM stages (`detect.strum_tempo`, `detect.drums`, `detect.guitar`,
-    `detect.bass`, `detect.sections`) run in every `t2 run`; give them a fake tempo and empty-handed adapters."""
+    """T10b/T11/T12: the STRUM stages (`detect.strum_tempo`, `detect.drums`, `detect.guitar`,
+    `detect.bass`, `detect.vocals`, `detect.keys`, `detect.sections`) run in every `t2 run`; give them a fake tempo and empty-handed adapters."""
     from t2.detect import drums, guitar_bass, strum_tempo, tempo_map
     from t2.transcribe.drum_types import DrumResult
     from t2.transcribe.note_types import NoteResult
@@ -39,6 +39,25 @@ def fake_drums(monkeypatch):
         guitar_bass,
         "load_adapter",
         lambda part: lambda stem, **kw: NoteResult([], "cpu", None, 0.0),
+    )
+    # T12: vocals and keys. The LRCLIB call is replaced too, so no unit test can reach the network.
+    from t2.detect import keys as keys_detect
+    from t2.detect import vocals as vocals_detect
+    from t2.online import lrclib
+    from t2.transcribe.vocal_types import VocalResult
+
+    monkeypatch.setattr(lrclib, "http_fetch", lambda url, headers, timeout: None)
+    monkeypatch.setattr(
+        vocals_detect, "load_adapter", lambda: lambda stem, **kw: VocalResult(device_used="cpu")
+    )
+    monkeypatch.setattr(
+        keys_detect,
+        "load_adapter",
+        lambda: (
+            lambda stem, **kw: NoteResult(
+                [], "cpu", None, 0.0, settings={"presence": {"detected": True}}
+            )
+        ),
     )
 
 

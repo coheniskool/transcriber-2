@@ -32,6 +32,8 @@ dependencies = [
     "beat-this>=1.1.0",
     "basic-pitch>=0.4.0",
     "onnxruntime>=1.31.1",
+    "pyphen>=0.18.1",
+    "faster-whisper>=1.2.1",
 ]
 
 [project.scripts]

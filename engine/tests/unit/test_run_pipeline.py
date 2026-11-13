@@ -87,23 +87,12 @@ def test_skeleton_shape(song, tmp_path, monkeypatch, capsys):
     for name in SONG_FIELDS:
         f = d["song"][name]
         assert f["by"]["detector"]
-        if name in ("tuning", "key", "chords", "tempo", "sections"):  # T9, T13c stages
-            assert f["status"] == "ok" and f["value"] is not None
-        else:
-            assert f["status"] == "pending" and f["value"] is None
+        assert f["status"] == "ok" and f["value"] is not None  # T9, T12, T13c stages
     assert d["song"]["key"]["by"]["detector"] == "v1.key"
     assert d["song"]["key"]["value"] == {"tonic": "A", "mode": "minor"}
-    assert set(d["parts"]) == set(PARTS)
+    assert set(d["parts"]) == set(PARTS)  # every part has a stage now (T10b, T11, T12)
     for name, f in d["parts"].items():
-        if name in (
-            "drums",
-            "guitar",
-            "bass",
-        ):  # filled by detect.drums (T10b), detect.guitar/bass (T11)
-            assert f["status"] == "ok"
-            continue
-        assert f["status"] == "pending" and f["value"] is None
-        assert f["by"]["inputs"] == [f"stems.{'keys' if name == 'keys' else name}"]
+        assert f["status"] == "ok", name
     assert list(d["stems"]) == list(STEMS)
     for name, f in d["stems"].items():
         assert f["status"] == "ok"
