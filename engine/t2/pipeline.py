@@ -441,7 +441,9 @@ def write_analysis(af: AnalysisFile, path: Path) -> None:
 # -- entry point ---------------------------------------------------------------------------------
 
 
-def run_song(audio: "str | Path", out: Path, force: tuple[str, ...] = ()) -> int:
+def run_song(
+    audio: "str | Path", out: Path, force: tuple[str, ...] = (), overrides: "list | tuple" = ()
+) -> int:
     """Run the pipeline on one input (file, YouTube URL or stems folder); returns the exit code.
 
     Writes `<out>/source.<ext>`, `<out>/stems/<stem>.flac` and `<out>/analysis.json`. Exit 0 when
@@ -500,6 +502,12 @@ def run_song(audio: "str | Path", out: Path, force: tuple[str, ...] = ()) -> int
             cached=rec.hit,
             supplied=field.by.source == "input",
         )
+    if overrides:  # T15: tab / MIDI / reference-chart overrides (cheap, CPU, not cached)
+        from t2.overrides.apply import apply_overrides
+        from t2.overrides.cli import report_line
+
+        for rep in apply_overrides(af, out, list(overrides), version=engine_version()):
+            emit(type="info", check="override", **report_line(rep))
     target = out / ANALYSIS_FILE
     write_analysis(af, target)
     failed = sorted(n for n, f in af.stems.items() if f.status != "ok")

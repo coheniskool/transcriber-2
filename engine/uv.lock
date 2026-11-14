@@ -1497,6 +1497,18 @@ wheels = [
 ]
 
 [[package]]
+name = "pyguitarpro"
+version = "0.11"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/0f/79/24754b4088a0647dc6dbc641534991fc5cb25acb8bdd65654bef42c3da81/pyguitarpro-0.11.tar.gz", hash = "sha256:d8692f9510a80a7c22b43b1c40fcd5ff32ae861241ef95a51cc607c3610f9f01", size = 105427, upload-time = "2026-05-03T12:19:59.018Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/62/5e/58c0b0a61636316a77c1a5106a0a82198bba15f415cc8205fa334d561da9/pyguitarpro-0.11-py3-none-any.whl", hash = "sha256:747d01b580b147a0b726a8f7fafa9e5b0947030c886622831580ef1b6fa99a94", size = 45636, upload-time = "2026-05-03T12:19:57.519Z" },
+]
+
+[[package]]
 name = "pyparsing"
 version = "3.3.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1881,6 +1893,7 @@ dependencies = [
     { name = "piano-transcription-inference" },
     { name = "pretty-midi" },
     { name = "pyarrow" },
+    { name = "pyguitarpro" },
     { name = "pyphen" },
     { name = "pyyaml" },
     { name = "rotary-embedding-torch" },
@@ -1922,6 +1935,7 @@ requires-dist = [
     { name = "piano-transcription-inference", specifier = ">=0.0.6" },
     { name = "pretty-midi", specifier = ">=0.2.11" },
     { name = "pyarrow", specifier = ">=26.0.1" },
+    { name = "pyguitarpro", specifier = ">=0.11" },
     { name = "pyphen", specifier = ">=0.18.1" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "rotary-embedding-torch", specifier = ">=0.9.2" },
