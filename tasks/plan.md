@@ -407,6 +407,7 @@ Order: T13a ∥ T13b → T13c → T13d.
   - A CH chart folder as reference: CH tools parser, Chorus Encore client, alignment with the offset finder.
   - An override replaces or checks a stem's output, and is labelled as the source.
 - **Done when:** a song with a known-good chart gets its drum lane from the chart, aligned within 20 ms.
+- **Findings (T15, 2026-11-13):** **Done.** PyGuitarPro 0.11 (LGPL-3.0, .gp3-.gp5 only) and mido (MIT); `--reference-chart` / `--override-parts` label the lane `source: reference`. Drum lane from the chart aligned within 20 ms on 3 real songs (offsets +8.5 to +12.1 ms, residual medians 2.7-9.0 ms). `min_ncc` 0.08 to 0.25 and `min_ratio` 1.25 to 1.05 recalibrated on real data. **T10d's drum F1 explained:** the CH `song.ogg` has no drums, so the drum stem was noise; with drums in the audio STRUM scores lane F1 0.73 / 0.89 / 0.82. Not done: no real GP/MIDI tab file, Chorus Encore never called live, guitar/bass check mode not run on real output, T10d's songs not re-run with real drums. 764 unit tests pass. See `tasks/findings/T15.md`.
 
 **═══ CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs (one per input type), the timings, and the chord ADR.
 

@@ -38,7 +38,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W3 T13c Wire tempo map + sections, flag test · T13a T13b · Sonnet 5.5 / medium · S
 - [x] W3 T13d Real-song tempo check · T13c · Haiku 5.5 / low · S
 - [x] W4 T12 Vocals + keys · T11 · Sonnet 5.5 / medium · M
-- [ ] W5 T15 Tab, MIDI, reference-chart overrides · T12 T4b · Sonnet 5.5 / medium · M
+- [x] W5 T15 Tab, MIDI, reference-chart overrides · T12 T4b · Sonnet 5.5 / medium · M
 - [ ] **CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs
 
 ## Stage 2.5: Chart style analysis (S1–S3 may run alongside Stage 2)
