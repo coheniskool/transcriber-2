@@ -15,6 +15,7 @@ from t2.bench import piano_stem as bench_piano_stem
 from t2.bench import separation as bench_separation
 from t2.data import ch_index
 from t2.emit import emit
+from t2.overrides import cli as override_cli
 from t2.separate import cli as separate_cli
 
 GB = 1024**3
@@ -98,6 +99,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     run_p.add_argument(
         "--force", nargs="+", default=[], metavar="STAGE", help="re-run these stages and later ones"
     )
+    override_cli.add_run_args(run_p)
     run_p.set_defaults(func=_run)
     separate_cli.add_parser(sub)
     data_p = sub.add_parser("data", help="reference datasets and library index")
@@ -116,6 +118,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench_piano_stem.register(sub)
     bench_piano_mix.register(sub)
     bench_drums.register(sub)
+    override_cli.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
@@ -139,7 +142,9 @@ def _run(args: argparse.Namespace) -> int:
     """Lazy import so `t2 doctor` never loads the separation stack."""
     from t2.pipeline import run_song
 
-    return run_song(args.audio, args.out, tuple(args.force))
+    return run_song(
+        args.audio, args.out, tuple(args.force), overrides=override_cli.specs_from_run_args(args)
+    )
 
 
 def _list_refs(_args: argparse.Namespace) -> int:
