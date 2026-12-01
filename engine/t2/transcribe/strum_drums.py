@@ -31,7 +31,12 @@ Lane mapping (STRUM `DrumHit` -> `t2.schema.events.DrumHit`):
 
 Dropped from STRUM's output: `velocity` (a pass marker, 100 for model hits and 90 for rule-added
 hits, not loudness), `tick` (STRUM's own 480-PPQ grid, recomputed by T17), and the tempo events'
-chart-time shift. STRUM exposes no per-hit probability after its post-passes, so `confidence` is None.
+chart-time shift.
+
+Confidence (R23, SPEC F2.2 A2): `strum_probe.drum_probe` records V14's onset curves and the final
+class probabilities during the call; a hit's confidence is onset height x its lane's class
+probability. Hits STRUM's rule passes added (no recorded onset) keep `confidence=None`.
+`settings["confidence"]` gives the coverage and, if the probe could not run, why.
 """
 
 import contextlib
@@ -44,12 +49,12 @@ from typing import Any
 
 from t2 import config, models
 from t2.schema.events import DRUM_BLUE, DRUM_GREEN_4LANE, DRUM_YELLOW, KICK, SNARE, DrumHit
-from t2.transcribe import strum_loader
+from t2.transcribe import strum_loader, strum_probe
 from t2.transcribe.drum_types import DrumResult
 
 DETECTOR = "strum.drums"
 #: Bumped whenever the mapping or the call changes what the hits mean (cache key input).
-ADAPTER_VERSION = "1"
+ADAPTER_VERSION = "2"  # 2: confidence from strum_probe (R23)
 
 #: The models STRUM must load for its published drum numbers (T2 finding 3 and 4).
 EXPECTED_ENSEMBLE = ("V2", "V6", "V12c", "V15", "V16")
@@ -91,7 +96,12 @@ class _Capture(logging.Handler):
 @contextlib.contextmanager
 def _captured_warnings():
     handler = _Capture()
-    names = ("batch_pipeline", "batch_infer_hybrid", "scripts.chart_postprocess", "chart_postprocess")
+    names = (
+        "batch_pipeline",
+        "batch_infer_hybrid",
+        "scripts.chart_postprocess",
+        "chart_postprocess",
+    )
     loggers = [logging.getLogger(n) for n in names]
     for lg in loggers:
         lg.addHandler(handler)
@@ -131,7 +141,9 @@ def strum_tempo(mix: Path) -> dict[str, Any]:
     bih = importlib.import_module("batch_infer_hybrid")
     with _captured_warnings():
         info = bih.analyze_audio(Path(mix))
-    events = [(round(e.time_ms / 1000.0, 4), float(e.tempo_bpm)) for e in info.get("tempo_events") or []]
+    events = [
+        (round(e.time_ms / 1000.0, 4), float(e.tempo_bpm)) for e in info.get("tempo_events") or []
+    ]
     return {
         "tempo_bpm": float(info["tempo_bpm"]),
         "phase_offset_ms": float(info.get("phase_offset_ms", 0.0)),
@@ -209,11 +221,15 @@ def release_models() -> None:
 # -- mapping ---------------------------------------------------------------------------------------
 
 
-def map_hits(strum_hits, shift_back_ms: float) -> tuple[list[DrumHit], dict[str, int]]:
-    """STRUM `DrumHit`s (chart ms) -> schema `DrumHit`s (audio seconds), sorted; plus drop counts."""
+def map_hits(
+    strum_hits, shift_back_ms: float, confidences: list[float | None] | None = None
+) -> tuple[list[DrumHit], dict[str, int]]:
+    """STRUM `DrumHit`s (chart ms) -> schema `DrumHit`s (audio seconds), sorted; plus drop counts.
+
+    `confidences`, when given, is aligned with `strum_hits` (from `hit_confidences`)."""
     out: list[DrumHit] = []
     dropped: dict[str, int] = {}
-    for h in strum_hits:
+    for i, h in enumerate(strum_hits):
         lane = int(h.lane)
         if lane not in LANE_MAP:
             dropped[f"unknown_lane_{lane}"] = dropped.get(f"unknown_lane_{lane}", 0) + 1
@@ -227,11 +243,23 @@ def map_hits(strum_hits, shift_back_ms: float) -> tuple[list[DrumHit], dict[str,
             DrumHit(
                 time=round(t, 4),
                 lane=schema_lane,
+                confidence=confidences[i] if confidences is not None else None,
                 cymbal=bool(h.is_cymbal) if has_cymbal else None,
             )
         )
     out.sort(key=lambda d: (d.time, d.lane))
     return out, dropped
+
+
+def hit_confidences(
+    strum_hits, shift_back_ms: float, trace, tempo_bpm: float
+) -> list[float | None]:
+    """Probe confidence per STRUM hit, matched in audio time (see `strum_probe.drum_confidences`)."""
+    hits = [
+        ((float(h.time_ms) + shift_back_ms) / 1000.0, int(h.lane), bool(h.is_cymbal))
+        for h in strum_hits
+    ]
+    return strum_probe.drum_confidences(hits, trace, strum_probe.drum_tolerance_s(tempo_bpm))
 
 
 # -- entry point -----------------------------------------------------------------------------------
@@ -243,7 +271,7 @@ def _is_oom(lines: list[str], exc: BaseException | None) -> bool:
 
 
 def _run_once(stem: Path, tempo_bpm: float, phase_ms: float, device: str):
-    """One STRUM call on `device`; returns (chart or None, warnings, exc, peak_vram_mb, models)."""
+    """One STRUM call on `device`; returns (chart or None, warnings, exc, peak_vram_mb, models, trace)."""
     import torch
 
     on_cuda = device == "cuda"
@@ -251,22 +279,24 @@ def _run_once(stem: Path, tempo_bpm: float, phase_ms: float, device: str):
     chart = None
     peak = None
     summary: dict[str, Any] = {}
+    trace = strum_probe.Trace(problem="drum probe did not run")
     with _gpu_lock(device), strum_loader.strum_workdir(), _captured_warnings() as lines:
         if on_cuda:
             torch.cuda.reset_peak_memory_stats()
         try:
             pipe = _pipeline(device)
             summary = pipe._t2_models
-            chart = pipe.transcribe_drums(
-                Path(stem).resolve(), tempo_bpm, song_folder=None, phase_offset_ms=phase_ms
-            )
+            with strum_probe.drum_probe() as trace:
+                chart = pipe.transcribe_drums(
+                    Path(stem).resolve(), tempo_bpm, song_folder=None, phase_offset_ms=phase_ms
+                )
         except DrumTranscriptionError:
             raise
         except Exception as e:  # noqa: BLE001 - STRUM can raise anything; classified below
             exc = e
         if on_cuda:
             peak = round(torch.cuda.max_memory_allocated() / 2**20, 1)
-    return chart, list(lines), exc, peak, summary
+    return chart, list(lines), exc, peak, summary, trace
 
 
 def transcribe_drums(
@@ -289,11 +319,11 @@ def transcribe_drums(
 
     started = time.perf_counter()
     fallback = None
-    chart, warnings, exc, peak, summary = _run_once(stem, tempo_bpm, phase_ms, device)
+    chart, warnings, exc, peak, summary, trace = _run_once(stem, tempo_bpm, phase_ms, device)
     if chart is None and device == "cuda" and _is_oom(warnings, exc):
         fallback = "cuda out of memory; re-ran on cpu"
         release_models()
-        chart, more, exc, _, summary = _run_once(stem, tempo_bpm, phase_ms, "cpu")
+        chart, more, exc, _, summary, trace = _run_once(stem, tempo_bpm, phase_ms, "cpu")
         warnings += more
         device = "cpu"
     seconds = round(time.perf_counter() - started, 2)
@@ -304,7 +334,10 @@ def transcribe_drums(
             f"STRUM drum transcription failed: {detail[:300]}",
             remedy="check the drum stem plays; run `t2 doctor` and `t2 models fetch`",
         )
-    hits, dropped = map_hits(chart.hits, shift_back_ms=phase_ms)
+    conf = hit_confidences(chart.hits, phase_ms, trace, tempo_bpm)
+    hits, dropped = map_hits(chart.hits, shift_back_ms=phase_ms, confidences=conf)
+    if trace.problem:
+        warnings.append(trace.problem)
     settings = {
         "tempo_bpm": round(float(tempo_bpm), 3),
         "phase_offset_ms": round(float(phase_offset_ms), 2),
@@ -313,6 +346,12 @@ def transcribe_drums(
         "models": summary,
         "strum_env": strum_env(),
         "adapter_version": ADAPTER_VERSION,
+        "confidence": {
+            "source": "strum_probe",
+            "probe_version": strum_probe.PROBE_VERSION,
+            "coverage": round(strum_probe.coverage(conf), 4),
+            "problem": trace.problem,
+        },
     }
     return DrumResult(
         hits=hits,

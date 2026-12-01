@@ -35,8 +35,9 @@ Mapping (STRUM `GuitarNote` / `GuitarChord` -> `t2.schema.events.Note`):
     is_hopo                kind "hopo" when True; otherwise None (STRUM resolves HOPO/tap later, in
                            chart_postprocess, which we do not run), never "tap"
     velocity, is_chord     dropped: velocity is a constant 100, is_chord is implied by the shared onset
-    confidence             None: the hybrid backend computes an amplitude proxy but discards it when it
-                           builds the chart
+    confidence             hybrid: the onset CRNN's peak height at the note's onset, recorded by
+                           `strum_probe.note_probe` (R23, SPEC F2.2 A2); None for other backends and
+                           for notes with no recorded onset within 30 ms
 """
 
 import contextlib
@@ -51,12 +52,12 @@ from typing import Any
 
 from t2 import config, models
 from t2.schema.events import BLUE, GREEN, ORANGE, RED, YELLOW, Note
-from t2.transcribe import strum_loader
+from t2.transcribe import strum_loader, strum_probe
 from t2.transcribe.note_types import NoteResult
 
 #: Bumped whenever the mapping or the call changes what the notes mean (cache key input).
 #: 2: the learned fret mapper runs (`_install_viterbi`); 1 always fell back to the rule mapper.
-ADAPTER_VERSION = "2"
+ADAPTER_VERSION = "3"  # 3: confidence from strum_probe (R23)
 
 LANES = (GREEN, RED, YELLOW, BLUE, ORANGE)
 BACKENDS = ("hybrid", "basicpitch", "rule")
@@ -294,8 +295,10 @@ def _offset(onset: float, duration_ms: float, backend: str) -> float:
     return round(onset + duration_ms / 1000.0, 4) if real else onset
 
 
-def map_chart(chart, backend: str) -> tuple[list[Note], dict[str, int]]:
-    """STRUM `GuitarChart` (notes + chords, audio ms) -> sorted schema `Note`s (audio s) + drop counts."""
+def map_chart(chart, backend: str, trace=None) -> tuple[list[Note], dict[str, int]]:
+    """STRUM `GuitarChart` (notes + chords, audio ms) -> sorted schema `Note`s (audio s) + drop counts.
+
+    With a `strum_probe.Trace`, each note gets its onset's confidence."""
     notes: list[Note] = []
     dropped: dict[str, int] = {}
     for n in chart.notes:
@@ -326,6 +329,11 @@ def map_chart(chart, backend: str) -> tuple[list[Note], dict[str, int]]:
             )
         _bump(dropped, "velocity")
     notes.sort(key=lambda x: (x.onset, x.lane if x.lane is not None else -1))
+    if trace is not None:
+        for n, c in zip(
+            notes, strum_probe.note_confidences([n.onset for n in notes], trace), strict=True
+        ):
+            n.confidence = c
     return notes, dropped
 
 
@@ -337,13 +345,14 @@ def _is_oom(lines: list[str], exc: BaseException | None) -> bool:
 
 
 def _run_once(part, stem, tempo_bpm, backend, device, ckpts):
-    """One STRUM call on `device`; returns (chart or None, warnings, exc, peak_vram_mb)."""
+    """One STRUM call on `device`; returns (chart or None, warnings, exc, peak_vram_mb, trace)."""
     import torch
 
     on_cuda = device == "cuda"
     exc: BaseException | None = None
     chart = None
     peak = None
+    trace = strum_probe.Trace(problem=f"no probe for the {backend} backend")
     with _gpu_lock(), strum_loader.strum_workdir(), _captured_warnings() as lines:
         if on_cuda:
             torch.cuda.reset_peak_memory_stats()
@@ -352,7 +361,12 @@ def _run_once(part, stem, tempo_bpm, backend, device, ckpts):
                 _install_charter(device, ckpts["onset"])
             pipe = _pipeline(device)
             call = pipe.transcribe_guitar if part == "guitar" else pipe.transcribe_bass
-            with _env(ENV_VARS[part], backend):
+            probe = (
+                strum_probe.note_probe(_CHARTERS[device])
+                if backend == "hybrid"
+                else contextlib.nullcontext(trace)
+            )
+            with _env(ENV_VARS[part], backend), probe as trace:
                 chart = call(Path(stem).resolve(), tempo_bpm)
         except NoteTranscriptionError:
             raise
@@ -360,7 +374,7 @@ def _run_once(part, stem, tempo_bpm, backend, device, ckpts):
             exc = e
         if on_cuda:
             peak = round(torch.cuda.max_memory_allocated() / 2**20, 1)
-    return chart, list(lines), exc, peak
+    return chart, list(lines), exc, peak, trace
 
 
 def transcribe(
@@ -390,11 +404,11 @@ def transcribe(
     viterbi = _install_viterbi() if backend == "hybrid" and part == "guitar" else None
     started = time.perf_counter()
     fallback = None
-    chart, warnings, exc, peak = _run_once(part, stem, tempo_bpm, backend, device, ckpts)
+    chart, warnings, exc, peak, trace = _run_once(part, stem, tempo_bpm, backend, device, ckpts)
     if chart is None and device == "cuda" and _is_oom(warnings, exc):
         fallback = "cuda out of memory; re-ran on cpu"
         release_models()
-        chart, more, exc, _ = _run_once(part, stem, tempo_bpm, backend, "cpu", ckpts)
+        chart, more, exc, _, trace = _run_once(part, stem, tempo_bpm, backend, "cpu", ckpts)
         warnings += more
         device = "cpu"
     seconds = round(time.perf_counter() - started, 2)
@@ -405,7 +419,9 @@ def transcribe(
             f"STRUM {part} transcription failed ({backend}): {detail[:300]}",
             remedy="check the stem plays; run `t2 doctor` and `t2 models fetch`",
         )
-    notes, dropped = map_chart(chart, backend)
+    notes, dropped = map_chart(chart, backend, trace if backend == "hybrid" else None)
+    if backend == "hybrid" and trace.problem:
+        warnings.append(trace.problem)
     settings: dict[str, Any] = {
         "backend": backend,
         "tempo_bpm": round(float(tempo_bpm), 3),
@@ -413,6 +429,12 @@ def transcribe(
         "strum_env": strum_env(),
         "legacy_overrides": {k: os.environ[k] for k in LEGACY_OVERRIDES if k in os.environ},
         "adapter_version": ADAPTER_VERSION,
+        "confidence": {
+            "source": "strum_probe" if backend == "hybrid" else None,
+            "probe_version": strum_probe.PROBE_VERSION,
+            "coverage": round(strum_probe.coverage([n.confidence for n in notes]), 4),
+            "problem": trace.problem,
+        },
     }
     if backend == "hybrid" and part == "guitar":
         fell_back = any("learned fret mapper unavailable" in w for w in warnings)

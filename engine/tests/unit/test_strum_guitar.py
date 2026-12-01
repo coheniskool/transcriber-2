@@ -4,10 +4,12 @@ import os
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from t2.schema.events import BLUE, GREEN, ORANGE, RED, YELLOW
 from t2.transcribe import strum_guitar as sg
+from t2.transcribe import strum_probe
 
 _REAL_CHECK = sg._check_checkpoints
 _INSTALL = sg._install_viterbi
@@ -153,12 +155,15 @@ def test_viterbi_unavailable_is_reported(tmp_path, no_viterbi_module):
     assert _INSTALL(tmp_path / "missing.py", tmp_path / "patched").startswith("unavailable")
 
 
+_NT = strum_probe.Trace(onset_times_s=np.array([1.01]), onset_height=np.array([0.9]))
+
+
 def test_transcribe_maps_and_records_settings(monkeypatch, stem):
     seen = []
 
     def fake(part, stem_, bpm, backend, device, ckpts):
         seen.append((part, bpm, backend, device))
-        return _chart([_n(1000.0, 2)]), ["w1"], None, 321.0
+        return _chart([_n(1000.0, 2)]), ["w1"], None, 321.0, _NT
 
     monkeypatch.setattr(sg, "_run_once", fake)
     r = sg.transcribe_guitar(stem, tempo_bpm=120.0, backend="hybrid", device="cuda")
@@ -168,11 +173,15 @@ def test_transcribe_maps_and_records_settings(monkeypatch, stem):
     assert r.settings["backend"] == "hybrid" and r.settings["fret_mapper"] == "learned"
     assert r.settings["viterbi"] == "below-shim"
     assert r.warnings == ["w1"] and r.dropped == {"velocity": 1}
+    assert [n.confidence for n in r.notes] == [0.9]  # R23: onset peak height at 1.0 s
+    assert r.settings["confidence"]["coverage"] == 1.0
 
 
 def test_fret_mapper_fallback_is_reported(monkeypatch, stem):
     warn = "guitar learned fret mapper unavailable, falling back to rule mapper (no file)"
-    monkeypatch.setattr(sg, "_run_once", lambda *a: (_chart([_n(0.0, 0)]), [warn], None, None))
+    monkeypatch.setattr(
+        sg, "_run_once", lambda *a: (_chart([_n(0.0, 0)]), [warn], None, None, strum_probe.Trace())
+    )
     r = sg.transcribe_guitar(stem, tempo_bpm=100.0, device="cpu")
     assert r.settings["fret_mapper"].startswith("rule")
 
@@ -183,8 +192,14 @@ def test_cuda_oom_falls_back_to_cpu_once(monkeypatch, stem):
     def fake(part, stem_, bpm, backend, device, ckpts):
         devices.append(device)
         if device == "cuda":
-            return None, ["Bass transcription failed: CUDA out of memory"], None, 5900.0
-        return _chart([_n(0.0, 1)]), [], None, None
+            return (
+                None,
+                ["Bass transcription failed: CUDA out of memory"],
+                None,
+                5900.0,
+                strum_probe.Trace(),
+            )
+        return _chart([_n(0.0, 1)]), [], None, None, strum_probe.Trace()
 
     monkeypatch.setattr(sg, "_run_once", fake)
     monkeypatch.setattr(sg, "release_models", lambda: None)
@@ -195,7 +210,15 @@ def test_cuda_oom_falls_back_to_cpu_once(monkeypatch, stem):
 
 def test_none_from_strum_raises_with_its_warning(monkeypatch, stem):
     monkeypatch.setattr(
-        sg, "_run_once", lambda *a: (None, ["Guitar transcription failed: bad file"], None, None)
+        sg,
+        "_run_once",
+        lambda *a: (
+            None,
+            ["Guitar transcription failed: bad file"],
+            None,
+            None,
+            strum_probe.Trace(),
+        ),
     )
     with pytest.raises(sg.NoteTranscriptionError) as e:
         sg.transcribe_guitar(stem, tempo_bpm=100.0, device="cpu")
@@ -203,7 +226,7 @@ def test_none_from_strum_raises_with_its_warning(monkeypatch, stem):
 
 
 def test_empty_chart_is_ok_but_warned(monkeypatch, stem):
-    monkeypatch.setattr(sg, "_run_once", lambda *a: (_chart(), [], None, None))
+    monkeypatch.setattr(sg, "_run_once", lambda *a: (_chart(), [], None, None, strum_probe.Trace()))
     r = sg.transcribe_bass(stem, tempo_bpm=100.0, device="cpu")
     assert r.notes == [] and any("no notes" in w for w in r.warnings)
 

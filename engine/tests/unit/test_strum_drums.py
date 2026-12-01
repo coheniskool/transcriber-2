@@ -3,10 +3,12 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from t2.schema.events import DRUM_BLUE, DRUM_GREEN_4LANE, DRUM_YELLOW, KICK, SNARE
 from t2.transcribe import strum_drums as sd
+from t2.transcribe import strum_probe
 
 
 def _h(ms, lane, cym=False):
@@ -14,7 +16,16 @@ def _h(ms, lane, cym=False):
 
 
 def test_every_strum_lane_is_mapped():
-    strum = [_h(0, 0), _h(10, 1), _h(20, 2, True), _h(30, 2), _h(40, 3, True), _h(50, 3), _h(60, 4, True), _h(70, 4)]
+    strum = [
+        _h(0, 0),
+        _h(10, 1),
+        _h(20, 2, True),
+        _h(30, 2),
+        _h(40, 3, True),
+        _h(50, 3),
+        _h(60, 4, True),
+        _h(70, 4),
+    ]
     hits, dropped = sd.map_hits(strum, shift_back_ms=0.0)
     assert dropped == {}
     assert [(h.lane, h.cymbal) for h in hits] == [
@@ -42,7 +53,13 @@ def test_unknown_lane_is_counted_not_kept():
 
 @pytest.mark.parametrize(
     ("bpm", "phase", "expected"),
-    [(120.0, 0.0, 0.0), (120.0, 62.5, 0.0), (120.0, 70.0, 7.5), (120.0, 400.0, 25.0), (100.0, 10.0, 10.0)],
+    [
+        (120.0, 0.0, 0.0),
+        (120.0, 62.5, 0.0),
+        (120.0, 70.0, 7.5),
+        (120.0, 400.0, 25.0),
+        (100.0, 10.0, 10.0),
+    ],
 )
 def test_grid_phase_keeps_the_same_32nd_grid(bpm, phase, expected):
     grid = 60_000.0 / bpm / 8
@@ -74,6 +91,24 @@ def test_check_models_rejects_silent_load_failures(dm):
     assert e.value.remedy
 
 
+_TRACE = strum_probe.Trace(
+    onset_times_s=np.array([1.0075]),
+    onset_height=np.array([0.8]),
+    class_times_s=np.array([1.0075]),
+    class_probs=np.array([[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.9, 0.0]]),
+    class_to_lane={
+        0: (0, False),
+        1: (1, False),
+        2: (2, True),
+        3: (2, False),
+        4: (3, True),
+        5: (3, False),
+        6: (4, True),
+        7: (4, False),
+    },
+)
+
+
 def _chart(*hits):
     return SimpleNamespace(hits=list(hits))
 
@@ -85,7 +120,14 @@ def test_transcribe_maps_and_records_settings(monkeypatch, tmp_path):
 
     def fake(stem_, bpm, phase, device):
         calls.append((bpm, phase, device))
-        return _chart(_h(1000.0, 0), _h(1000.0, 4, True)), ["w1"], None, 1234.0, {"ensemble": ["V2"]}
+        return (
+            _chart(_h(1000.0, 0), _h(1000.0, 4, True)),
+            ["w1"],
+            None,
+            1234.0,
+            {"ensemble": ["V2"]},
+            _TRACE,
+        )
 
     monkeypatch.setattr(sd, "_run_once", fake)
     r = sd.transcribe_drums(stem, tempo_bpm=120.0, phase_offset_ms=70.0, device="cuda")
@@ -94,6 +136,10 @@ def test_transcribe_maps_and_records_settings(monkeypatch, tmp_path):
     assert r.device_used == "cuda" and r.peak_vram_mb == 1234.0 and r.fallback is None
     assert r.warnings == ["w1"]
     assert r.settings["drumsep"] is False and r.settings["phase_offset_ms"] == 70.0
+    # R23: kick = height 0.8 x kick prob 0.5; crash (lane 4 cymbal) = 0.8 x crash prob 0.9
+    assert [h.confidence for h in r.hits] == [pytest.approx(0.4), pytest.approx(0.72)]
+    assert r.settings["confidence"]["coverage"] == 1.0
+    assert r.settings["adapter_version"] == "2"
 
 
 def test_cuda_oom_falls_back_to_cpu_once(monkeypatch, tmp_path):
@@ -104,8 +150,15 @@ def test_cuda_oom_falls_back_to_cpu_once(monkeypatch, tmp_path):
     def fake(stem_, bpm, phase, device):
         devices.append(device)
         if device == "cuda":
-            return None, ["Drums transcription failed: CUDA out of memory. Tried to allocate"], None, 5900.0, {}
-        return _chart(_h(0.0, 1)), [], None, None, {}
+            return (
+                None,
+                ["Drums transcription failed: CUDA out of memory. Tried to allocate"],
+                None,
+                5900.0,
+                {},
+                strum_probe.Trace(),
+            )
+        return _chart(_h(0.0, 1)), [], None, None, {}, strum_probe.Trace()
 
     monkeypatch.setattr(sd, "_run_once", fake)
     monkeypatch.setattr(sd, "release_models", lambda: None)
@@ -119,7 +172,16 @@ def test_non_oom_failure_raises_with_remedy(monkeypatch, tmp_path):
     stem = tmp_path / "drums.flac"
     stem.write_bytes(b"x")
     monkeypatch.setattr(
-        sd, "_run_once", lambda *a: (None, ["Drums transcription failed: bad file"], None, None, {})
+        sd,
+        "_run_once",
+        lambda *a: (
+            None,
+            ["Drums transcription failed: bad file"],
+            None,
+            None,
+            {},
+            strum_probe.Trace(),
+        ),
     )
     with pytest.raises(sd.DrumTranscriptionError) as e:
         sd.transcribe_drums(stem, tempo_bpm=100.0, phase_offset_ms=0.0, device="cpu")
