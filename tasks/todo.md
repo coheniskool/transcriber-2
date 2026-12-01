@@ -41,18 +41,18 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W5 T15 Tab, MIDI, reference-chart overrides · T12 T4b · Sonnet 5.5 / medium · M
 
 ## Stage 2F: Evaluation repair (plan v4, 2026-11-30; detail in `tasks/plan-checkpoint2-followups.md`)
-- [ ] W1 R1 Input guard + tests · — · Sonnet 5.5 / medium · S
-- [ ] W1 R2 Audit T11/T12/T13d/T14 inputs · — · Haiku 5.5 / low · S
-- [ ] W1 R3 Read ChartGenEval, An et al., audio2chart, STRUM eval · — · Sonnet 5.5 / medium · S
-- [ ] W1 R7 scan-chart licence + wrapper · — · Sonnet 5.5 / medium · S
-- [ ] W1 R8 STRUM leakage screen · — · Sonnet 5.5 / medium · S
-- [ ] W1 R16 Tab/MIDI known-answer tests (Slakh) · — · Sonnet 5.5 / medium · S
-- [ ] W1 R17 Require track choice in multi-track files · — · Sonnet 5.5 / medium · S
-- [ ] W1 R19 Tempo snapping check per adapter · — · Haiku 5.5 / low · S
-- [ ] W1 R21a Tempo halve/double override (D5) · — · Sonnet 5.5 / medium · S (tempo amendment)
+- [x] W1 R1 Input guard + tests · — · Sonnet 5.5 / medium · S
+- [x] W1 R2 Audit T11/T12/T13d/T14 inputs · — · Haiku 5.5 / low · S
+- [x] W1 R3 Read ChartGenEval, An et al., audio2chart, STRUM eval · — · Sonnet 5.5 / medium · S
+- [x] W1 R7 scan-chart licence + wrapper · — · Sonnet 5.5 / medium · S
+- [x] W1 R8 STRUM leakage screen · — · Sonnet 5.5 / medium · S
+- [x] W1 R16 Tab/MIDI known-answer tests (Slakh) · — · Sonnet 5.5 / medium · S
+- [x] W1 R17 Require track choice in multi-track files · — · Sonnet 5.5 / medium · S
+- [x] W1 R19 Tempo snapping check per adapter · — · Haiku 5.5 / low · S
+- [x] W1 R21a Tempo halve/double override (D5) · — · Sonnet 5.5 / medium · S (tempo amendment)
 - [x] W1 R23 STRUM confidence probe (drums, guitar/bass) · — · Sonnet 5.5 / medium · M (v5, A2)
-- [ ] W1 R24 nightq overnight queue (`~/Projects/nightq`) · — · Sonnet 5.5 / medium · M (v5, A2)
-- [ ] W1 R26 `t2 chart diff` · — · Sonnet 5.5 / medium · S (v5, A2)
+- [x] W1 R24 nightq overnight queue (`~/Projects/nightq`) · — · Sonnet 5.5 / medium · M (v5, A2)
+- [x] W1 R26 `t2 chart diff` · — · Sonnet 5.5 / medium · S (v5, A2)
 - [ ] W2 R4 Evaluation protocol v2 (design) · R3 · Opus 5.5 / high · S
 - [ ] W3 R5 Evaluation v2 implementation + metric mutation tests · R4 · Sonnet 5.5 / medium · M
 - [ ] W3 R9 Chart-quality gate spec + rubric; one batched request to Aaron · R4 · Opus 5.5 / high · M
