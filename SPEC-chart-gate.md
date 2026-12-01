@@ -1,6 +1,6 @@
 # Chart-Quality Gate: Specification
 
-Version 0.1 · 2026-12-01 · Status: **draft, waiting for Aaron's approval** (plan task R9)
+Version 0.1 · 2026-12-01 · Status: **approved 2026-12-01 by Aaron, all seven open questions (Q1–Q7, §8) as recommended** (plan task R9)
 Parent spec: `SPEC.md` (F3.3, F3.4 "Charts used as truth", AC9, AC14, §5 "Evaluation rules"). Source: `tasks/plan-checkpoint2-followups.md` §B. Uses `tasks/findings/R4.md` (`eval-v2`), `R7.md` (scan-chart), `R8.md` (leakage tags), `R16.md` (aligner on Slakh). Implemented by R10 (metric design), R11 (code), R12 (ratings), R13 (re-freeze). Nothing here has been run.
 
 ---
