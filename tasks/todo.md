@@ -78,7 +78,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 ## Stage 2.5: Chart style analysis (S1–S3 may run alongside Stage 2)
 v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes in `plan.md`.
 - [x] W1 S1 Tiers + gold set · T4b · Sonnet 5.5 / medium · S
-- [ ] W2 S2a Encoding map + instrument-note decoder · S1 T8 · Opus 5.5 / high · M
+- [x] W2 S2a Encoding map + instrument-note decoder · S1 T8 · Opus 5.5 / high · M
 - [x] W2 S2c `.mid` meta, vocals, sections · T8 · Sonnet 5.5 / medium · M (parallel to S2a)
 - [ ] W2 S2b `.chart` reader · S2a · Sonnet 5.5 / medium · M
 - [ ] W2 S2d Cross-check 20 Tier 1 songs · S2b S2c · Sonnet 5.5 / medium · S
