@@ -242,8 +242,10 @@ def _why_not_tight(res: align_mod.AlignResult) -> str:
         bits.append(f"estimators differ by {res.method_gap_s * 1000:.0f} ms")
     if res.residual_median_s > 0.02:
         bits.append(f"median residual {res.residual_median_s * 1000:.0f} ms")
-    if res.window_spread_s is not None and res.window_spread_s > 0.02:
+    if res.window_spread_s is not None and res.window_spread_s > align_mod._spread_tol(res, 0.02):
         bits.append(f"offset drifts {res.window_spread_s * 1000:.0f} ms across the song")
+    if res.drift_note:
+        bits.append(res.drift_note)
     return "aligned but not within 20 ms: " + ", ".join(bits)
 
 

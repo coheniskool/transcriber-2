@@ -38,6 +38,11 @@ GAUSS_SIGMA_S = 0.012
 PEAK_MATCH_S = 0.060
 WINDOWS = 8
 MIN_WINDOW_HITS = 12
+DENSE_HITS = WINDOWS * MIN_WINDOW_HITS  # 96: eight equal-width windows
+MID_HITS = 4 * MIN_WINDOW_HITS  # 48: four equal-count windows below DENSE_HITS
+MIN_DRIFT_HITS = 16  # below this drift cannot be tested (R16b)
+TIE_RATIO = 0.95  # a rival peak within 5% of the best counts as a tie
+AMBIGUOUS_MIN_RATE = 0.80
 
 
 @dataclass(slots=True)
@@ -69,6 +74,9 @@ class AlignResult:
     max_lag_s: float = 1.5
     ok: bool = False
     reason: str = ""
+    drift_tested: bool = True  # false when the part has too few hits for any window comparison
+    drift_note: str = ""
+    rival_closer: bool = False  # a near-tied xcorr peak (beat multiple) lies nearer zero offset
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -139,11 +147,20 @@ def xcorr_offset(
     ref_times: np.ndarray, env: np.ndarray, max_lag_s: float
 ) -> tuple[float, float, float]:
     """(offset_s, normalised correlation at the peak, peak ratio) by FFT cross-correlation."""
-    from scipy.signal import fftconvolve
+    off, peak, ratio, _closer = xcorr_offset_ex(ref_times, env, max_lag_s)
+    return off, peak, ratio
+
+
+def xcorr_offset_ex(
+    ref_times: np.ndarray, env: np.ndarray, max_lag_s: float
+) -> tuple[float, float, float, bool]:
+    """`xcorr_offset` plus `rival_closer`: a local peak within `TIE_RATIO` of the best, more than 100 ms
+    away, whose offset is smaller in magnitude (the signature of a beat-multiple alias)."""
+    from scipy.signal import fftconvolve, find_peaks
 
     f = _flatten(env)
     if len(ref_times) == 0 or f.max() <= 0:
-        return 0.0, 0.0, 1.0
+        return 0.0, 0.0, 1.0, False
     n = len(f)
     train = _train(ref_times - ref_times.min(), n)  # anchor at 0 so lags stay in range
     base = ref_times.min()
@@ -158,7 +175,7 @@ def xcorr_offset(
     k_hi = round(centre + max_lag_s / FRAME_S)
     sel = (lags >= k_lo) & (lags <= k_hi)
     if not sel.any():
-        return 0.0, 0.0, 1.0
+        return 0.0, 0.0, 1.0, False
     seg, seg_lags = ncc[sel], lags[sel]
     i = int(np.argmax(seg))
     peak = float(seg[i])
@@ -171,7 +188,12 @@ def xcorr_offset(
     far = np.abs(seg_lags - seg_lags[i]) > int(0.100 / FRAME_S)
     second = float(seg[far].max()) if far.any() else 0.0
     ratio = peak / second if second > 1e-12 else float("inf")
-    return float(off), peak, float(min(ratio, 99.0))
+    pk, _ = find_peaks(seg, height=TIE_RATIO * peak, distance=max(1, int(0.020 / FRAME_S)))
+    rival_off = (
+        (seg_lags[pk] * FRAME_S - base - ENVELOPE_BIAS_S)[far[pk]] if len(pk) else np.zeros(0)
+    )
+    closer = bool(len(rival_off) and np.min(np.abs(rival_off)) < abs(off) - 0.100)
+    return float(off), peak, float(min(ratio, 99.0)), closer
 
 
 def _nearest_diffs(
@@ -229,17 +251,31 @@ def estimate_offset(
             0.0, 0.0, 0.0, 0.0, 1.0, len(ref), 0, 0.0, 0.0, 0.0, len(onsets), max_lag_s=max_lag_s,
             reason=f"only {len(ref)} reference hits",
         )  # fmt: skip
-    xc, ncc, ratio = xcorr_offset(ref, env, max_lag_s)
+    xc, ncc, ratio, closer = xcorr_offset_ex(ref, env, max_lag_s)
     final, n_match = peaks_offset(ref, onsets, xc)
     d, ok = _nearest_diffs(ref, onsets, final, PEAK_MATCH_S)
     resid = np.abs(d[ok])
     windows = _windows(ref, onsets, final)
     good = [w.offset_s for w in windows if w.offset_s is not None]
     spread = float(max(good) - min(good)) if len(good) >= 2 else None
+    drift_tested = spread is not None
+    drift_note = ""
+    if len(ref) < MIN_DRIFT_HITS:
+        drift_note = f"too few hits to test drift ({len(ref)} < {MIN_DRIFT_HITS})"
+    elif spread is None:
+        drift_note = "too few matched hits to test drift"
     rate = n_match / len(ref)
+    gap = abs(final - xc)
     reason = ""
-    if ncc < min_ncc or ratio < min_ratio:
+    if ncc < min_ncc:
         reason = f"no clear correlation peak (ncc {ncc:.3f}, peak ratio {ratio:.2f})"
+        if ncc < 0.15 and len(ref) >= MID_HITS:
+            reason += ": tab and recording differ in tempo (or are different material)"
+    elif ratio < min_ratio and not (gap <= 0.020 and rate >= AMBIGUOUS_MIN_RATE and not closer):
+        reason = (
+            f"ambiguous between beat multiples (ncc {ncc:.3f}, peak ratio {ratio:.2f}, "
+            f"offset {final:+.3f} s{', a tied peak lies nearer zero' if closer else ''})"
+        )
     elif rate < 0.4:
         reason = f"only {rate:.0%} of reference hits have an audio onset within 60 ms"
     res = AlignResult(
@@ -259,24 +295,52 @@ def estimate_offset(
         max_lag_s=max_lag_s,
         ok=not reason,
         reason=reason,
+        drift_tested=drift_tested,
+        drift_note=drift_note,
+        rival_closer=closer,
     )
     return res
 
 
 def _windows(ref: np.ndarray, onsets: np.ndarray, offset: float) -> list[WindowOffset]:
-    """Offset per eighth of the reference's span, searched within +-80 ms of the global offset."""
-    if len(ref) < MIN_WINDOW_HITS:
+    """Offsets for drift testing, each searched within +-80 ms of the global offset.
+
+    >= 96 hits: eight equal-width windows. 48..95: four equal-count windows. 16..47: first and last
+    quarter by count. Below 16 hits there is no drift test (R16b: sparse parts used to skip it)."""
+    n = len(ref)
+    if n < MIN_DRIFT_HITS:
         return []
-    edges = np.linspace(ref.min(), ref.max() + 1e-6, WINDOWS + 1)
+    if n >= DENSE_HITS:
+        edges = np.linspace(ref.min(), ref.max() + 1e-6, WINDOWS + 1)
+        groups = [ref[(ref >= a) & (ref < b)] for a, b in itertools.pairwise(edges)]
+        min_hits = MIN_WINDOW_HITS
+    elif n >= MID_HITS:
+        groups = list(np.array_split(ref, 4))
+        min_hits = MIN_WINDOW_HITS
+    else:
+        q = n // 4
+        groups = [ref[:q], ref[-q:]]
+        min_hits = q
     out = []
-    for a, b in itertools.pairwise(edges):
-        sel = ref[(ref >= a) & (ref < b)]
-        if len(sel) < MIN_WINDOW_HITS:
+    for sel in groups:
+        a, b = (float(sel.min()), float(sel.max())) if len(sel) else (0.0, 0.0)
+        if len(sel) < min_hits:
             out.append(WindowOffset(a, b, len(sel), 0, None))
             continue
-        o, n = peaks_offset(sel, onsets, offset, tol=0.080)
-        out.append(WindowOffset(a, b, len(sel), n, o if n >= MIN_WINDOW_HITS // 2 else None))
+        o, k = peaks_offset(sel, onsets, offset, tol=0.080)
+        out.append(WindowOffset(a, b, len(sel), k, o if k >= max(3, min_hits // 2) else None))
     return out
+
+
+#: Sparse parts (< `DENSE_HITS` hits) are judged against half the tolerance: their windows hold only ~12
+#: hits and drift hides in the gaps (Track00015 guitar at x1.002 has 57 ms of drift between its first and
+#: last note but a window spread of 13.5 ms, against 0.9 ms unmodified). Calibrated on one Slakh stem
+#: (R16b); re-check on a bigger sparse set.
+SPARSE_SPREAD_FRAC = 0.5
+
+
+def _spread_tol(res: AlignResult, tol_s: float) -> float:
+    return tol_s * SPARSE_SPREAD_FRAC if res.n_ref < DENSE_HITS else tol_s
 
 
 def aligned_within(res: AlignResult, tol_s: float = 0.020) -> bool:
@@ -286,7 +350,8 @@ def aligned_within(res: AlignResult, tol_s: float = 0.020) -> bool:
         res.ok
         and res.method_gap_s <= tol_s
         and res.residual_median_s <= tol_s
-        and (res.window_spread_s is None or res.window_spread_s <= tol_s)
+        and (res.window_spread_s is None or res.window_spread_s <= _spread_tol(res, tol_s))
+        and (res.drift_tested or not res.drift_note)
     )
 
 

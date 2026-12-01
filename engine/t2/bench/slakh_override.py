@@ -98,8 +98,10 @@ def classify(
             bits.append(f"estimators differ by {res.method_gap_s * 1000:.0f} ms")
         if res.residual_median_s > tol:
             bits.append(f"median residual {res.residual_median_s * 1000:.0f} ms")
-        if res.window_spread_s is not None and res.window_spread_s > tol:
+        if res.window_spread_s is not None and res.window_spread_s > A._spread_tol(res, tol):
             bits.append(f"offset drifts {res.window_spread_s * 1000:.0f} ms across the song")
+        if res.drift_note:
+            bits.append(res.drift_note)
         return "flagged", "aligned but not within 20 ms: " + ", ".join(bits)
     if expected is None:
         return "WRONG", "reported tight although no constant offset fits"
