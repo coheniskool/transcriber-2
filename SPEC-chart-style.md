@@ -1,6 +1,6 @@
 # Chart Style Analysis: Specification
 
-Version 1 · 2026-11-08 · Status: **approved 2026-11-08** ("All. Begin spec"); tasks S1–S8 are in `tasks/plan.md` Phase 2.5
+Version 1.1 · 2026-11-30 · Status: **approved 2026-11-08** ("All. Begin spec"); **amendment A1 accepted 2026-11-30** (marked *A1*; from `docs/reports/design-review-2026-11-30.md`); tasks S1–S8 are in `tasks/plan.md` Phase 2.5
 Parent spec: `SPEC.md` (Transcriber 2.0). Data: `docs/datasets.md` and plan task T4b (local CH library index).
 
 ---
@@ -104,9 +104,11 @@ Each output item has a source and a strength.
 | Strength | Criterion (on Tier 1, train split) | Becomes |
 |---|---|---|
 | **Published rule** | Stated in an authoring reference (§4.1) | Lint **error** if it breaks gameplay; **warning** otherwise |
-| **Mined rule** | ≥97% of charts comply, and it holds in every game/era with ≥30 charts | Lint **warning**; style guide "rule" |
-| **Guideline** | 80–97% comply | Style guide "guideline"; a prior, not a lint check |
+| **Mined rule** | ≥97% of charts comply, and it holds in every game/era with ≥30 charts. *A1:* at least 200 opportunities (places the rule could apply), the Wilson 95% lower bound of compliance ≥95%, and it holds separately in the Harmonix and the Neversoft lineage | Lint **warning**; style guide "rule" |
+| **Guideline** | 80–97% comply. *A1:* at least 100 opportunities and Wilson lower bound ≥75% | Style guide "guideline"; a prior, not a lint check |
 | **Pattern / prior** | Any measured distribution | `priors.json` only |
+
+*A1, why:* a rule seen 30 times at 97% has a 95% interval of roughly 83–99.9%, so it can land in either band by chance. Compliance is counted per opportunity and per chart, both reported. A pattern that holds in one lineage only is recorded as a lineage convention (Rock Band or Guitar Hero), not a pooled rule; for writing, §4.2.6 (Clone Hero behaviour) decides. Rules mined only from charts that passed the chart-quality gate (AC-S13).
 
 **Conflicts:** when a mined pattern contradicts a published rule (e.g. official charts often break a documented chord rule), the published rule stays in force. The conflict goes in `docs/chart-style-conflicts.md` with the evidence and example charts, for Aaron to decide.
 
@@ -122,6 +124,8 @@ These are to be fetched and verified while building; nothing below has been read
 - Clone Hero chart format documentation for `.chart` and `.mid` (e.g. the community "GuitarGame_ChartFormats" repo), which covers HOPO thresholds, tap/open markers and pro drums notes.
 - Moonscraper and Editor on Fire documentation on chart conventions.
 - STRUM's drum post-processing rules (`scripts/chart_postprocess.py`: hand caps, single tom per onset, backbeat, playability), treated as *claims to test* against the gold set, not as truth.
+- *A1:* `scan-chart` (github.com/Geomitron/scan-chart): the issue checks Bridge and Chorus Encore run (`difficultyNotReduced`, `badSustainGap`, `babySustain`, `invalidChord` and others). Its checks become published rules where they apply.
+- *A1, papers to read before S6b and S7a:* ChartGenEval (arXiv 2607.12857, metrics for generated charts: transition familiarity, n-gram typicality, density spikes, self-BLEU, corruption tests); An, Pruyne, Donahue, Jeong (arXiv 2610.14955, Clone Hero guitar chart generation, cross-game transfer); audio2chart (arXiv 2511.03337); STRUM (arXiv 2605.12135).
 
 ### 4.2 Six added requirements (Aaron, 2026-11-08)
 
@@ -147,12 +151,21 @@ These are to be fetched and verified while building; nothing below has been read
 - **AC-S4.** Mutation test: every lint rule catches its own deliberately broken chart (e.g. inserted G+O chord at Medium, a 3-hand drum hit).
 - **AC-S5.** The style guide covers all 5 instruments × 4 difficulties. Each rule has numbers, its source, and at least one real example (song + timestamp).
 - **AC-S6.** Priors make a measurable difference: on ≥10 test songs, STRUM charts post-processed with the priors are closer to the official charts than raw STRUM charts. The measure is a style distance (density, chord rate, grid and sustain distributions), plus T20 onset F1 that does not drop by more than 1 point.
+  - *A1, song specificity:* a chart's distance to its own song's official chart must be smaller than its median distance to other test songs' official charts of similar tempo and genre, both raw and with priors. Priors that close the style gap by making every chart alike fail.
+  - *A1, diversity:* self-similarity across generated charts (ChartGenEval-style self-BLEU over n-grams) does not exceed that of the official charts by more than the bootstrap noise.
+  - *A1:* every difference is reported with a bootstrap interval over songs.
 - **AC-S7.** Per-charter profiles exist for every charter with ≥30 charts in Tier 1–2, with the 5 features that most separate them.
 - **AC-S8.** Every conflict between a mined pattern and a published rule is listed with evidence; none is resolved without Aaron.
 - **AC-S9.** A human-agreement ceiling is reported for each instrument at Expert from ≥10 multi-charter songs, or reported as blocked with the count found.
 - **AC-S10.** The learned reducer matches the human Hard/Medium/Easy charts better than both STRUM's reducer and EasyChartGenerator on held-out Tier 1 songs, or the better existing reducer stays the default.
+  - *A1:* "better" is a bootstrap interval of the difference that excludes zero; otherwise the simpler reducer stays.
+  - *A1:* each reduced chart's note density, chord rate and hand movement (lane changes per second) fall inside the 10th–90th percentile range of the human charts at that difficulty and tempo.
+  - *A1:* one lower difficulty is included in SPEC.md AC14's blind playtest.
 - **AC-S11.** No artist contributes more than the cap to mined statistics, and no song (in any version) appears in more than one split. Both are checked by a test.
 - **AC-S12.** A generated chart loads in Clone Hero with HOPOs and sustains behaving as the `song.ini` settings say (playtest checklist item).
+- **AC-S13 (*A1*).** Only charts that pass the chart-quality gate (`tasks/plan-checkpoint2-followups.md` §B, per instrument) feed mining, priors, profiles, the human ceiling and the reducer. Rejected charts are listed with reasons, and a sample of rejects is measured to show what the gate removes.
+- **AC-S14 (*A1*).** Rule strength is reported with its opportunity count and Wilson interval (§4), per lineage; a rule without enough opportunities is reported as "insufficient data", not as a guideline.
+- **AC-S15 (*A1*).** The human-agreement ceiling (AC-S9) uses the same metric set as SPEC.md F3.4 (fixed offset, tolerances, lane metrics) and reports its interval; pairs where one chart is an `edited-official` copy of the other are excluded.
 
 ---
 

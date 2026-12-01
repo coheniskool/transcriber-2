@@ -1,6 +1,6 @@
 # Transcriber 2.0: Implementation plan
 
-Version 3 · 2026-11-11 · Status: **Checkpoint 1 passed; T8 done (ADR-008 accepted); T9 onward not started. The nine remaining Opus tasks are split into sub-tasks.**
+Version 5 · 2026-12-01 · Status: **Stage 2 tasks done; Checkpoint 2 open. Stage 2F (R1–R27) repairs the evaluation before Checkpoint 2 closes.** v5 adds spec amendment A2 (`docs/reports/gap-proposals-2026-11-30.md` and Aaron's answers of 2026-12-01): R23 STRUM confidence probe, R24 nightq overnight queue (own project), R25 noise floor and regression baseline, R26 `t2 chart diff`, R27 vocals/keys/sustain readers; A2 notes on R4, R5, S4c, T17f, T18 and T20e. **Priority: drums and guitar first** (Aaron plays both in Clone Hero); vocals are generated and measured, never gated. v4 folds in `tasks/plan-checkpoint2-followups.md` and spec amendment A1 (`docs/reports/design-review-2026-11-30.md`): fixed-offset scoring, lane metrics, intervals, dev/locked sets, a chart-quality gate, a real-release arm, scan-chart, star power, a blind playtest and a draft-usefulness trial.
 
 Covers both specs:
 - `SPEC.md` (Transcriber 2.0, approved 2026-11-08);
@@ -62,10 +62,12 @@ Includes the 5 accepted plan-review fixes (f1–f5, marked inline), the dataset 
 ```
 STAGE 0  Setup ─────────────────────────────────────────────── T0
 STAGE 1  M1: do stems help?   W1 T1 → W2 T2 T3 T4 T4b → W3 T5 → W4 T6 → W5 T7      ══ CHECKPOINT 1
-STAGE 2  M2: shared engine    W1 T8 → W2 T9 T10 T14 → W3 T11 T13 → W4 T12 → W5 T15  ══ CHECKPOINT 2
+STAGE 2  M2: shared engine    W1 T8 → W2 T9 T10 T14 → W3 T11 T13 → W4 T12 → W5 T15
+STAGE 2F Evaluation repair    W1 R1 R2 R3 R7 R8 R16 R17 R19 R21a R23 R24 R26 → W2 R4 → W3 R5 R9 R27 → W4 R6 R10 R12 R14 R18
+                              → W5 R11 R20 R25 → W6 R13 R21 → W7 R15 R22 → (R28a R28b only if R22 triggers them)  ══ CHECKPOINT 2
 STAGE 2.5 Chart style         (S1–S3 may start after T8, in parallel with Stage 2)
                               W1 S1 → W2 S2 → W3 S3 → W4 S4 S5 S7 → W5 S6 → W6 S8   ══ CHECKPOINT 2.5
-STAGE 3  M3: outputs          W1 T16 T17 → W2 T18 T20 → W3 T19 → W4 T21            ══ CHECKPOINT 3
+STAGE 3  M3: outputs          W1 T16 T17 → W2 T18 T20a-c → W3 T19 T20e → W4 T20d → W5 T21  ══ CHECKPOINT 3
 STAGE 4  M4: desktop app      W1 T22 → W2 T23 → W3 T24 → W4 T25 T26 T27 → W5 T28   ══ CHECKPOINT 4
 ```
 
@@ -75,7 +77,9 @@ Cross-stage links:
 - S4 (rules + priors) feeds T17 and T19.
 - S5 (human ceiling) feeds T20.
 - S7 (learned reducer) feeds T18.
-- T10c's onset-F1 module (tolerance and global offset search) feeds T11, S5, S6c, S7c and T20, so it is built once.
+- T10c's onset-F1 module (tolerance and global offset search) feeds T11, S5, S6c, S7c and T20, so it is built once. **v4:** R5 extends that same module with the A1 metric set (fixed offset, tolerances, lane metrics, intervals); every later user takes R5's version.
+- R13 (vetted, frozen dev and locked sets) feeds S4–S7, T20 and R22. Only gate-passed charts are truth from then on.
+- R7 (scan-chart) feeds R11 (gate hygiene) and T19 (lint).
 - T17b and T17c need only S2 and T8, so they could start before Checkpoint 2.5. As written they wait for it; pulling them forward is Aaron's call.
 
 ---
@@ -409,13 +413,198 @@ Order: T13a ∥ T13b → T13c → T13d.
 - **Done when:** a song with a known-good chart gets its drum lane from the chart, aligned within 20 ms.
 - **Findings (T15, 2026-11-13):** **Done.** PyGuitarPro 0.11 (LGPL-3.0, .gp3-.gp5 only) and mido (MIT); `--reference-chart` / `--override-parts` label the lane `source: reference`. Drum lane from the chart aligned within 20 ms on 3 real songs (offsets +8.5 to +12.1 ms, residual medians 2.7-9.0 ms). `min_ncc` 0.08 to 0.25 and `min_ratio` 1.25 to 1.05 recalibrated on real data. **T10d's drum F1 explained:** the CH `song.ogg` has no drums, so the drum stem was noise; with drums in the audio STRUM scores lane F1 0.73 / 0.89 / 0.82. Not done: no real GP/MIDI tab file, Chorus Encore never called live, guitar/bass check mode not run on real output, T10d's songs not re-run with real drums. 764 unit tests pass. See `tasks/findings/T15.md`.
 
-**═══ CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs (one per input type), the timings, and the chord ADR.
+---
+
+## STAGE 2F: Evaluation repair (v4, 2026-11-30)
+
+Why: T10d and the Kings and Queens tempo run used drumless audio; every score so far uses an offset fitted on the scored notes, unvetted charts as truth, summed stems instead of real releases, n=4–5 with no intervals, and onset F1 only. Detail for R1, R2, R6, R8–R13, R15–R22 is in `tasks/plan-checkpoint2-followups.md` (§A–§D); the rules are SPEC.md §5 "Evaluation rules" and F3.4.
+
+Rules for this stage: no scored run before R5 exists, except R6's repair check; nothing is tuned on the locked set; Aaron's inputs (audio files, tab files, ratings) are asked for once, in one batch, when R9 is done.
+
+### Wave 1 (parallel, no decisions needed)
+
+#### R1 Input guard
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** follow-ups §A "Input guard": `t2 run` and every bench refuse or sum a lone `song.*` that has instrument stems beside it; summed mixes include every `drums_N` and leave out `crowd`/`preview`; the scored instrument must be non-silent in the input; drum-stem RMS logged with STRUM's envelope screen.
+- **Done when:** tests cover the lone-backing case, the summed case and a silent-stem case, and a real folder like T10d's is refused or summed.
+
+#### R2 Audit earlier inputs
+- **Needs:** — · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** for T11, T12, T14 and T13d, record which audio each run received and whether the scored instrument was in it. Mark each earlier finding valid or invalid in this file.
+- **Done when:** a table in `tasks/findings/R2.md`.
+
+#### R3 Read the evaluation papers
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** read ChartGenEval (2607.12857, and its repo), An et al. (2610.14955), audio2chart (2511.03337) and STRUM (2605.12135, §evaluation). One page each: metrics they use, what transfers to 5-fret/drums/vocals, licences of code.
+- **Done when:** `tasks/findings/R3.md` exists. Feeds R4, S6b and S7a.
+
+#### R7 scan-chart
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** check the licence; wrap it (vendored, external Node call, or ported checks, in that order of preference) as `t2.charts.scan`; map its issue codes to severities.
+- **Done when:** it runs on 5 Tier 1 charts and on one deliberately broken chart, and the issues it finds are listed.
+
+#### R8 STRUM leakage screen
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** follow-ups §B "B-leak": work out what `vendor/strum/paper/holdout_inventory.json` and `holdout_check.txt` list; match the library index against STRUM's training sources by artist/title and audio fingerprint; tag each song `in-strum-train`, `strum-holdout` or `unknown`.
+- **Done when:** counts per tag, and the method's known misses stated.
+
+#### R16 Tab/MIDI known-answer tests
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** follow-ups §C1: Slakh songs as override inputs per part, then with injected offset and tempo stretch.
+- **Done when:** each case aligns or refuses clearly.
+
+#### R17 Require a track choice
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** follow-ups §C2: when more than one track qualifies, match by name or program, or require `--track`.
+- **Done when:** a full-band file no longer maps one track to several parts.
+
+#### R19 Tempo snapping check
+- **Needs:** — · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** follow-ups §D "D-check": confirm whether drums, vocals and keys adapters return unsnapped audio-time onsets, as guitar/bass do.
+- **Done when:** answer per adapter in `tasks/findings/R19.md`.
+
+#### R21a Tempo halve/double override (D5; v5 tempo amendment, 2026-12-01)
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** follow-ups §D D5 as a standalone task: a CLI override (`--tempo-scale 0.5|2`, per song, optionally per section) that halves or doubles the tempo map and re-grids the notes, plus a recorded `source: override` on the tempo field. No dependency on R19/R20; it is the escape hatch for octave errors whatever R20 decides.
+- **Done when:** unit tests (map scaling, note re-gridding, sections) pass; on one real song a single ×2 doubles every tempo event's BPM and moves each note to the expected tick (same seconds, twice the beats), and ×2 then ×0.5 gives back the original chart (the round trip alone would pass a no-op).
+
+#### R23 STRUM confidence probe (v5, A2; Aaron: "build the patch")
+- **Needs:** — · **Model:** Sonnet 5.5 (built 2026-12-01 in the A2 session) · **Effort:** medium · **Size:** M
+- **Build:** `t2.transcribe.strum_probe`: runtime wrappers, active only during our adapter's call, that record the probabilities STRUM's models already compute, with `vendor/` untouched (SPEC F2.2, §7):
+  - drums: V14 onset peak height (`detect_onsets_v14`'s `find_peaks` input) and the final per-class probabilities `build_chart` receives; a hit's confidence is the onset height times the probability of its lane's class; hits with no captured onset within 25 ms are `source=rule`;
+  - guitar/bass hybrid: the onset CRNN's peak height (`GuitarNeuralCharter.peak_pick` input) and basic-pitch amplitude;
+  - if a wrapped function is missing or changes signature, the adapter runs unwrapped, confidence stays None, and a warning says why.
+  - `ADAPTER_VERSION` bumped in both adapters.
+- **Done when:** unit tests cover matching, rule-added hits and the fallback; one real song per adapter has confidence on ≥90% of model hits, and outputs other than confidence are byte-identical to the unwrapped run.
+
+#### R24 nightq overnight queue (v5, A2; own project)
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** `~/Projects/nightq` per its `SPEC.md` and `tasks/plan.md`: job files, one-at-a-time runner with GPU/AC/disk guards, crash recovery, morning report, Windows scheduled task. Transcriber 2.0 is its first user (R25, T20c, R15 runs).
+- **Done when:** nightq's AC1–AC5 pass on this laptop.
+
+#### R26 `t2 chart diff` (v5, A2)
+- **Needs:** — · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** compare two charts of the same song (draft vs finished) per instrument and difficulty; count edits by type: added, deleted, moved (same lane, onset moved ≤1 beat), re-laned, sustain changed; report edits ÷ final notes (HTER-style) and the spans edited, as JSON and markdown. `.chart` and `.mid` both.
+- **Done when:** tests on synthetic edit sets recover the edit counts exactly; one real chart against a hand-edited copy matches a manual count.
+
+### Wave 2
+
+#### R4 Evaluation protocol v2 (design)
+- **Needs:** R3 · **Model:** Opus 5.5 · **Effort:** high · **Size:** S · *(every later number depends on it)*
+- **Build:** `tasks/findings/R4.md`, fixing before any scored run:
+  - the independent offset estimate (which signal, which aligner, fallback when alignment fails) and the edge flag;
+  - tolerances ±100/±50/±25 ms and timing error (after checking the CH hit window, SPEC §10.8);
+  - lane metrics per instrument: per-lane F1, lane accuracy, fret-direction and chord agreement, drum tom/cymbal;
+  - sustain agreement, vocals pitch and lyric timing;
+  - bootstrap over songs (resamples, seed), and how a "drop beyond noise" is decided for regression baselines;
+  - the dev/locked split policy and the locked-run log format;
+  - metric mutation tests (shift, drift, deleted section, lane swap, random add/delete) and the expected direction of each;
+  - report provenance fields;
+  - which metrics are gates now and which are only reported (SPEC AC9: no lane gate before a baseline exists).
+  - **v5 (A2):** adopt SPEC F3.4's A2 sustain, vocals and keys metrics and §5's regression rule and mutation table as written; R4 only fixes parameters left open there (bootstrap resamples, seed, the canonicalisation code path) and states drums and guitar as the first-reported instruments.
+- **Done when:** the note is written and the report table layout is fixed.
+
+### Wave 3
+
+#### R5 Evaluation v2 implementation
+- **Needs:** R4 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** extend `t2.bench.onset_f1` / `drum_score` per R4; mutation tests for every metric; provenance in every report; locked-run log.
+  - **v5 (A2):** the mutation suite is `tests/unit/test_metric_mutations.py` with SPEC §5's table (expectations written first); the regression rule and baseline file (`--accept-baseline`) live here; vocals/keys/sustain metrics come from R27's readers.
+- **Done when:** self = perfect on all metrics, each mutation moves its metric the expected way, and T11's cached outputs re-score without re-running detectors.
+
+#### R27 Vocals, keys and sustain readers and metrics (v5, A2)
+- **Needs:** R4 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M · *(parallel to R5; R5 wires them into the bench)*
+- **Build:** `chart_ref.py` reads PART VOCALS (notes, lyric events with markup, phrases 105/106, pitchless `#`/`^`) and PART KEYS; metric functions for SPEC F3.4's A2 vocals set (COnP, octave-folded COnP, COn, pitchless agreement, phrase F1, word onset error), keys (the guitar set), and sustains (sustain-vs-tap F1; canonicalised length within one 1/16 step; IoU).
+- **Done when:** each metric passes the identity, empty and mutation cases in R5's suite, and 3 real Tier 1 charts with vocals parse with lyric counts matching the file.
+
+#### R9 Chart-quality gate spec and rubric
+- **Needs:** R4 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
+- **Build:** a short `SPEC-chart-gate.md` from follow-ups §B3 (leakage, sync/drift, phantom notes, missing parts, drum lane plausibility, hygiene via R7, Aaron's rating), the rating rubric (shared with SPEC AC14), the mutation set, and the calibration protocol (thresholds on one half of ratings, tested on the other). Then one batched request to Aaron: songs to rate, ≥5 real-release audio files for songs with good charts, and 3 tab/MIDI files.
+- **Done when:** Aaron approves the spec.
+
+### Wave 4 (parallel)
+
+#### R6 Drum repair run and tempo rerun
+- **Needs:** R1, R5 · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** follow-ups §A3: Set 1 (T10d's five plus "Foolin'") with correct summed audio, both arms (mix→separation→STRUM, chart stems→STRUM); Kings and Queens tempo with its drums. Report with R5's metrics. Diagnostic only, not a headline.
+- **Done when:** `tasks/findings/R6.md`, controls first, and T10d/T13d findings annotated as superseded.
+
+#### R10 Gate metrics design
+- **Needs:** R9 · **Model:** Opus 5.5 · **Effort:** high · **Size:** S
+- **Build:** exact definitions and initial thresholds for each automated gate check, using no detector under test.
+- **Done when:** `tasks/findings/R10.md`.
+
+#### R12 Rating sheet, then Aaron rates
+- **Needs:** R9 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S, plus Aaron's time
+- **Build:** a blind rating sheet for about 20 songs, drums first, damaged charts mixed in, tier and scores hidden.
+- **Done when:** Aaron's ratings are in `T2_DATA` and summarised in `tasks/findings/R12.md`.
+
+#### R14 Real-release arm
+- **Needs:** R5, Aaron's audio files · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** for ≥5 songs Aaron supplies (owned files or YouTube via T14), align each to its chart with the T15 aligner, check alignment by ear on 3, and register them as a real-release test arm. Never commit or upload the audio.
+- **Done when:** the arm is in the index with alignment offsets and a drift check.
+
+#### R18 Real tab/MIDI files
+- **Needs:** R16, R17, Aaron's files · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** follow-ups §C3.
+- **Done when:** results for 3 real files in `tasks/findings/R18.md`.
+
+### Wave 5 (parallel)
+
+#### R25 Noise floor and regression baseline (v5, A2)
+- **Needs:** R5, R24, R13's dev set (or R6's Set 1 until R13 exists) · **Model:** Haiku 5.5 (queue and run) then Sonnet 5.5 (report) · **Effort:** low / medium · **Size:** S, ≈6–10 GPU hours overnight
+- **Build:** queue 5 repeat runs of the unchanged pipeline on the dev set through nightq (fixed seeds, deterministic flags, cached separation reused only where the repeat is meant to exclude it, and say which); compute the per-metric noise floor and the MDE per SPEC §5; write the first baseline file.
+- **Done when:** `tasks/findings/R25.md` gives the noise floor and MDE per instrument and metric (drums and guitar first), and a deliberately degraded run is classed as a regression by the rule.
+
+#### R11 Gate implementation
+- **Needs:** R10, R7, R8 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** `t2 data gate` per R10, per song and per instrument, with mutation tests that show which damage each check catches.
+- **Done when:** mutation results table, and the gate runs over the T4b test set.
+
+#### R20 Tempo design
+- **Needs:** R19, R6 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
+- **Build:** follow-ups §D: D1 (beat-this map, smoothed), D3 (per-section refit), D4 (backbeat quarter-note inference: designed here, built in R21 only if R20 finds octave errors on more than one song), and the measurement (beats within 35 ms, worst 10 s window, octave, flag precision/recall) on ≥8 songs. D5 moved to R21a. D6 (tempo map from a supplied reference) is the fallback: checked 2026-12-01, T15 reads a reference chart's tempo map only to place its notes in seconds (`overrides/chart_ref.py`) and records a tab's `tempo_bpm` as metadata (`overrides/apply.py`); it does **not** replace the song's tempo map. R20 designs that replacement (incl. how it aligns via the T15 aligner). D2 dropped (D7 covers it).
+- **Done when:** `tasks/findings/R20.md`, including the D4 build/no-build call with the octave-error count.
+
+### Wave 6
+
+#### R13 Calibrate gate, freeze sets
+- **Needs:** R11, R12 · **Model:** Opus 5.5 · **Effort:** high · **Size:** S
+- **Build:** set thresholds on half of Aaron's ratings, test on the other half; run the gate; score a sample of rejects to size the selection bias; freeze **dev** and **locked** sets per benchmark (drums, guitar, bass, vocals, keys, tempo, reducer), artist-disjoint and with STRUM-train songs excluded from any STRUM comparison.
+- **Done when:** `tasks/findings/R13.md` with set manifests (song IDs only) and the gate's agreement with ratings on the held-back half.
+
+#### R21 Tempo implementation
+- **Needs:** R20, R21a (shares its re-gridding) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** R20's chosen options with tests; D4 only if R20 calls for it; D6, the tempo map taken from a supplied MIDI/tab/reference chart (`--reference-tempo`), labelled `source: reference`. D5 is R21a.
+- **Done when:** tests pass and the dev songs run.
+
+### Wave 7 (parallel)
+
+#### R15 Headline instrument run
+- **Needs:** R13, R14, R6 · **Model:** Haiku 5.5 (run) then Sonnet 5.5 (report) · **Effort:** low / medium · **Size:** S
+- **Build:** follow-ups §A4, widened: drums, guitar and bass on the locked set with R5's metrics, both arms (summed stems, real releases), in- and out-of-envelope split, intervals; compare to STRUM per SPEC AC9.
+- **Done when:** `tasks/findings/R15.md`, logged as one locked-set run.
+
+#### R22 Tempo run and ADR-010
+- **Needs:** R21, R13 · **Model:** Haiku 5.5 (run) then Opus 5.5 (decision) · **Effort:** low / high · **Size:** S
+- **Build:** measure current STRUM map, D1 and D3 on the locked tempo set; update ADR-010.
+- **Done when:** ADR-010 states the choice with numbers, and whether R28 is triggered (different methods win on different songs or sections).
+
+#### R28a / R28b Section-wise tempo arbitration (D7, conditional)
+- **Runs only if** R22 shows different methods winning on different songs or sections. Otherwise skipped, and ADR-010 says so.
+- **R28a design:** Opus 5.5 / high / S. Grade STRUM, D1, D3 and D6 section by section with a judge independent of every candidate's own evidence (e.g. drum-stem onsets a candidate did not fit to); join the winners under beat-continuity constraints; flag weak spans for review.
+- **R28b build and test:** Sonnet 5.5 / medium / M. Implement R28a; tune on the dev tempo set only.
+- **Done when:** kept only if it beats the best single method on locked songs it was not tuned on (with intervals); otherwise dropped and recorded in ADR-010.
+
+**═══ CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs (one per input type), the timings, the chord ADR (ADR-009), R15's instrument report, R22's tempo decision (ADR-010) and the gate's results (R13).
 
 ---
 
 ## STAGE 2.5: Chart style analysis (`SPEC-chart-style.md`)
 
 S1–S3 need only T4b and T8, so they may start in parallel with Stage 2 Waves 2–5. S4 onward waits for Checkpoint 2.
+
+**v4 (A1):** S4–S7 use only charts that passed R13's gate (AC-S13), score with R5's metric set (AC-S15), report intervals, and tune only on dev splits. S3 may extract features for every chart; the gate filters afterwards.
 
 ### Wave 1
 
@@ -483,11 +672,13 @@ Order: S4a → S4b ∥ S4c → S4d.
 ##### S4b Mining engine
 - **Needs:** S4a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
 - **Build:** for each published rule and candidate template, compliance per tier, era and difficulty on S3's features, with the artist cap and S1's splits. Classify by the §4 table (rule ≥97% and every era with ≥30 charts; guideline 80–97%; prior otherwise). Attach support numbers and 2–3 example songs with timestamps.
-- **Done when:** a re-run gives identical output, a synthetic feature set at 100% and 90% compliance classifies correctly, and the AC-S11 test passes on the mining input.
+- **v4 (A1):** classification uses the amended §4 table: opportunity counts, Wilson lower bound, and per-lineage (Harmonix, Neversoft) mining; one-lineage patterns are recorded as lineage conventions; too few opportunities gives "insufficient data" (AC-S14).
+- **Done when:** a re-run gives identical output, a synthetic feature set at 100% and 90% compliance classifies correctly, a synthetic rule at 97% with only 30 opportunities is *not* classed as a rule, and the AC-S11 test passes on the mining input.
 
 ##### S4c Priors and charter profiles
 - **Needs:** S4a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
 - **Build:** conditional priors into `priors.json` on S4a's bins (pooled Tier 1 is the default; slices with too few songs fall back to it and say so). Profiles for charters with ≥30 charts, with the 5 features that most separate them (AC-S7).
+  - **v5 (A2) gameplay prior** for T17f, per instrument: star power phrases per minute, phrase length in beats, gap between phrases, share starting on a downbeat, share ending on a sustain; drum fill length, spacing and gap after the preceding phrase; section count and minimum section length; Big Rock Ending frequency.
 - **Done when:** `priors.json` and the profiles are written, and a thin slice falls back to the pooled prior with a note.
 
 ##### S4d Conflicts and rule review
@@ -497,7 +688,7 @@ Order: S4a → S4b ∥ S4c → S4d.
 
 #### S5 Human agreement ceiling
 - **Needs:** S3, CP2 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
-- **Build:** match songs with ≥2 charters (fingerprint/duration, artist/title) and score chart against chart with the onset-F1 metric (T10c's module; T20 reuses it).
+- **Build:** match songs with ≥2 charters (fingerprint/duration, artist/title) and score chart against chart with the onset-F1 metric (T10c's module; T20 reuses it). **v4:** R5's full metric set, both charts gate-passed, `edited-official` copies excluded, intervals reported (AC-S15).
 - **Done when:** the ceiling per instrument at Expert from ≥10 songs (AC-S9), or blocked with the count found.
 
 #### S7 Learned difficulty reducer
@@ -512,6 +703,7 @@ Order: S7a ∥ S7b ∥ S7c → S7d. S7b and S7c need only the interface `reduce(
   - features (beat strength, duration, pitch extremes, chord collapse, grid coarsening, per spec §3.1);
   - training target and note-level agreement metric against the human lower difficulty;
   - the held-out protocol on S1's splits.
+  - **v4 (A1):** "better" means a bootstrap interval of the difference that excludes zero; density, chord rate and hand-movement ranges per difficulty and tempo (AC-S10); uses R3's notes on ChartGenEval and An et al.
 - **Done when:** the design and the interface are fixed and written.
 
 ##### S7b Reduction dataset
@@ -546,7 +738,8 @@ Order: S6a ∥ S6b → S6c → S6d. S6c also needs S5, because AC-S6 scores STRU
 - **Build:**
   - For every lint rule, one deliberately broken chart it must catch (e.g. a G+O chord at Medium, a 3-hand drum hit), as a spec file.
   - The style distance for AC-S6: which distance, which weights, over density, chord rate, grid and sustain distributions.
-- **Done when:** the mutation spec and the distance definition are committed, and a chart against itself gives distance 0.
+  - **v4 (A1):** the song-specificity test (own song vs other songs of similar tempo and genre) and the diversity check (self-BLEU-style n-gram similarity), using R3's ChartGenEval notes; scan-chart's checks (R7) join the mutation spec.
+- **Done when:** the mutation spec and the distance definition are committed, a chart against itself gives distance 0, and a "generic" chart (the same pattern pasted on every song) fails the specificity test.
 
 ##### S6c Mutation harness and priors effect
 - **Needs:** S6b, S5 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
@@ -579,9 +772,9 @@ Order: S6a ∥ S6b → S6c → S6d. S6c also needs S5, because AC-S6 scores STRU
 - **Done when:** one real song produces all piano outputs, and notation lint is at least as good as v1 on the same song.
 
 #### T17 Clone Hero chart writer, Expert
-Split into five sub-tasks (2026-11-11). **T17 as a dependency means T17a–T17e all done.** One commit per sub-task.
+Split into five sub-tasks (2026-11-11), six since v4. **T17 as a dependency means T17a–T17f all done.** One commit per sub-task.
 
-Order: T17a ∥ T17b ∥ T17c → T17d → T17e. T17b and T17c need only S2 and T8, so they could start before Checkpoint 2.5; as written they wait for it, and pulling them forward is Aaron's call.
+Order: T17a ∥ T17b ∥ T17c → T17d → T17f → T17e. T17b and T17c need only S2 and T8, so they could start before Checkpoint 2.5; as written they wait for it, and pulling them forward is Aaron's call.
 
 ##### T17a Guitar mapping and builder interface
 - **Needs:** CP2.5 (S4's priors) · **Model:** Opus 5.5 · **Effort:** high · **Size:** M · *(the pitch-to-fret and priors policy is the heart of the writer)*
@@ -606,8 +799,18 @@ Order: T17a ∥ T17b ∥ T17c → T17d → T17e. T17b and T17c need only S2 and 
 - **Build:** the other four instruments on T17a's interface: bass as the guitar variant, drums from STRUM's lanes with pro markers, keys folded to 5 lanes by S4's priors, vocals with lyrics.
 - **Done when:** one real song has all five instruments as `Chart`s and is written by T17b.
 
+##### T17f Gameplay structure (v4, A1; rewritten v5, A2)
+- **Needs:** T17d, S4 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** the `gameplay` stage of SPEC F3.2 (A2), **replacing STRUM's `chart_enhancer` star power and fills** (its fills sit inside star power phrases):
+  - star power by dynamic programming over bar-line and section-start candidates to meet S4c's gameplay prior; guitar/bass prefer phrases ending on a sustain;
+  - drum fills only after the meter could reach 50%, one measure, in gaps free of star power, rolls and solos, ending on a strong-beat hit;
+  - sections from `analysis.json` (STRUM's detector stays an input), minimum length from the prior;
+  - Big Rock Endings off unless the setting is on;
+  - encoding 116 / 120–124 / `[section ...]` / `[end]`; CHOpt and scan-chart run on the result.
+- **Done when:** a real song has sections, star power on every instrument and drum fills; scan-chart reports no gameplay errors; CHOpt finds a valid path (AC13); phrase and fill statistics sit inside the Tier 1 10th–90th percentile; no fill touches a star power phrase (test).
+
 ##### T17e Real-song folder check
-- **Needs:** T17b, T17c, T17d · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Needs:** T17b, T17c, T17d, T17f · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
 - **Build:** write one real song's full folder, run the CH tools parser and the CH library tool's dry-run on it, and record the result in `tasks/findings/T17e.md`.
 - **Done when:** the folder parses with no errors. **Whole-task done when:** Aaron loads it in Clone Hero with audio on every stem and HOPOs/sustains behaving as `song.ini` says (AC8, AC-S12), checked at Checkpoint 3.
 
@@ -615,13 +818,14 @@ Order: T17a ∥ T17b ∥ T17c → T17d → T17e. T17b and T17c need only S2 and 
 
 #### T18 Difficulties and review flags
 - **Needs:** T17, S7 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
-- **Build:** Hard/Medium/Easy from S7's chosen reducer; low-confidence spans written to `review.json`, plus MIDI text events if Moonscraper shows them.
-- **Done when:** all 4 difficulties play, and the flags are visible.
+- **Build:** Hard/Medium/Easy from S7's chosen reducer; low-confidence spans written to `review.json`, plus MIDI text events if Moonscraper shows them. **v4:** each flag carries its reason and score, so T20e can measure flag precision and recall.
+- **v5 (A2):** span confidence from R23's model probabilities plus stem energy and drop-outs, two-backend agreement, tempo disagreement and density outliers, combined by a small logistic model fitted on the dev set; threshold leave-one-song-out; error defined before flags are looked at (SPEC AC16). Split: **T18a** flag design (Opus 5.5 / high, S) → **T18b** implementation and calibration report (Sonnet 5.5 / medium, M).
+- **Done when:** all 4 difficulties play, the flags are visible, and AC16 is reported: lift ≥1.5 with its interval above 1 ships flags as on; otherwise they ship as experimental and the numbers say why.
 
 #### T20 `t2 bench charts`
-Split into three sub-tasks (2026-11-11). **T20 as a dependency means T20a–T20c all done.** One commit per sub-task.
+Split into three sub-tasks (2026-11-11), five since v4. **T20 as a dependency means T20a–T20e all done.** One commit per sub-task.
 
-Order: T20a → T20b → T20c.
+Order: T20a → T20b → T20c; T20e after T18; T20d after T18 and T19 (it plays finished, linted charts).
 
 ##### T20a Bench protocol
 - **Needs:** S5, T4b · **Model:** Opus 5.5 · **Effort:** high · **Size:** S · *(measurement design: what counts as a fair comparison with STRUM's numbers)*
@@ -631,6 +835,7 @@ Order: T20a → T20b → T20c.
   - tolerance and offset search from T10c's module;
   - what prints next to F1 (S5's human ceiling, S6b's style distance) and what counts as a shortfall against STRUM's published numbers (AC9);
   - the sanity checks.
+  - **v4 (A1):** starts from R4's protocol and R13's locked sets rather than re-deciding them; adds keys and vocals metrics, the real-release arm (R14), and AC13's scan-chart/CHOpt check. The STRUM comparison keeps STRUM's method and says so; the headline is the fixed-offset score with its interval.
 - **Done when:** the protocol and the report table layout are fixed.
 
 ##### T20b `t2 bench charts` implementation
@@ -641,23 +846,34 @@ Order: T20a → T20b → T20c.
 ##### T20c Full bench run
 - **Needs:** T20b · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
 - **Build:** run ≥10 songs per instrument unattended (cached and resumable), write the table, and compare the in-envelope group with STRUM's published numbers.
+- **v4:** on the locked set, both arms, logged as one locked-set run; this becomes the regression baseline.
 - **Done when:** ≥10 songs per instrument are scored, and the in-envelope group is compared with STRUM's numbers (AC9), shortfalls included.
+
+##### T20d Blind paired playtest (v4, A1)
+- **Needs:** T18, T19 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S, plus Aaron's time
+- **Build:** for 10–15 locked-set songs, a randomised, label-hidden pair of song folders (generated vs community Expert, plus one lower difficulty on 3 songs), 2–3 damaged charts as checks, and the R9 rubric sheet. After Aaron plays: the gap per rubric item with a bootstrap interval.
+- **Done when:** AC14's table is in `tasks/findings/T20d.md` and the damaged charts were rated lowest (else the ratings are flagged as unreliable).
+
+##### T20e Draft usefulness trial (v4, A1; redesigned v5, A2)
+- **Needs:** T18, R26 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S, plus Aaron's time (≈2–4 h, approved 2026-12-01)
+- **Build:** per SPEC AC15 (A2): pick 1 warm-up and 2 matched pairs (tempo, density, genre) from the dev set; pair 1 drums, pair 2 guitar; counterbalanced order; a 60–90 s span each; a stopwatch log sheet; save each draft before Aaron starts. Afterwards `t2 chart diff` counts edits by type; flags are scored against real edits (lift and capture curve); a week later Aaron rates the finished charts blind on the rubric.
+- **Done when:** per-pair time ratio and edit rate, flag scores and blind ratings are in `tasks/findings/T20e.md`, with no significance claim.
 
 ### Wave 3
 
 #### T19 Chart lint
 - **Needs:** T18, S6 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
-- **Build:** `t2 lint` runs S4's validated rules on every generated chart and writes counts to the chart report.
+- **Build:** `t2 lint` runs S4's validated rules and R7's scan-chart checks on every generated chart and writes counts to the chart report (AC13).
 - **Done when:** lint runs inside `t2 run`, and S6's mutation tests pass through `t2 lint`.
 
 ### Wave 4
 
 #### T21 Handoff and M3 report
 - **Needs:** T16, T19, T20 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
-- **Build:** song folders written to `T2_DATA\out\clonehero\`; `docs/reports/m3-outputs.md` with AC8–AC10, the ceiling, style distance and playtest notes.
+- **Build:** song folders written to `T2_DATA\out\clonehero\`; `docs/reports/m3-outputs.md` with AC8–AC10 and AC13–AC15, the ceiling, style distance, intervals, the locked-run log, provenance and playtest notes. Verified and not-yet-measured results in separate sections.
 - **Done when:** the CH library tool's dry-run scan of the output folder shows no errors.
 
-**═══ CHECKPOINT 3:** Aaron playtests 3 songs and reviews the M3 report.
+**═══ CHECKPOINT 3:** Aaron playtests 3 songs and reviews the M3 report, including the blind playtest (T20d) and draft-usefulness trial (T20e). Decides SPEC §10.9 (keep STRUM's lane model or try a replacement).
 
 ---
 
@@ -739,9 +955,11 @@ Order: T24a → T24b ∥ T24c → T24d. T24c runs against a recorded JSON-lines 
 
 | Model | Tasks | Count |
 |---|---|---|
-| Opus 5.5 | T2 T5 T6 T7 T7b T8a T10a T13a S2a S4a S4d S6b S7a T17a T20a T24a | 16 |
-| Sonnet 5.5 | T1 T3 T4 T4b T8b T8c T8d T9 T10b T10c T11 T12 T13b T13c T14 T15 T16 T18 T19 T21 T23 T25 T26 T27 T28 S1 S2b S2c S2d S3 S4b S4c S5 S6a S6c S7b S7c S7d S8 T17b T17c T17d T20b T24b T24c | 45 |
-| Haiku 5.5 | T0 T8e T10d T13d S6d T17e T20c T22 T24d | 9 |
+| Opus 5.5 | T2 T5 T6 T7 T7b T8a T10a T13a S2a S4a S4d S6b S7a T17a T20a T24a · v4: R4 R9 R10 R13 R20 (and R22's decision) · v5: T18a · tempo: R28a (conditional) | 23 |
+| Sonnet 5.5 | T1 T3 T4 T4b T8b T8c T8d T9 T10b T10c T11 T12 T13b T13c T14 T15 T16 T18 T19 T21 T23 T25 T26 T27 T28 S1 S2b S2c S2d S3 S4b S4c S5 S6a S6c S7b S7c S7d S8 T17b T17c T17d T20b T24b T24c · v4: R1 R3 R5 R7 R8 R11 R12 R14 R16 R17 R18 R21 T17f T20d T20e (and R15's report) · v5: R23 R24 R26 R27 T18b (and R25's report) · tempo: R21a R28b (conditional) | 68 |
+| Haiku 5.5 | T0 T8e T10d T13d S6d T17e T20c T22 T24d · v4: R2 R6 R19 (and R15, R22 runs) · v5: R25 run | 12 |
+
+v4 adds 22 R tasks and 3 Stage 3 sub-tasks. The new Opus tasks are all measurement design or calibration; their mechanical halves are separate Sonnet/Haiku tasks.
 
 The nine open Opus tasks became 10 design sub-tasks (T10a, T13a, S2a, S4a, S4d, S6b, S7a, T17a, T20a, T24a); the other 26 sub-tasks moved to Sonnet or Haiku. T7b is listed now (it was missing from the earlier table).
 
@@ -757,3 +975,11 @@ The nine open Opus tasks became 10 design sub-tasks (T10a, T13a, S2a, S4a, S4d, 
 | Mined rules contradict published ones | Wrong charts | Published rules win; conflicts go to Aaron (CP2.5) |
 | C: fills up | Builds fail | All heavy data on `F:\transcriber-2` |
 | Chordino needs MSVC | Breaks AC11 | Chroma default; Chordino optional (T9 ADR) |
+| Scores inflated by the searched offset (v4) | Accuracy overstated; bad detectors look acceptable | Fixed independent offset as headline (R4, R5); searched offset reported only |
+| Community charts wrong or simplified (v4) | Scores and mined rules reflect chart error | Chart-quality gate (R9–R13), mutation-tested, calibrated on Aaron's ratings |
+| Test songs in STRUM's training data (v4) | STRUM comparison inflated | R8 screen; excluded from STRUM comparisons |
+| Summed stems flatter the detectors (v4) | Real-world quality overstated | Real-release arm (R14) is the headline |
+| Repeated looks at the test set (v4) | Overfitting to the test set | Dev/locked sets, locked-run log (R4, R13) |
+| STRUM unmaintained since 2026-05 (v4) | Lane accuracy stuck near 0.2; patches needed | Swappable detector interface; decision at Checkpoint 3 (SPEC §10.9) |
+| Aaron's time for ratings, audio and playtests (v4) | Stage 2F and T20d/e stall | One batched request after R9; ratings capped at about 20 songs, playtest at 15 |
+| Onset metric says nothing about feel (v4) | A "passing" chart that plays badly | Blind playtest (T20d) and draft-usefulness trial (T20e) |

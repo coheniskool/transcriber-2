@@ -39,9 +39,42 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W3 T13d Real-song tempo check · T13c · Haiku 5.5 / low · S
 - [x] W4 T12 Vocals + keys · T11 · Sonnet 5.5 / medium · M
 - [x] W5 T15 Tab, MIDI, reference-chart overrides · T12 T4b · Sonnet 5.5 / medium · M
-- [ ] **CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs
+
+## Stage 2F: Evaluation repair (plan v4, 2026-11-30; detail in `tasks/plan-checkpoint2-followups.md`)
+- [ ] W1 R1 Input guard + tests · — · Sonnet 5.5 / medium · S
+- [ ] W1 R2 Audit T11/T12/T13d/T14 inputs · — · Haiku 5.5 / low · S
+- [ ] W1 R3 Read ChartGenEval, An et al., audio2chart, STRUM eval · — · Sonnet 5.5 / medium · S
+- [ ] W1 R7 scan-chart licence + wrapper · — · Sonnet 5.5 / medium · S
+- [ ] W1 R8 STRUM leakage screen · — · Sonnet 5.5 / medium · S
+- [ ] W1 R16 Tab/MIDI known-answer tests (Slakh) · — · Sonnet 5.5 / medium · S
+- [ ] W1 R17 Require track choice in multi-track files · — · Sonnet 5.5 / medium · S
+- [ ] W1 R19 Tempo snapping check per adapter · — · Haiku 5.5 / low · S
+- [ ] W1 R21a Tempo halve/double override (D5) · — · Sonnet 5.5 / medium · S (tempo amendment)
+- [x] W1 R23 STRUM confidence probe (drums, guitar/bass) · — · Sonnet 5.5 / medium · M (v5, A2)
+- [ ] W1 R24 nightq overnight queue (`~/Projects/nightq`) · — · Sonnet 5.5 / medium · M (v5, A2)
+- [ ] W1 R26 `t2 chart diff` · — · Sonnet 5.5 / medium · S (v5, A2)
+- [ ] W2 R4 Evaluation protocol v2 (design) · R3 · Opus 5.5 / high · S
+- [ ] W3 R5 Evaluation v2 implementation + metric mutation tests · R4 · Sonnet 5.5 / medium · M
+- [ ] W3 R9 Chart-quality gate spec + rubric; one batched request to Aaron · R4 · Opus 5.5 / high · M
+- [ ] W3 R27 Vocals, keys, sustain readers + metrics · R4 · Sonnet 5.5 / medium · M (v5, A2; parallel to R5)
+- [ ] W4 R6 Drum repair run + Kings and Queens tempo rerun · R1 R5 · Haiku 5.5 / low · S
+- [ ] W4 R10 Gate metrics design · R9 · Opus 5.5 / high · S
+- [ ] W4 R12 Rating sheet; Aaron rates ~20 songs · R9 · Sonnet 5.5 / medium · S + Aaron
+- [ ] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S
+- [ ] W5 R25 Noise floor (5 repeats via nightq) + regression baseline · R5 R24 dev set · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S (v5, A2; ≈6–10 GPU h)
+- [ ] W4 R18 Real tab/MIDI files · R16 R17 + Aaron's files · Sonnet 5.5 / medium · S
+- [ ] W5 R11 Gate implementation + mutation tests · R10 R7 R8 · Sonnet 5.5 / medium · M
+- [ ] W5 R20 Tempo design (D1/D3, D4 conditional, D6 design + measurement) · R19 R6 · Opus 5.5 / high · M
+- [ ] W6 R13 Calibrate gate, freeze dev + locked sets · R11 R12 · Opus 5.5 / high · S
+- [ ] W6 R21 Tempo implementation (+D6 reference tempo, D4 if R20 says) · R20 R21a · Sonnet 5.5 / medium · M
+- [ ] W7 R15 Headline drums/guitar/bass run, both arms · R13 R14 R6 · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S
+- [ ] W7 R22 Tempo run + ADR-010 · R21 R13 · Haiku 5.5 / low run, Opus 5.5 / high decision · S
+- [ ] W8 R28a Section-wise tempo arbitration design (D7) — only if R22 triggers · R22 · Opus 5.5 / high · S
+- [ ] W8 R28b Section-wise tempo arbitration build + locked test — only if R22 triggers · R28a · Sonnet 5.5 / medium · M
+- [ ] **CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs, ADR-009, R15, R22 (ADR-010) and R13
 
 ## Stage 2.5: Chart style analysis (S1–S3 may run alongside Stage 2)
+v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes in `plan.md`.
 - [ ] W1 S1 Tiers + gold set · T4b · Sonnet 5.5 / medium · S
 - [ ] W2 S2a Encoding map + instrument-note decoder · S1 T8 · Opus 5.5 / high · M
 - [ ] W2 S2c `.mid` meta, vocals, sections · T8 · Sonnet 5.5 / medium · M (parallel to S2a)
@@ -70,14 +103,18 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [ ] W1 T17b `notes.mid` serialiser · S2 T8 (CP2.5 as written) · Sonnet 5.5 / medium · M (parallel to T17a)
 - [ ] W1 T17c `song.ini` + stem export · T8 (CP2.5 as written) · Sonnet 5.5 / medium · S (parallel to T17a)
 - [ ] W1 T17d Bass, drums, keys, vocals builders · T17a T17b · Sonnet 5.5 / medium · M
-- [ ] W1 T17e Real-song folder check · T17b T17c T17d · Haiku 5.5 / low · S (Aaron's in-game check at CP3)
-- [ ] W2 T18 Difficulties + review flags · T17 S7 · Sonnet 5.5 / medium · M
+- [ ] W1 T17f Gameplay stage: sections, star power, drum fills (replaces STRUM's), BRE off, CHOpt + scan-chart · T17d S4 · Sonnet 5.5 / medium · M (v4, rewritten v5)
+- [ ] W1 T17e Real-song folder check · T17b T17c T17d T17f · Haiku 5.5 / low · S (Aaron's in-game check at CP3)
+- [ ] W2 T18a Review-flag design (AC16) · T17 S7 R23 · Opus 5.5 / high · S (v5, A2)
+- [ ] W2 T18b Difficulties + review flags + calibration report · T18a · Sonnet 5.5 / medium · M
 - [ ] W2 T20a Bench protocol · S5 T4b · Opus 5.5 / high · S
 - [ ] W2 T20b `t2 bench charts` implementation · T17 T20a · Sonnet 5.5 / medium · M
 - [ ] W2 T20c Full bench run (≥10 songs per instrument) · T20b · Haiku 5.5 / low · S
-- [ ] W3 T19 Chart lint · T18 S6 · Sonnet 5.5 / medium · S
-- [ ] W4 T21 Handoff + M3 report · T16 T19 T20 · Sonnet 5.5 / medium · S
-- [ ] **CHECKPOINT 3:** Aaron playtests 3 songs
+- [ ] W3 T19 Chart lint (+ scan-chart) · T18 S6 R7 · Sonnet 5.5 / medium · S
+- [ ] W3 T20e Draft usefulness trial (AC15, matched pairs: drums + guitar) · T18 R26 · Sonnet 5.5 / medium · S + Aaron ≈2–4 h (v4, redesigned v5)
+- [ ] W4 T20d Blind paired playtest (AC14) · T18 T19 · Sonnet 5.5 / medium · S + Aaron (v4)
+- [ ] W5 T21 Handoff + M3 report · T16 T19 T20 · Sonnet 5.5 / medium · S
+- [ ] **CHECKPOINT 3:** Aaron playtests 3 songs, reviews T20d/T20e, decides on STRUM's lane model
 
 ## Stage 4: Desktop app (M4)
 - [ ] W1 T22 Rebrand, telemetry + updater off · CP3 · Haiku 5.5 / low · S
