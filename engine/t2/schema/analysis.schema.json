@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://transcriber.invalid/schema/analysis.schema.json",
   "title": "analysis.json",
-  "description": "Transcriber 2.0 analysis file, schema_version 1.0 (ADR-008).",
+  "description": "Transcriber 2.0 analysis file, schema_version 1.1 (ADR-008).",
   "$ref": "#/$defs/AnalysisFile",
   "$defs": {
     "AnalysisFile": {
@@ -1016,7 +1016,10 @@
         "ghost",
         "double_kick",
         "pitchless",
-        "slide"
+        "slide",
+        "flam",
+        "disco",
+        "disco_noflip"
       ]
     },
     "Provenance": {
@@ -1362,7 +1365,11 @@
         "force_strum",
         "tap",
         "range_shift",
-        "big_rock_ending"
+        "big_rock_ending",
+        "flam",
+        "open",
+        "versus",
+        "raw_note"
       ]
     },
     "StageTiming": {

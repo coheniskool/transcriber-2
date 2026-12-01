@@ -77,9 +77,15 @@ def _is_text(msg) -> bool:
     return msg.type in ("text", "marker")
 
 
-def read_midi_meta(path: Path | str) -> Chart:
-    """Parse the non-instrument content of a `.mid` chart into a `Chart` (see module docstring)."""
-    mid = mido.MidiFile(str(path))
+def read_midi_meta(path: Path | str | mido.MidiFile) -> Chart:
+    """Parse the non-instrument content of a `.mid` chart into a `Chart` (see module docstring).
+
+    Accepts an already-loaded `mido.MidiFile` so S2a's decoder parses the file once.
+    """
+    if isinstance(path, mido.MidiFile):
+        mid = path
+    else:  # clip: Phase Shift sysex carries 0xFF data bytes (S2a)
+        mid = mido.MidiFile(str(path), clip=True)
     tempo = TempoMap(resolution=mid.ticks_per_beat)
     chart = Chart(tempo=tempo, format="mid")
 

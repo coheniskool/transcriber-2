@@ -85,6 +85,9 @@ class NoteFlag(StrEnum):
     DOUBLE_KICK = "double_kick"  # .chart N 32 / .mid 95 (Expert+ kick)
     PITCHLESS = "pitchless"  # vocals: talky (lyric '#' or '^'); pitch kept but not judged
     SLIDE = "slide"  # vocals: '+' continuation note joined to the previous one
+    FLAM = "flam"  # .mid 109 covers this drum hit (S2a)
+    DISCO = "disco"  # drums: inside a `mix ... d` disco-flip section (red/yellow hits) (S2a)
+    DISCO_NOFLIP = "disco_noflip"  # drums: inside a `mix ... dnoflip` section (S2a)
 
 
 class SpanKind(StrEnum):
@@ -106,6 +109,10 @@ class SpanKind(StrEnum):
     TAP = "tap"  # .mid tap marker range (note 104)
     RANGE_SHIFT = "range_shift"  # pro keys range shift; `value` holds the range
     BIG_ROCK_ENDING = "big_rock_ending"  # coda / BRE lanes
+    FLAM = "flam"  # .mid drum flam marker (note 109) (S2a)
+    OPEN = "open"  # .mid Phase Shift sysex open-note phrase, kept as written (S2a)
+    VERSUS = "versus"  # .mid 105/106 / .chart S 0/1 on an instrument; `value` "1" or "2" (S2a)
+    RAW_NOTE = "raw_note"  # a .mid note no rule maps (animations etc.); `value` "<note>:<velocity>"
 
 
 # ── Events ──────────────────────────────────────────────────────────────────────
