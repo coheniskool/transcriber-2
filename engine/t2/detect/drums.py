@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from t2.detect import strum_tempo
+from t2.emit import emit
 from t2.jobs import Outputs, Stage, StageContext, StageRecord
 from t2.schema.analysis import Detected, Provenance
 from t2.schema.events import DrumHit, NoteFlag, Track
@@ -27,7 +28,7 @@ from t2.transcribe.drum_types import DrumResult
 from t2.util.errors import StageError
 
 STAGE_NAME = "detect.drums"
-STAGE_VERSION = "3"  # 3: T11 tempo comes from detect.strum_tempo (2: T10a real adapter)
+STAGE_VERSION = "4"  # 4: R1 logs drum-stem RMS and the STRUM envelope screen; 3: T11 tempo comes from detect.strum_tempo (2: T10a real adapter)
 DETECTOR = "strum.drums"
 UPSTREAM = "separate.htdemucs_ft"
 ADAPTER_MODULE = "t2.transcribe.strum_drums"
@@ -86,7 +87,16 @@ def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None
                 f"{type(e).__name__}: {str(e)[:300]}",
                 remedy="run `t2 doctor`; check GPU memory, then re-run with --force detect.drums",
             ) from e
+        try:  # R1: log the drum stem RMS against STRUM's in-envelope screen
+            from t2.ingest.guard import drum_envelope
+
+            env = drum_envelope(stem)
+        except Exception:  # noqa: BLE001 - a failed measurement must not cost the hits
+            env = {}
+        if env:
+            emit(type="info", stage=STAGE_NAME, check="drum_envelope", **env)
         return {
+            **env,
             "tempo_bpm": bpm,
             "phase_offset_ms": phase,
             "tempo_source": tempo_source,
