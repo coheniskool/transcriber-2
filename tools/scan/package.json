@@ -1,0 +1,12 @@
+{
+  "name": "t2-scan-tools",
+  "private": true,
+  "description": "Dev tooling for Transcriber 2.0: scan-chart (MIT) chart checker, called from t2.charts.scan",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "scan-chart": "8.0.3"
+  }
+}

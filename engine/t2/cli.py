@@ -13,6 +13,7 @@ from t2.bench import drum_score as bench_drums
 from t2.bench import piano_mix as bench_piano_mix
 from t2.bench import piano_stem as bench_piano_stem
 from t2.bench import separation as bench_separation
+from t2.charts import diff as chart_diff
 from t2.data import ch_index
 from t2.emit import emit
 from t2.overrides import cli as override_cli
@@ -121,6 +122,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench_drums.register(sub)
     override_cli.register(sub)
     tempo_cli.register(sub)
+    chart_diff.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
