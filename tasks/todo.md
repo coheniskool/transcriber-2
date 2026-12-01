@@ -53,7 +53,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W1 R23 STRUM confidence probe (drums, guitar/bass) · — · Sonnet 5.5 / medium · M (v5, A2)
 - [x] W1 R24 nightq overnight queue (`~/Projects/nightq`) · — · Sonnet 5.5 / medium · M (v5, A2)
 - [x] W1 R26 `t2 chart diff` · — · Sonnet 5.5 / medium · S (v5, A2)
-- [ ] W2 R4 Evaluation protocol v2 (design) · R3 · Opus 5.5 / high · S
+- [x] W2 R4 Evaluation protocol v2 (design) · R3 · Opus 5.5 / high · S
 - [ ] W2 R16b Aligner fixes: beat-multiple peaks, sparse-part drift, refusal text · R16 · Sonnet 5.5 / medium · S (added 2026-12-01, parallel to R4)
 - [ ] W3 R5 Evaluation v2 implementation + metric mutation tests · R4 R16b · Sonnet 5.5 / medium · M
 - [ ] W3 R9 Chart-quality gate spec + rubric; one batched request to Aaron · R4 · Opus 5.5 / high · M
@@ -76,9 +76,9 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 
 ## Stage 2.5: Chart style analysis (S1–S3 may run alongside Stage 2)
 v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes in `plan.md`.
-- [ ] W1 S1 Tiers + gold set · T4b · Sonnet 5.5 / medium · S
+- [x] W1 S1 Tiers + gold set · T4b · Sonnet 5.5 / medium · S
 - [ ] W2 S2a Encoding map + instrument-note decoder · S1 T8 · Opus 5.5 / high · M
-- [ ] W2 S2c `.mid` meta, vocals, sections · T8 · Sonnet 5.5 / medium · M (parallel to S2a)
+- [x] W2 S2c `.mid` meta, vocals, sections · T8 · Sonnet 5.5 / medium · M (parallel to S2a)
 - [ ] W2 S2b `.chart` reader · S2a · Sonnet 5.5 / medium · M
 - [ ] W2 S2d Cross-check 20 Tier 1 songs · S2b S2c · Sonnet 5.5 / medium · S
 - [ ] W3 S3 Feature extraction · S2 · Sonnet 5.5 / medium · L
