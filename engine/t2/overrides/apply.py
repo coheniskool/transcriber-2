@@ -87,8 +87,9 @@ def apply_overrides(
 ) -> list[OverrideReport]:
     """Apply `specs` in order to `af` in place; returns one report per spec. `estimate` replaces the
     audio aligner (tests)."""
+    claims: dict[tuple[Path, int], str] = {}  # (tab file, track) -> the part that took it
     return [
-        _apply_one(af, Path(song_dir), s, version, estimate or align_mod.estimate_offset)
+        _apply_one(af, Path(song_dir), s, version, estimate or align_mod.estimate_offset, claims)
         for s in specs
     ]
 
@@ -96,13 +97,26 @@ def apply_overrides(
 # ── One override ────────────────────────────────────────────────────────────────
 
 
-def _load(spec: OverrideSpec) -> tuple[Track, list[float], str, str, dict[str, Any]]:
+def _load(
+    spec: OverrideSpec, claims: dict[tuple[Path, int], str] | None = None
+) -> tuple[Track, list[float], str, str, dict[str, Any]]:
     """(chart-time track, its times, detector name, source kind, settings about the reference)"""
     if spec.kind == "chart":
         ref: ChartRef = read_chart_part(spec.path, spec.part)
         info = {"fmt": ref.fmt, "delay_ms": ref.delay_ms, **ref.meta}
         return ref.track, ref.times, "reference.chart", "reference", info
     tab: TabRef = read_tab(spec.path, spec.part, spec.track)
+    if claims is not None and tab.track_index is not None:
+        key = (Path(spec.path).resolve(), tab.track_index)
+        owner = claims.get(key)
+        if owner is not None and owner != spec.part and spec.track is None:
+            # one track must not silently feed several parts; an explicit --track says it is meant
+            raise UnsupportedTab(
+                f"track {tab.track_index} ({tab.track_name!r}) of {Path(spec.path).name} is already "
+                f"used for {owner}; pass --track {spec.part}=INDEX|NAME to pick another track "
+                "(or the same index explicitly if one track really should feed both)"
+            )
+        claims.setdefault(key, spec.part)
     det = "override.gp" if tab.kind == "guitarpro" else "override.midi"
     info = {
         "format": tab.kind,
@@ -129,11 +143,16 @@ def _audio_for(af: AnalysisFile, song_dir: Path, part: str) -> tuple[Path | None
 
 
 def _apply_one(
-    af: AnalysisFile, song_dir: Path, spec: OverrideSpec, version: str, estimate: Estimator
+    af: AnalysisFile,
+    song_dir: Path,
+    spec: OverrideSpec,
+    version: str,
+    estimate: Estimator,
+    claims: dict[tuple[Path, int], str] | None = None,
 ) -> OverrideReport:
     rep = OverrideReport(spec.part, spec.mode, False)
     try:
-        track, times, detector, source, info = _load(spec)
+        track, times, detector, source, info = _load(spec, claims)
     except (UnsupportedPart, UnsupportedTab, FileNotFoundError) as e:
         rep.reason = f"cannot read the reference: {e}"
         _flag(af, spec, f"override_mismatch: {rep.reason}", detector=f"override.{spec.kind}")

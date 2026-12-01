@@ -34,11 +34,19 @@ def add_run_args(p: argparse.ArgumentParser) -> None:
         metavar="PART_FILE_TRACK",
         help="PART FILE [TRACK]: a Guitar Pro (.gp3-.gp5) or MIDI file for one part; repeatable",
     )
+    p.add_argument(
+        "--track",
+        action="append",
+        default=[],
+        metavar="PART=INDEX|NAME",
+        help="which track of a --tab file feeds PART when the file has several candidates; repeatable",
+    )
     p.add_argument("--override-mode", choices=["replace", "check"], default="replace")
 
 
 def specs_from_run_args(args: argparse.Namespace) -> list[OverrideSpec]:
     specs: list[OverrideSpec] = []
+    chosen = _parse_tracks(getattr(args, "track", None) or [])
     if args.reference_chart:
         for part in args.override_parts:
             specs.append(OverrideSpec(part, "chart", args.reference_chart, args.override_mode))
@@ -48,8 +56,23 @@ def specs_from_run_args(args: argparse.Namespace) -> list[OverrideSpec]:
         track: int | str | None = None
         if len(item) == 3:
             track = int(item[2]) if item[2].isdigit() else item[2]
+        if track is None:
+            track = chosen.get(item[0])
         specs.append(OverrideSpec(item[0], "tab", Path(item[1]), args.override_mode, track))
+    unused = set(chosen) - {s.part for s in specs if s.kind == "tab"}
+    if unused:
+        raise SystemExit(f"--track given for {sorted(unused)} but no --tab for that part")
     return specs
+
+
+def _parse_tracks(items: list[str]) -> dict[str, int | str]:
+    out: dict[str, int | str] = {}
+    for it in items:
+        part, eq, val = it.partition("=")
+        if not eq or part not in PARTS or not val:
+            raise SystemExit(f"--track wants PART=INDEX|NAME with PART in {PARTS}, got {it!r}")
+        out[part] = int(val) if val.isdigit() else val
+    return out
 
 
 def report_line(r: OverrideReport) -> dict:
@@ -134,7 +157,11 @@ def register(sub: argparse._SubParsersAction) -> None:
     a.add_argument("--part", choices=PARTS, required=True)
     a.add_argument("--chart", type=Path, default=None, help="CH song folder or notes.mid/.chart")
     a.add_argument("--tab", type=Path, default=None, help=".gp3-.gp5 or MIDI file")
-    a.add_argument("--track", default=None, help="tab track index or name")
+    a.add_argument(
+        "--track",
+        default=None,
+        help="tab track index or name; required when several tracks could fit",
+    )
     a.add_argument("--mode", choices=["replace", "check"], default="replace")
     a.add_argument("--max-lag-ms", type=float, default=1500.0)
     a.add_argument("--out", type=Path, default=None, help="default: overwrite --analysis")

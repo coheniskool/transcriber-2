@@ -56,6 +56,7 @@ class TabRef:
     tempo_bpm: float | None = None
     track_name: str | None = None
     dropped: dict[str, int] = field(default_factory=dict)
+    track_index: int | None = None  # which track of the file was read (None for a Rock Band layout)
 
     @property
     def times(self) -> list[float]:
@@ -63,9 +64,108 @@ class TabRef:
         return sorted([h.time for h in t.hits] if t.hits else [n.onset for n in t.notes])
 
 
+# ── Track choice (R17) ──────────────────────────────────────────────────────────
+
+NAME_HINTS: dict[str, tuple[str, ...]] = {
+    "drums": ("drum", "perc", "kit"),
+    "guitar": ("guitar", "gtr", "lead"),
+    "rhythm": ("rhythm", "rhy"),
+    "bass": ("bass",),
+    "keys": ("key", "piano", "organ", "synth", "clav", "rhodes", "wurli", "pad"),
+}
+# General MIDI programs (0-based) that suggest each part.
+PROGRAM_HINTS: dict[str, range] = {
+    "guitar": range(24, 32),
+    "rhythm": range(24, 32),
+    "bass": range(32, 40),
+    "keys": range(24),
+}
+
+
+@dataclass(slots=True)
+class Candidate:
+    index: int
+    name: str
+    program: int | None
+    drum: bool
+    notes: int
+
+    def describe(self) -> str:
+        prog = "" if self.program is None else f", program {self.program}"
+        kind = "drums" if self.drum else "pitched"
+        return f"[{self.index}] {self.name or '(unnamed)'!r} ({kind}{prog}, {self.notes} notes)"
+
+
+def _name_matches(part: str, name: str) -> bool:
+    n = name.lower()
+    if part == "guitar" and any(h in n for h in NAME_HINTS["rhythm"]):
+        return (
+            False  # "guitar" means the lead/main guitar; a rhythm track belongs to the rhythm part
+        )
+    return any(h in n for h in NAME_HINTS.get(part, ()))
+
+
+def _program_matches(part: str, program: int | None) -> bool:
+    if program is None:
+        return False
+    if part == "keys" and 80 <= program <= 95:  # synth lead / pad
+        return True
+    return program in PROGRAM_HINTS.get(part, range(0))
+
+
+def choose_track(
+    cands: list[Candidate], part: str, track: int | str | None, path: Path
+) -> Candidate:
+    """The one track of `cands` (every track of the file) to read for `part`.
+
+    Explicit `track` (index, or a name matched case-insensitively as a substring; an exact name wins):
+    that track, or an error. Otherwise: tracks of the right kind (percussion or pitched, with notes);
+    one left -> it; several -> narrow to those whose name fits the part, then to those whose General MIDI
+    program fits; still several -> refuse and list them. Never guesses between tracks."""
+    by_index = {c.index: c for c in cands}
+    if isinstance(track, int):
+        if track not in by_index:
+            raise UnsupportedTab(f"track {track} out of range (file has {len(cands)} tracks)")
+        return by_index[track]
+    if isinstance(track, str):
+        low = track.lower()
+        exact = [c for c in cands if c.name.strip().lower() == low]
+        hits = exact or [c for c in cands if low in c.name.lower()]
+        if len(hits) == 1:
+            return hits[0]
+        if not hits:
+            raise UnsupportedTab(f"no track named like {track!r}: {[c.name for c in cands]}")
+        raise UnsupportedTab(
+            f"track name {track!r} matches several tracks in {path.name}: "
+            + "; ".join(c.describe() for c in hits)
+            + f". Pass --track {part}=INDEX to pick one."
+        )
+    pool = [c for c in cands if c.drum == (part == "drums") and c.notes > 0]
+    if not pool:
+        raise UnsupportedTab(f"no {'drum' if part == 'drums' else 'pitched'} track with notes")
+    if len(pool) > 1:
+        for keep in (
+            lambda c: _name_matches(part, c.name),
+            lambda c: _program_matches(part, c.program),
+        ):
+            sub = [c for c in pool if keep(c)]
+            if sub:
+                pool = sub
+            if len(pool) == 1:
+                break
+    if len(pool) > 1:
+        raise UnsupportedTab(
+            f"{len(pool)} tracks in {path.name} could be {part} and neither name nor MIDI program "
+            "settles it: "
+            + "; ".join(c.describe() for c in pool)
+            + f". Pass --track {part}=INDEX|NAME to choose."
+        )
+    return pool[0]
+
+
 def read_tab(path: Path, part: Part, track: int | str | None = None) -> TabRef:
-    """`part` of a Guitar Pro or MIDI file. `track`: index or (part of a) name; default picks the
-    first percussion track for drums and the first non-percussion track otherwise."""
+    """`part` of a Guitar Pro or MIDI file. `track`: index or (part of a) name. Without it the track is
+    chosen by `choose_track` (name, then General MIDI program) and an ambiguous file is refused."""
     path = Path(path)
     ext = path.suffix.lower()
     if ext in GP_EXT:
@@ -88,12 +188,12 @@ def _read_midi(path: Path, part: Part, track: int | str | None) -> TabRef:
         if part not in SUPPORTED:
             raise UnsupportedTab(f"{part}: not in a Rock Band layout MIDI")
         ref = read_chart_part(path, part)  # a CH/RB chart saved as a .mid
-        return TabRef(ref.track, path, "midi-chart", ref.meta.get("name"), None, None, {})
+        return TabRef(ref.track, path, "midi-chart", ref.meta.get("name"), None, None, {}, None)
     ppq = mf.ticks_per_beat or 480
     tempos = [(t, m.tempo / 1e6) for tr in mf.tracks for t, m in _abs(tr) if m.type == "set_tempo"]
     tm = _TempoMap(ppq, tempos)
     bpm = 60.0 / tempos[0][1] if tempos else 120.0
-    idx = _pick_midi_track(mf, names, part, track)
+    idx = _pick_midi_track(mf, names, part, track, path)
     notes = []
     open_: dict[tuple[int, int], tuple[int, int]] = {}
     for t, m in _abs(mf.tracks[idx]):
@@ -102,7 +202,9 @@ def _read_midi(path: Path, part: Part, track: int | str | None) -> TabRef:
         elif m.type in ("note_off", "note_on") and (m.channel, m.note) in open_:
             t0, vel = open_.pop((m.channel, m.note))
             notes.append((t0, t, m.channel, m.note, vel))
-    return _midi_track(notes, tm, part, path, names[idx], bpm)
+    ref = _midi_track(notes, tm, part, path, names[idx], bpm)
+    ref.track_index = idx
+    return ref
 
 
 def _abs(tr):
@@ -112,24 +214,17 @@ def _abs(tr):
         yield t, m
 
 
-def _pick_midi_track(mf: mido.MidiFile, names: list[str], part: str, track) -> int:
-    if isinstance(track, int):
-        if not 0 <= track < len(mf.tracks):
-            raise UnsupportedTab(f"track {track} out of range (file has {len(mf.tracks)})")
-        return track
-    if isinstance(track, str):
-        for i, n in enumerate(names):
-            if track.lower() in n.lower():
-                return i
-        raise UnsupportedTab(f"no track named like {track!r}: {names}")
+def _pick_midi_track(mf: mido.MidiFile, names: list[str], part: str, track, path: Path) -> int:
+    cands = []
     for i, tr in enumerate(mf.tracks):
-        notes = [m for m in tr if m.type == "note_on" and m.velocity > 0]
-        if not notes:
-            continue
-        drum = all(m.channel == 9 for m in notes)
-        if drum == (part == "drums"):
-            return i
-    raise UnsupportedTab(f"no {'drum' if part == 'drums' else 'pitched'} track with notes")
+        on = [m for m in tr if m.type == "note_on" and m.velocity > 0]
+        program = next(
+            (m.program for m in tr if m.type == "program_change" and m.channel != 9), None
+        )
+        cands.append(
+            Candidate(i, names[i], program, bool(on) and all(m.channel == 9 for m in on), len(on))
+        )
+    return choose_track(cands, part, track, path).index
 
 
 def _midi_track(notes, tm: _TempoMap, part: Part, path: Path, name: str, bpm: float) -> TabRef:
@@ -160,7 +255,7 @@ def _read_gp(path: Path, part: Part, track: int | str | None) -> TabRef:
         song = gp.parse(str(path))
     except Exception as e:
         raise UnsupportedTab(f"{path.name}: cannot parse ({type(e).__name__}: {e})") from e
-    tr = _pick_gp_track(song, part, track)
+    tr = _pick_gp_track(song, part, track, path)
     headers = song.measureHeaders
     order = _unroll(headers)
     tempo_events = _gp_tempo_events(song)
@@ -207,7 +302,16 @@ def _read_gp(path: Path, part: Part, track: int | str | None) -> TabRef:
                 for on, off, v, vel in sorted(out_notes)
             ],
         )
-    return TabRef(trk, path, "guitarpro", song.title or None, float(song.tempo), name, dropped)
+    return TabRef(
+        trk,
+        path,
+        "guitarpro",
+        song.title or None,
+        float(song.tempo),
+        name,
+        dropped,
+        song.tracks.index(tr),
+    )
 
 
 def _gp_tempo_events(song) -> list[tuple[int, float]]:
@@ -253,21 +357,13 @@ def _gp_value(tr, note) -> int:
     return int(tr.strings[note.string - 1].value + note.value + (tr.offset or 0))
 
 
-def _pick_gp_track(song, part: str, track):
-    tracks = song.tracks
-    if isinstance(track, int):
-        if not 0 <= track < len(tracks):
-            raise UnsupportedTab(f"track {track} out of range (file has {len(tracks)})")
-        return tracks[track]
-    if isinstance(track, str):
-        for t in tracks:
-            if track.lower() in t.name.lower():
-                return t
-        raise UnsupportedTab(f"no track named like {track!r}: {[t.name for t in tracks]}")
-    for t in tracks:
-        if t.isPercussionTrack == (part == "drums"):
-            return t
-    raise UnsupportedTab(f"no {'percussion' if part == 'drums' else 'pitched'} track")
+def _pick_gp_track(song, part: str, track, path: Path):
+    cands = []
+    for i, t in enumerate(song.tracks):
+        n = sum(len(b.notes) for m in t.measures for v in m.voices[:1] for b in v.beats)
+        program = None if t.isPercussionTrack else int(t.channel.instrument)
+        cands.append(Candidate(i, t.name, program, bool(t.isPercussionTrack), n))
+    return song.tracks[choose_track(cands, part, track, path).index]
 
 
 def _unroll(headers) -> list[int]:
