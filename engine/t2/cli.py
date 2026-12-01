@@ -17,6 +17,7 @@ from t2.data import ch_index
 from t2.emit import emit
 from t2.overrides import cli as override_cli
 from t2.separate import cli as separate_cli
+from t2.tempo import cli as tempo_cli
 
 GB = 1024**3
 
@@ -119,6 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench_piano_mix.register(sub)
     bench_drums.register(sub)
     override_cli.register(sub)
+    tempo_cli.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
