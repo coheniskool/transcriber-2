@@ -504,10 +504,20 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
   - **v5 (A2):** adopt SPEC F3.4's A2 sustain, vocals and keys metrics and §5's regression rule and mutation table as written; R4 only fixes parameters left open there (bootstrap resamples, seed, the canonicalisation code path) and states drums and guitar as the first-reported instruments.
 - **Done when:** the note is written and the report table layout is fixed.
 
+#### R16b Aligner fixes from R16 (added 2026-12-01; parallel to R4)
+- **Needs:** R16 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Why:** `tasks/findings/R16.md` findings 2–4. The T15 aligner refuses 7 of 79 unmodified Slakh stems (9%; 4 drums) because periodic parts give a second correlation peak at a beat multiple (`peak_ratio` 1.00–1.05 < 1.05), and parts under 96 hits skip the drift check (`window_spread_s = None`), which let Track00015 guitar at x1.002 pass as tight.
+- **Build (test-first, Prove-It):**
+  - ambiguous peaks: accept when `peak_ratio` is below threshold only if the peaks-method and xcorr offsets agree within 20 ms and the match rate is high; otherwise refuse with "ambiguous between beat multiples" instead of "no clear correlation peak". Track00019 bass (-228 ms) must stay refused.
+  - sparse parts: below 96 hits use fewer windows (4, then 2) or compare first vs last quarter, so drift is tested on every part with ≥ ~16 hits; below that, flag "too few hits to test drift".
+  - refusal text says "tab and recording differ in tempo" when ncc is near zero on a part with many hits.
+  - do not move the T15 thresholds that were calibrated on real songs without re-running the T15 real-song cases.
+- **Done when:** the R16 Slakh bench (`python -m t2.bench.slakh_override`) shows ≤1 false refusal on unmodified stems, 0 WRONG, the Track00015 stretch refused or flagged, Track00019 bass still refused, and T15's real-song tests still pass; results appended to `tasks/findings/R16b.md`. R5 and R18 wait for it.
+
 ### Wave 3
 
 #### R5 Evaluation v2 implementation
-- **Needs:** R4 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Needs:** R4, R16b (the offset estimate uses the aligner) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
 - **Build:** extend `t2.bench.onset_f1` / `drum_score` per R4; mutation tests for every metric; provenance in every report; locked-run log.
   - **v5 (A2):** the mutation suite is `tests/unit/test_metric_mutations.py` with SPEC §5's table (expectations written first); the regression rule and baseline file (`--accept-baseline`) live here; vocals/keys/sustain metrics come from R27's readers.
 - **Done when:** self = perfect on all metrics, each mutation moves its metric the expected way, and T11's cached outputs re-score without re-running detectors.
@@ -545,7 +555,7 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 - **Done when:** the arm is in the index with alignment offsets and a drift check.
 
 #### R18 Real tab/MIDI files
-- **Needs:** R16, R17, Aaron's files · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Needs:** R16, R16b, R17, Aaron's files · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** follow-ups §C3.
 - **Done when:** results for 3 real files in `tasks/findings/R18.md`.
 
@@ -564,7 +574,8 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 #### R20 Tempo design
 - **Needs:** R19, R6 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
 - **Build:** follow-ups §D: D1 (beat-this map, smoothed), D3 (per-section refit), D4 (backbeat quarter-note inference: designed here, built in R21 only if R20 finds octave errors on more than one song), and the measurement (beats within 35 ms, worst 10 s window, octave, flag precision/recall) on ≥8 songs. D5 moved to R21a. D6 (tempo map from a supplied reference) is the fallback: checked 2026-12-01, T15 reads a reference chart's tempo map only to place its notes in seconds (`overrides/chart_ref.py`) and records a tab's `tempo_bpm` as metadata (`overrides/apply.py`); it does **not** replace the song's tempo map. R20 designs that replacement (incl. how it aligns via the T15 aligner). D2 dropped (D7 covers it).
-- **Done when:** `tasks/findings/R20.md`, including the D4 build/no-build call with the octave-error count.
+  - **Drum snapping (R19, added 2026-12-01):** STRUM snaps drum hits to the 32nd grid of its own tempo (~90% on-grid), unlike guitar, bass, vocals and keys. Any tempo-map change (D1, D3, D6, R21a's halve/double) must therefore re-run or re-snap drums at the new tempo, not only re-stamp ticks. R20 decides which (re-run STRUM drums with the new tempo, or re-snap stored hits) and the cost, and the measurement includes drum grid fit after a map change.
+- **Done when:** `tasks/findings/R20.md`, including the D4 build/no-build call with the octave-error count and the drum re-snap decision.
 
 ### Wave 6
 
