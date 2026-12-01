@@ -55,10 +55,11 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W1 R26 `t2 chart diff` · — · Sonnet 5.5 / medium · S (v5, A2)
 - [x] W2 R4 Evaluation protocol v2 (design) · R3 · Opus 5.5 / high · S
 - [x] W2 R16b Aligner fixes: beat-multiple peaks, sparse-part drift, refusal text · R16 · Sonnet 5.5 / medium · S (added 2026-12-01, parallel to R4)
+- [ ] W3 R16b-verify Re-run the T15 real-song alignment cases + check the 10 ms sparse-drift threshold on ≥3 more sparse stems · R16b · Haiku 5.5 / low run via nightq, Sonnet 5.5 / medium report · S (added 2026-12-01; must pass before R6 or any scored run; does not block R5 build; if it fails, escalate to boss)
 - [ ] W3 R5 Evaluation v2 implementation + metric mutation tests · R4 R16b · Sonnet 5.5 / medium · M
 - [ ] W3 R9 Chart-quality gate spec + rubric; one batched request to Aaron · R4 · Opus 5.5 / high · M
 - [x] W3 R27 Vocals, keys, sustain readers + metrics · R4 · Sonnet 5.5 / medium · M (v5, A2; parallel to R5)
-- [ ] W4 R6 Drum repair run + Kings and Queens tempo rerun · R1 R5 · Haiku 5.5 / low · S
+- [ ] W4 R6 Drum repair run + Kings and Queens tempo rerun · R1 R5 R16b-verify · Haiku 5.5 / low · S
 - [ ] W4 R10 Gate metrics design · R9 · Opus 5.5 / high · S
 - [ ] W4 R12 Rating sheet; Aaron rates ~20 songs · R9 · Sonnet 5.5 / medium · S + Aaron
 - [ ] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S
