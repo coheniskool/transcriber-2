@@ -44,8 +44,12 @@ class Resolved:
     prep: StageRecord | None = None  # timing of the input step (download, stems mix)
 
 
-def resolve_input(arg: "str | Path", out: Path) -> Resolved:
-    """Classify `arg` (file, folder, URL) and prepare it. Raises `InputError`."""
+def resolve_input(arg: "str | Path", out: Path, on_lone: str = "refuse") -> Resolved:
+    """Classify `arg` (file, folder, URL) and prepare it. Raises `InputError`.
+
+    A lone backing file (e.g. a Clone Hero `song.ogg`) with instrument stems beside it is refused
+    (`on_lone="refuse"`) or replaced by its summed folder (`on_lone="sum"`), see `t2.ingest.guard`.
+    """
     text = str(arg)
     if text.lower().startswith(("http://", "https://")):
         from t2.ingest import youtube
@@ -57,6 +61,13 @@ def resolve_input(arg: "str | Path", out: Path) -> Resolved:
 
         return stems_folder.resolve(path, out)
     if path.is_file():
+        from t2.ingest import guard
+
+        if on_lone == "sum" and guard.lone_backing(path):
+            from t2.ingest import stems_folder
+
+            return stems_folder.resolve(path.parent, out)
+        guard.check_lone_backing(path)
         return Resolved(kind="file", uri=text, audio=path)
     raise InputError(
         f"audio file not found: {text}",

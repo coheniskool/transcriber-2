@@ -323,7 +323,24 @@ def _summary(res: OnsetResult) -> str:
     return "\n".join(lines)
 
 
+def check_input(pred: Path) -> None:
+    """R1: refuse a prediction made from a lone backing file that has instrument stems beside it."""
+    from t2.ingest.guard import check_lone_backing
+    from t2.schema.io import load
+
+    src = load(pred).source
+    if src.kind == "file" and Path(src.uri).is_file():
+        check_lone_backing(Path(src.uri))
+
+
 def run_cli(args: argparse.Namespace) -> int:
+    from t2.ingest import InputError
+
+    try:
+        check_input(args.pred)
+    except InputError as e:
+        print(f"refused: {e.message} ({e.remedy})", file=sys.stderr)
+        return 1
     hits = hits_from_analysis(args.pred)
     res, ref = score_drums_vs_chart(
         hits,
