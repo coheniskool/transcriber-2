@@ -1,0 +1,37 @@
+# Chart-style gold-set tiers (SPEC-chart-style.md section 2). Edit this file to move a charter between tiers.
+# Fields are compared after stripping <color=...> tags, lower-casing and trimming.
+
+tier1:
+  # exact charter match only; a charter that names one of these WITH other names is an edited official chart (tier 2)
+  charters: [harmonix, neversoft]
+  # Rock Band disc/DLC icons
+  icons: [rb1, rb2, rb3, rb4, rb1dlc, rb2dlc, rb3dlc, rb4dlc, rbacdc, rbbeatles, rbgreenday,
+          rbtp, rbtbr, rblego, rbdlc]
+
+tier2:
+  icons: [rbn, ccc, csc]
+  charters: [c3]            # C3 releases (no exact-match charter found in the 2026-11 index; add names here)
+  edited_official: true     # charter contains harmonix/neversoft among other names -> tier 2, tag edited-official
+
+# Everything else that passes the audio check is tier 3 (priors on gaps only, labelled).
+
+exclude:
+  # Fortnite Festival charts: words in charter or icon; folder path only for the unambiguous word
+  # ("festival" in a path wrongly hit live-at-a-festival titles, 2 of 3 matches in the 2026-11 index)
+  words: [fortnite, festival]
+  path_words: [fortnite]
+  # 6-fret Guitar Hero Live (different lane model)
+  icon_prefixes: [ghl]
+  icons: [ghtv]
+  charter_words: [freestyle]
+  # STRUM / Transcriber output: exact charter names (note: "alt-strumproductions" is a human charter, not STRUM)
+  strum_charters: [strum, t2, transcriber]
+  # T4b flags
+  flags: [dup, needs_review]
+  # audio-match check results that exclude a song (unchecked songs are kept and counted as unchecked)
+  match_statuses: [fail, no-audio]
+
+gold:
+  tiers: [1, 2]            # tiers entering the gold set; tier 3 stays in the index, labelled
+  cap_per_artist: 10       # songs per artist (all credited artists of a collaboration count)
+  seed: 20261108           # deterministic choice of which songs survive the cap
