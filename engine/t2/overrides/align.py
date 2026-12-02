@@ -87,12 +87,10 @@ class AlignResult:
 
 
 def load_mono(path: Path, sr: int = SR) -> np.ndarray:
-    """Audio file -> mono float32 at `sr` (soundfile, ffmpeg fallback via `t2.separate.audio`)."""
-    from t2.separate.audio import load_audio
+    """Audio file -> mono float32 at `sr` (soundfile, ffmpeg fallback via `t2.audio_io`, R11)."""
+    from t2.audio_io import load_mono as _load_mono
 
-    y = load_audio(Path(path), sr)  # (channels, samples)
-    y = np.asarray(y, dtype=np.float32)
-    return y.mean(axis=0) if y.ndim == 2 else y
+    return _load_mono(Path(path), sr)
 
 
 def onset_envelope(y: np.ndarray, sr: int = SR) -> np.ndarray:
