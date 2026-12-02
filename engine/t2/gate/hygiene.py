@@ -95,6 +95,10 @@ def check_hygiene(
         for i in scan.issues:
             if i.severity != "error":
                 continue
+            if i.code == "invalidChart" and "is not named" in (i.description or ""):
+                # A stray extra .mid/.chart (original.mid, a backup) beside the real chart: not a defect of it.
+                vals["stray_chart_files"] = int(vals.get("stray_chart_files", 0)) + 1
+                continue
             folder_fatal = i.code in FOLDER_FATAL
             diff = (i.difficulty or "").lower()
             same = (i.instrument or "").lower() == instrument
