@@ -45,7 +45,7 @@ Commands, one per song, run as nightq jobs (chained with `--after`, one GPU job 
 |---|---|---|---|
 | Bon Jovi - Lay Your Hands on Me | 1201-9e73 | `F:/transcriber-2/out/r16b-verify/bon-jovi-lay-your-hands/analysis.json` | **PASS** (job done, exit 0). Offset +11.7 ms, method gap 0.43 ms, residual median 9.0 ms, window spread 13.5 ms; all within 20 ms. |
 | Blink-182 - Stay Together for the Kids | 1201-cba9 | `F:/transcriber-2/out/r16b-verify/blink182-stay-together/analysis.json` | **PASS** (job done, exit 0). Offset +10.3 ms, method gap 1.83 ms, residual median 7.7 ms, window spread 17.0 ms; all within 20 ms (checked by hand). |
-| 3 Doors Down - When I'm Gone | 1201-56e3 | `F:/transcriber-2/out/r16b-verify/doors-when-im-gone/analysis.json` | QUEUED (after 1201-cba9). The nightq scheduled task (`run --until 06:45`, next start 23:17) will pick it up if the runner is not active. Result pending. |
+| 3 Doors Down - When I'm Gone | 1201-56e3 | `F:/transcriber-2/out/r16b-verify/doors-when-im-gone/analysis.json` | **PASS** (job done, exit 0). Offset +10.4 ms, method gap 0.31 ms, residual median 2.7 ms, window spread 4.1 ms; all within 20 ms (checked by hand). |
 
 Runner notes: the first `nightq run --once` processed only 1201-9e73 and exited (`--once`). A second `nightq run` restart failed with exit 127 (the command was not found in that shell). Blink-182 nevertheless shows running, so a runner is active; check `python -m nightq list` for the state.
 
