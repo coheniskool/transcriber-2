@@ -259,6 +259,9 @@ def register(sub: Any) -> None:
     ip.add_argument("--out", type=Path, default=None, help="default T2_DATA/style")
     ip.add_argument("--tiers", type=Path, default=None, help="alternate tiers.yaml")
     ip.set_defaults(func=_cmd)
+    from t2.style import features
+
+    features.register(ss)
 
 
 def _cmd(args: Any) -> int:
