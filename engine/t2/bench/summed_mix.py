@@ -32,3 +32,26 @@ def build_summed_mix(files: Sequence[Path], out: Path, *, sr: int = SR, limiter:
     cmd += ["-ac", "2", "-ar", str(sr), str(out)]
     subprocess.run(cmd, check=True)
     return out
+
+
+def waveform_lag_samples(mix: Path, stems: Sequence[Path], *, sr: int = SR, seconds: float = 90.0) -> int:
+    """Lag (samples at `sr`) of `mix` against the sum of `stems`, by waveform cross-correlation over the first
+    `seconds`. 0 means the mix starts at sample 0 of its stems (the clock check of R4 section 1, boss ruling
+    2026-12-01: the clock is the waveform lag; the aligner's stems-vs-mix difference is recorded as noise)."""
+    import numpy as np
+    from scipy.signal import fftconvolve
+
+    from t2.bench.offsets import load_sum
+    from t2.overrides.align import load_mono
+
+    m = load_mono(Path(mix), sr)
+    s = load_sum(stems, sr)
+    n = min(len(m), len(s), int(sr * seconds))
+    c = fftconvolve(m[:n], s[:n][::-1], mode="full")
+    return int(np.argmax(c)) - (n - 1)
+
+
+def check_mix_clock(mix: Path, stems: Sequence[Path], *, sr: int = SR) -> dict:
+    """Run-validity control: `{"lag_samples": int, "valid": lag == 0}`. A mix that is not 0 makes the run invalid."""
+    lag = waveform_lag_samples(mix, stems, sr=sr)
+    return {"mix": str(mix), "lag_samples": lag, "valid": lag == 0}

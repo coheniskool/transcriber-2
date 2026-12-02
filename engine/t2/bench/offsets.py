@@ -55,7 +55,16 @@ class OffsetRecord:
     residual_median_s: float | None = None
     window_spread_s: float | None = None
     reasons: list[str] = field(default_factory=list)
+    #: signal -> offset (s) for the other non-fallback signals, when asked for (R5 ruling 2026-12-01)
+    alt_offsets: dict[str, float] = field(default_factory=dict)
+    #: max |alt - a| over `alt_offsets`: how much the offset depends on the signal used. Recorded, no threshold.
+    signal_dependence_s: float | None = None
     aligner_version: str = ALIGNER_VERSION
+
+    @property
+    def offset_signal(self) -> str | None:
+        """Provenance field: which signal gave `a` (`mix` marks a fallback alignment)."""
+        return self.source
 
     @property
     def available(self) -> bool:
@@ -135,6 +144,7 @@ def estimate_independent(
     signals: Sequence[SignalSpec],
     *,
     runner: Callable[[SignalSpec], AlignResult] = run_signal,
+    record_alternates: bool = False,
 ) -> OffsetRecord:
     """The first accepted signal wins; no fallback to a fitted offset (R4 section 1)."""
     rec = OffsetRecord()
@@ -154,8 +164,22 @@ def estimate_independent(
         rec.ncc, rec.peak_ratio = res.ncc, res.peak_ratio
         rec.method_gap_s, rec.residual_median_s = res.method_gap_s, res.residual_median_s
         rec.window_spread_s = res.window_spread_s
+        if record_alternates:
+            _alternates(rec, [x for x in signals if x is not spec and not x.non_drum], runner)
         return rec
     return rec
+
+
+def _alternates(rec: OffsetRecord, others: Sequence[SignalSpec], runner) -> None:
+    """Offsets of the other drum signals that the aligner accepts, kept as an estimate of signal dependence."""
+    for spec in others:
+        if spec.name == rec.source or not spec.ref_times or not all(Path(p).is_file() for p in spec.audio):
+            continue
+        res = runner(spec)
+        if judge(res)[0]:
+            rec.alt_offsets[spec.name] = res.offset_s
+    if rec.alt_offsets and rec.a is not None:
+        rec.signal_dependence_s = max(abs(v - rec.a) for v in rec.alt_offsets.values())
 
 
 def stems_of(folder: Path, prefix: str) -> list[Path]:
