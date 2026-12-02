@@ -230,6 +230,7 @@ def estimate_offset(
     min_ncc: float = 0.25,
     min_ratio: float = 1.05,
     max_spread_s: float = 0.020,
+    env: np.ndarray | None = None,
 ) -> AlignResult:
     """Find the global offset of `ref_times` (seconds) in `audio` (a path) or in samples `y`.
 
@@ -238,11 +239,12 @@ def estimate_offset(
     `method_gap_s` and `window_spread_s` (all three are reported, `aligned_within` combines them).
     """
     ref = np.sort(np.asarray(ref_times, dtype=np.float64))
-    if y is None:
-        if audio is None:
-            raise ValueError("estimate_offset needs `audio` or `y`")
-        y = load_mono(audio, sr)
-    env = onset_envelope(y, sr)
+    if env is None:  # a caller that already has the envelope (the chart gate, R11) passes it in
+        if y is None:
+            if audio is None:
+                raise ValueError("estimate_offset needs `audio`, `y` or `env`")
+            y = load_mono(audio, sr)
+        env = onset_envelope(y, sr)
     onsets = audio_onsets(env)
     if len(ref) < 8:
         return AlignResult(
