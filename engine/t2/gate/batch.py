@@ -223,7 +223,7 @@ def register(sub) -> None:
     p.add_argument("--out", help=f"default: datasets/{DEFAULT_OUT}")
     p.add_argument("--cache", help="per-song result cache folder (default beside --out)")
     p.add_argument("--no-resume", dest="resume", action="store_false")
-    p.add_argument("--thresholds", help="thresholds JSON (default: data/gate_thresholds_v1.json)")
+    p.add_argument("--thresholds", help="thresholds JSON (default: data/gate_thresholds_v1.1.json)")
     p.add_argument("--ratings", help="rating CSV file or folder (default T2_DATA/ratings)")
     p.add_argument("--charters", help="autogen charter list (default datasets/autogen-charters.txt)")
     p.set_defaults(func=run_cli)

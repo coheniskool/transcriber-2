@@ -66,7 +66,7 @@ def test_gate_instrument_row(case, thr):
     song = {"id": "synth/3", "path": str(case.folder), "match_pass": True, "tier": 1}
     row = gate_instrument(song, "drums", thr, tag={"tag": "unknown"}, scan=None, scan_error=None)
     assert row["status"] == "screened"
-    assert row["gate_version"] == "gate-v1" and row["thresholds_sha256"] == thr.sha256
+    assert row["gate_version"] == "gate-v1.1" and row["thresholds_sha256"] == thr.sha256
     assert row["n_events"] == len(case.ev) and row["mix_only"] is False
     rated = gate_instrument(song, "drums", thr, tag={}, scan=None, rating="yes")
     assert rated["status"] == "verified"
@@ -212,10 +212,22 @@ def test_fret_sync_refusal_is_untestable_until_measured(tmp_path, thr):
     drums = check_sync(wrong, sig, thr["sync"])
     assert drums.status == FAIL and "sync_refused" in drums.reasons
     fret = dataclasses.replace(wrong, instrument="guitar")
-    soft = check_sync(fret, sig, thr["sync"])
+    soft = check_sync(fret, sig, thr["sync"], fret_refusal_fails=False)
     assert soft.status == UNTESTABLE and soft.reasons == ["sync_refused_fret"]
-    hard = check_sync(fret, sig, thr["sync"], fret_refusal_fails=True)
+    hard = check_sync(fret, sig, thr["sync"])  # v1.1 default: refusal is a fail (Q3)
     assert hard.status == FAIL
+
+
+def test_thresholds_v1_1_records_q3_and_v1_is_kept():
+    from t2.gate.config import DEFAULT_THRESHOLDS
+
+    assert DEFAULT_THRESHOLDS.name == "gate_thresholds_v1.1.json"
+    v11 = load_thresholds()
+    v1 = load_thresholds(DEFAULT_THRESHOLDS.with_name("gate_thresholds_v1.json"))
+    assert v11["sync"]["fret_refusal_fails"] is True
+    assert v1["sync"]["fret_refusal_fails"] is False
+    assert "5/231" in v11.values["change_note"]
+    assert v1.sha256 != v11.sha256
 
 
 def test_mix_only_makes_lanes_phantom_missing_untestable(case, thr):
