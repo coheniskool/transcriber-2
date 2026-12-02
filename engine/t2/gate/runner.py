@@ -54,6 +54,7 @@ def run_checks(
     charters: set[str] | None = None,
     share_max: float | None = None,
     fret_refusal_fails: bool | None = None,
+    a_override: float | None = None,
 ) -> Checks:
     """Checks 2 to 6 for one instrument. `share_max` overrides the phantom-share threshold (Q1 reports
     catches at several values); `lane_feats` lets a lane mutation reuse the band features."""
@@ -61,7 +62,11 @@ def run_checks(
     sync = check_sync(ev, sig, thr["sync"], fret_refusal_fails=fret_refusal_fails)
     res["sync"] = sync
     a = float(sync.values.get("offset_s", 0.0))
-    unreliable = sync.status == UNTESTABLE
+    # an offset the aligner did not accept (refused as ambiguous, too few events, fret refusal) cannot
+    # support fails elsewhere; an accepted offset whose drift could not be tested still can
+    unreliable = sync.status == UNTESTABLE and not sync.values.get("offset_ok", True)
+    if a_override is not None:  # mutation runs that do not move notes in time: the offset is known
+        a, unreliable = a_override, False
     if sig.mix_only:
         res["phantom"] = CheckResult(UNTESTABLE, ["phantom_mix_only"], [], {})
         res["missing"] = CheckResult(UNTESTABLE, ["missing_mix_only"], [], {})

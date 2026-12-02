@@ -60,6 +60,24 @@ def refusal_kind(res: align.AlignResult) -> str:
     return "refused"
 
 
+def _plateau_centre(at_max: np.ndarray) -> int:
+    """Index at the centre of the longest run of grid points that reach the best count. With +-25 ms
+    matching, a clean window has a plateau about 50 ms wide; taking its first point (argmax) would put
+    the window's own plateau edge at 40 ms from "the best shift" and read it as a rival (R11 finding)."""
+    best_len, best_start, i, n = 0, 0, 0, len(at_max)
+    while i < n:
+        if not at_max[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and at_max[j + 1]:
+            j += 1
+        if j - i + 1 > best_len:
+            best_len, best_start = j - i + 1, i
+        i = j + 1
+    return best_start + (best_len - 1) // 2
+
+
 def drift_windows(ev: Events, sig: Signal, a: float, th: dict) -> list[dict]:
     """Per window: {mid, n, dev (s or None), status: few | refused | ambiguous | ok}."""
     t = ev.t
@@ -82,8 +100,8 @@ def drift_windows(ev: Events, sig: Signal, a: float, th: dict) -> list[dict]:
         grid = np.arange(-h, h + 1e-9, step)
         d = nearest_diff(sel[:, None] + a + grid[None, :], sig.onsets)
         counts = (np.abs(d) <= tol).sum(axis=0)
-        b = int(np.argmax(counts))
-        best = int(counts[b])
+        best = int(counts.max())
+        b = _plateau_centre(counts == best)
         far = np.abs(grid - grid[b]) >= th["alias_min_s"]
         rival = int(counts[far].max()) if far.any() else 0
         db = d[:, b]

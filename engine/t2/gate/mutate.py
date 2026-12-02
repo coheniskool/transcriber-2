@@ -182,6 +182,7 @@ def mirror_frets(ev: Events) -> Events:
 
 # ── Running ────────────────────────────────────────────────────────────────────
 
+TIME_MOVING = {"shift", "drift", "step", "wrong_song"}
 CHECK_OF = {"sync": "sync", "phantom": "phantom", "missing": "missing", "lanes": "lanes", "hygiene": "hygiene"}
 
 
@@ -219,7 +220,13 @@ def run_one(
 ) -> Outcome:
     if ev is None:
         return Outcome(case.song_id, case.instrument, name, dose, seed, target, expect, "skipped", "", [])
-    ck = run_checks(ev, info or case.info, case.sig, case.thr, lane_feats=lane_feats, share_max=share_max)
+    # Mutations that do not move notes in time keep the song's offset (R10 probe did the same): they test
+    # the check under test, not whether the aligner still accepts the damaged chart.
+    known = name not in TIME_MOVING
+    ck = run_checks(
+        ev, info or case.info, case.sig, case.thr, lane_feats=lane_feats, share_max=share_max,
+        a_override=case.a if known else None,
+    )  # fmt: skip
     status, codes, vals = _summary(ck)
     verdict = judge(target, expect, ck)
     if target == "flag":
