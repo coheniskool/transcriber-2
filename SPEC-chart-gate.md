@@ -43,13 +43,13 @@ Copy R8's tag (`in-strum-train`, `strum-holdout`, `unknown`) and `artist_in_stru
 
 ### 3.2 Sync and drift (2)
 - Global offset `a` from `t2.overrides.align.estimate_offset` (after R16b), chart Expert hits vs the own stem's onset envelope. Signal order as R4 §1, summed arm.
-- Then per window (R10 sets length and hop; start at 20 s windows, 10 s hop), the offset searched only within ±half a beat of `a`. The narrow search avoids R16's beat-multiple ambiguity.
+- Then per window (R10 sets length and hop; start at 20 s windows, 10 s hop), the offset searched only within ±half a beat of `a`, capped at 150 ms (Q5 amended, §10: at slow tempi half a beat reaches 8th-note aliases). The narrow search avoids R16's beat-multiple ambiguity.
 - Statistics: robust slope of window offsets over time (ms per minute), largest run of consecutive windows deviating from `a` by more than a set amount, share of windows where the aligner refuses.
 - `a` itself is recorded, not failed: the bench's independent offset (R4 §1) removes it. An `|a|` over 150 ms is flagged `large_offset` (it matters for playtests via `song.ini delay`).
 - **Tempo-reference use** (follow-ups §D): a chart is `tempo_usable` when check 2 passes on the instrument with the most notes and no window jumps. The octave (half/double time) is a convention and is not judged by the gate.
 
 ### 3.3 Phantom notes (3)
-Share of charted gem events (chords collapsed, 2x kick dropped, after offset `a`) with an onset in the own stem within ±50 ms, per 10 s window. A window fails when the share is under R10's threshold; the song fails on a run of failing windows or a total share of them. Drums use onsets from any band so cymbal washes and ghost notes do not count as phantom.
+Chance-corrected (Q6 amended, §10; definitions in `tasks/findings/R10.md` §2.3): a charted gem event (chords collapsed, 2x kick dropped, after offset `a`) is phantom-like when its onset-envelope evidence within ±25 ms is at or below the 25th percentile of the evidence at random times in the same 10 s of audio. The song fails on the share of such events, on a run of 10 s windows in which at least half the events are at or below the window's median, or on a run of notes over silent audio. The earlier "onset within ±50 ms" share was at chance level (49 to 98 %) and is not used.
 
 ### 3.4 Missing parts (4)
 Per window: the own stem is active (RMS above a floor relative to that stem's own loud level) while the chart's density is zero or under a fraction of the song's median density over active windows. Fails on contiguous runs (start: 2 windows, 20 s) or a share of active duration. The chart's own Hard difficulty, played as Expert, must pass (§5): that is the simplification control.
@@ -115,7 +115,7 @@ Applied to the **chart** of a real dev song, with the song's real audio unchange
 | deleted section (contiguous, where the stem is active) | 10, 20 % of duration | 4 | must catch both |
 | random deletions | 10, 25, 50 % | none | must pass 10 %; record 25 and 50 |
 | chart's own Hard played as Expert | — | none | must pass (simplification control) |
-| inserted notes, each > 100 ms from any stem onset | 10, 25 % | 3 | must catch 25 %; record 10 |
+| inserted notes, each > 100 ms from any stem onset | 10, 25 % | 3 | 25 %: caught on at least 4 of the 5 drum mutation songs, each miss listed with its cause (Q1 amended, see §10); record 10 |
 | a 10 s block of notes over a silent stretch of the stem | — | 3 | must catch |
 | drums: kick and snare swapped throughout | — | 5 | must catch |
 | drums: cymbal and tom markers flipped throughout (pro charts) | — | 5 | must catch |
@@ -162,3 +162,8 @@ The bench's own metric mutations (R4 §7) are separate: those test the scorer, t
 - **Always:** tag, never silently drop; record gate version in reports; keep ratings and manifests in `T2_DATA`, not the repo.
 - **Ask first:** changing the rubric wording (new version); moving a threshold after half B has been read; failing on a "flag" check (auto-generation, repeated-section consistency).
 - **Never:** use STRUM, a detector under test, or separation output in the gate; tune on locked songs; call an unrated chart verified.
+
+## 10. Change log
+
+- 2026-12-01: Q5/Q6 amended by boss after R10 measurement, 2026-12-01 (drift-window search capped at 150 ms, section 3.2; phantom-note statistic replaced by the chance-corrected test, section 3.3).
+- 2026-12-01: Q1 amended by Aaron after R10 measurement, 2026-12-01 (25 % inserted-notes target is "caught on at least 4 of 5 mutation songs, each miss listed with its cause", section 5).
