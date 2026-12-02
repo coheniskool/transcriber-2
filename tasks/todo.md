@@ -60,7 +60,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W3 R9 Chart-quality gate spec + rubric; one batched request to Aaron · R4 · Opus 5.5 / high · M
 - [x] W3 R27 Vocals, keys, sustain readers + metrics · R4 · Sonnet 5.5 / medium · M (v5, A2; parallel to R5)
 - [ ] W4 R6 Drum repair run + Kings and Queens tempo rerun · R1 R5 R16b-verify · Haiku 5.5 / low · S
-- [ ] W4 R10 Gate metrics design · R9 · Opus 5.5 / high · S
+- [x] W4 R10 Gate metrics design · R9 · Opus 5.5 / high · S
 - [ ] W4 R12 Rating sheet; Aaron rates ~20 songs · R9 · Sonnet 5.5 / medium · S + Aaron
 - [ ] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S
 - [ ] W5 R25 Noise floor (5 repeats via nightq) + regression baseline · R5 R24 dev set · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S (v5, A2; ≈6–10 GPU h)
