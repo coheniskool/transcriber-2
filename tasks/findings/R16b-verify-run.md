@@ -55,6 +55,14 @@ Pass criterion as in T15: offset within 20 ms, estimators agree, residual median
 
 The Bon Jovi job logged a non-fatal `vocals` detector error (`mkl_malloc: failed to allocate memory`), which is outside the drum alignment. Drum lane was replaced from the reference chart (`source: reference`).
 
+## Boss ruling: Track00015 guitar x1.002 (the original WRONG case)
+
+Threshold kept at 10 ms for under 96 hits. Source: `F:/transcriber-2/out/r16/b15.json` (R16b rerun).
+
+- Outcome: **flagged**, not aligned. Message: "aligned but not within 20 ms: offset drifts 13 ms across the song".
+- Gate that does it: the **window spread (drift) test** in `aligned_within`. Spread 13.5 ms is above the 10 ms sparse tolerance (`_spread_tol`), so the case is not reported as tight.
+- Status: **PASS** (refused or flagged as required; no silent pass).
+
 ## Not done
 
 - Part (a) results were not yet in when this file was written; the table above is updated when the nightq jobs finish.
