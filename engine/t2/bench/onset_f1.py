@@ -116,6 +116,31 @@ def match_times(
     return tp, err
 
 
+def match_pairs(
+    ref: list[float], pred: list[float], tolerance_s: float, offset_s: float = 0.0
+) -> list[tuple[int, int, float]]:
+    """The pairs behind `match_times`: `(ref index, pred index, signed error)` for two sorted time lists.
+
+    The signed error is `pred + offset - ref` (negative: the prediction is early). R4 section 2.2 needs the
+    signed error of every matched pair for the timing metrics; `match_times` keeps only the count and the sum.
+    """
+    i = j = 0
+    out: list[tuple[int, int, float]] = []
+    nr, npd = len(ref), len(pred)
+    eps = 1e-9
+    while i < nr and j < npd:
+        d = pred[j] + offset_s - ref[i]
+        if d < -tolerance_s - eps:
+            j += 1
+        elif d > tolerance_s + eps:
+            i += 1
+        else:
+            out.append((i, j, d))
+            i += 1
+            j += 1
+    return out
+
+
 def _group(onsets: Iterable[Onset]) -> dict[Hashable, list[float]]:
     out: dict[Hashable, list[float]] = defaultdict(list)
     for t, label in onsets:
