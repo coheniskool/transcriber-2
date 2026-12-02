@@ -23,10 +23,8 @@ the audio alignment absorbs it, and it is returned in `ChartRef.delay_ms` so a r
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-
-import mido
 
 from t2.bench.drum_score import read_chart_drums
 from t2.data.chartio import _EVENT_RE, _SECTION_RE, _TempoMap, parse_song_ini, read_text
@@ -34,6 +32,7 @@ from t2.schema.events import (
     OPEN,
     Lyric,
     Note,
+    NoteFlag,
     Part,
     Span,
     SpanKind,
@@ -62,7 +61,6 @@ _CHART_SUFFIX = {
     "rhythm": "DoubleRhythm",
     "keys": "Keyboard",
 }
-_MID_EXPERT = {96: 0, 97: 1, 98: 2, 99: 3, 100: 4}  # note -> lane GREEN..ORANGE
 SUPPORTED: tuple[str, ...] = ("drums", *_MID_NAMES)
 
 
@@ -89,8 +87,13 @@ def _chart_file(folder: Path) -> Path:
     raise FileNotFoundError(f"no notes.mid or notes.chart in {folder}")
 
 
-def read_chart_part(folder: Path, part: Part) -> ChartRef:
-    """Expert `part` of the chart folder (or a notes.mid / notes.chart file) as a chart-time `Track`."""
+def read_chart_part(folder: Path, part: Part, *, raw_sustains: bool = False) -> ChartRef:
+    """Expert `part` of the chart folder (or a notes.mid / notes.chart file) as a chart-time `Track`.
+
+    5-fret open notes are lane `OPEN` (7) with flag `OPEN` in both formats (S2a, R4 section 9): `.chart` N 7,
+    and `.mid` Phase Shift sysex or ENHANCED_OPENS. With `raw_sustains` every written length is kept (the bench
+    canonicalises sustains itself, R4 section 9); without it a length under a 1/16 note is dropped (override path).
+    """
     folder = Path(folder)
     chart = folder if folder.is_file() else _chart_file(folder)
     root = chart.parent
@@ -103,51 +106,63 @@ def read_chart_part(folder: Path, part: Part) -> ChartRef:
     meta = {k: ini[k] for k in ("name", "artist", "charter", "icon") if k in ini}
     if part == "drums":
         ref = read_chart_drums(chart)
+        # Pro information needs song.ini `pro_drums = True` AND the markers (R10 `pro_markers_missing`): a
+        # file without either is not pro, and its cymbal flags are cleared so no metric reads them.
+        ini_pro = str(ini.get("pro_drums", "")).strip().lower() in ("true", "1")
+        has_markers = any(h.cymbal is not None for h in ref.hits)
+        hits = ref.hits if (ini_pro and has_markers) else [replace(h, cymbal=None) for h in ref.hits]
         track = Track(
             part="drums",
-            hits=ref.hits,
-            settings={"five_lane_drums": ref.five_lane, "pro_drums": any(
-                h.cymbal is not None for h in ref.hits
-            )},
-        )  # fmt: skip
+            hits=hits,
+            settings={
+                "five_lane_drums": ref.five_lane,
+                "pro_drums": ini_pro and has_markers,
+                "pro_markers_missing": ini_pro and not has_markers,
+            },
+        )
         fmt = ref.fmt
     elif part in _MID_NAMES:
         fmt = "mid" if chart.suffix.lower() == ".mid" else "chart"
-        notes = _read_mid(chart, part) if fmt == "mid" else _read_chart(chart, part)
+        if fmt == "mid":
+            notes = _read_mid(chart, part, ini, raw_sustains)
+        else:
+            notes = _read_chart(chart, part, raw_sustains)
         track = Track(part=part, notes=notes)
     else:
         raise UnsupportedPart(f"{part}: a chart reference supports {', '.join(SUPPORTED)}")
     return ChartRef(track=track, folder=root, fmt=fmt, delay_ms=delay_ms, meta=meta)
 
 
-def _read_mid(path: Path, part: str) -> list[Note]:
-    mf = mido.MidiFile(str(path), clip=True)
-    ppq = mf.ticks_per_beat or 480
-    tempos: list[tuple[int, float]] = []
-    gems: list[tuple[int, int, int]] = []  # (start, end, lane)
-    for tr in mf.tracks:
-        tick, name = 0, ""
-        open_: dict[int, int] = {}
-        local: list[tuple[int, int, int]] = []
-        for msg in tr:
-            tick += msg.time
-            if msg.type == "set_tempo":
-                tempos.append((tick, msg.tempo / 1e6))
-            elif msg.type == "track_name" and not name:
-                name = msg.name.strip().upper()
-            elif msg.type in ("note_on", "note_off") and msg.note in _MID_EXPERT:
-                if msg.type == "note_on" and msg.velocity > 0:
-                    open_[msg.note] = tick
-                elif msg.note in open_:
-                    local.append((open_.pop(msg.note), tick, _MID_EXPERT[msg.note]))
-        if name in _MID_NAMES[part]:
-            local += [(t0, tick, _MID_EXPERT[n]) for n, t0 in open_.items()]
-            gems = local
-    tm = _TempoMap(ppq, tempos)
-    return _to_notes(gems, tm, ppq)
+def _read_mid(path: Path, part: str, ini: dict | None = None, raw: bool = False) -> list[Note]:
+    """Expert gems of `part` through S2a's decoder (opens, sysex and ENHANCED_OPENS included)."""
+    from t2.charts.midi_notes import read_midi_chart
+
+    chart = read_midi_chart(path, ini)
+    ppq = chart.tempo.resolution or 480
+    seen: set[tuple[int, int]] = set()
+    out: list[Note] = []
+    track = next((t for t in chart.tracks if t.part == part and t.difficulty == "expert"), None)
+    for n in sorted(track.notes if track else [], key=lambda n: (n.tick or 0, n.lane or 0)):
+        key = (n.tick or 0, n.lane if n.lane is not None else -1)
+        if key in seen:
+            continue
+        seen.add(key)
+        length = (n.tick_end or 0) - (n.tick or 0)
+        sustain = length > 0 if raw else length >= ppq // 4
+        out.append(
+            Note(
+                onset=n.onset,
+                offset=n.offset if sustain else n.onset,
+                lane=n.lane,
+                flags=n.flags,
+                tick=n.tick,
+                tick_end=n.tick_end if sustain else n.tick,
+            )
+        )
+    return out
 
 
-def _read_chart(path: Path, part: str) -> list[Note]:
+def _read_chart(path: Path, part: str, raw: bool = False) -> list[Note]:
     text = read_text(path)
     resolution, bpms, section = 192, [], ""
     gems: list[tuple[int, int, int]] = []
@@ -175,10 +190,12 @@ def _read_chart(path: Path, part: str) -> list[Note]:
                 length = int(rest[1]) if len(rest) > 1 and rest[1].isdigit() else 0
                 gems.append((tick, tick + length, OPEN if lane == 7 else lane))
     tm = _TempoMap(resolution, [(t, 60.0 / b) for t, b in bpms] or [(0, 0.5)])
-    return _to_notes(gems, tm, resolution)
+    return _to_notes(gems, tm, resolution, raw)
 
 
-def _to_notes(gems: list[tuple[int, int, int]], tm: _TempoMap, ppq: int) -> list[Note]:
+def _to_notes(
+    gems: list[tuple[int, int, int]], tm: _TempoMap, ppq: int, raw: bool = False
+) -> list[Note]:
     """Gems -> notes; one note per (tick, lane); a sustain shorter than a 1/16 is treated as none."""
     seen: set[tuple[int, int]] = set()
     notes: list[Note] = []
@@ -186,13 +203,14 @@ def _to_notes(gems: list[tuple[int, int, int]], tm: _TempoMap, ppq: int) -> list
         if (t0, lane) in seen:
             continue
         seen.add((t0, lane))
-        sustain = t1 - t0 >= ppq // 4
+        sustain = t1 > t0 if raw else t1 - t0 >= ppq // 4
         on = tm.at(t0)
         notes.append(
             Note(
                 onset=on,
                 offset=tm.at(t1) if sustain else on,
                 lane=lane,
+                flags=(NoteFlag.OPEN,) if lane == OPEN else (),
                 tick=t0,
                 tick_end=t1 if sustain else t0,
             )

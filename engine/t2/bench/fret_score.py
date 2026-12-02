@@ -5,13 +5,13 @@ folder with lanes (`chartio` keeps onsets only, no lanes), converts ticks to sec
 tempo map, and scores predicted `Note`s with the generic `t2.bench.onset_f1` (+-100 ms, one-to-one,
 global offset search). Two scores per song and part:
 
-- lane F1: a note is `(onset, lane)`, lane 0..4 = green..orange;
+- lane F1: a note is `(onset, lane)`, lane 0..4 = green..orange, 7 = open;
 - onset-only F1: lane ignored (label `None`), which is what STRUM's own guitar benchmark reports.
 
 Reading rules (they change what the number means):
-- Expert only, gems only. `.mid` notes 96..100 on `PART GUITAR` / `T1 GEMS` / `PART BASS`; `.chart` N 0..4 in
-  `[ExpertSingle]` (guitar) / `[ExpertDoubleBass]` (bass). Open notes (`.chart` N 7) are dropped and counted
-  (`.mid` encodes open notes with sysex, which this reader does not see); STRUM never predicts them.
+- Expert only, gems only, read by `t2.overrides.chart_ref` (the one canonical reader, R4 section 9). Open
+  notes are lane `OPEN` (7), never green, in both `.chart` (N 7) and `.mid` (sysex / ENHANCED_OPENS), and are
+  kept as gems (S2a); STRUM never predicts them, so they count as misses.
 - Two gems on one tick and lane collapse to one. A chord is several notes sharing an onset, as in `Note`.
 - Chart time is seconds from tick 0; song.ini `delay` is not applied, the offset search absorbs it.
 """
@@ -22,112 +22,36 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import mido
-
 from t2.bench.onset_f1 import OnsetResult, score_onsets
-from t2.data.chartio import _EVENT_RE, _SECTION_RE, _TempoMap, read_text
-from t2.schema.events import Note
+from t2.schema.events import OPEN, Note
 
 _MID_TRACKS = {"guitar": ("PART GUITAR", "T1 GEMS"), "bass": ("PART BASS",)}
-_MID_BASE = 96  # Expert green; 96..100 = lanes 0..4
-_CHART_SECTION = {"guitar": "ExpertSingle", "bass": "ExpertDoubleBass"}
-_CHART_OPEN = 7
 
 
 @dataclass
 class FretReference:
-    """Expert notes of one part as `(seconds, lane)` plus what was left out."""
+    """Expert notes of one part as `(seconds, lane)`; open notes are lane `OPEN` (7)."""
 
     notes: list[tuple[float, int]]
     fmt: str
-    dropped_open: int
+    #: number of open notes in `notes` (kept, S2a: lane OPEN, never green and never dropped)
+    n_open: int
     end_s: float
 
 
-def _dedupe(notes: list[tuple[float, int, int]]) -> list[tuple[float, int]]:
-    seen: set[tuple[int, int]] = set()
-    out: list[tuple[float, int]] = []
-    for t, tick, lane in sorted(notes):
-        if (tick, lane) not in seen:
-            seen.add((tick, lane))
-            out.append((t, lane))
-    return out
-
-
-def _read_mid(path: Path, part: str) -> FretReference:
-    mf = mido.MidiFile(str(path), clip=True)
-    ppq = mf.ticks_per_beat or 480
-    tempos: list[tuple[int, float]] = []
-    gems: list[tuple[int, int]] = []
-    end_tick = 0
-    for tr in mf.tracks:
-        tick, name = 0, ""
-        local: list[tuple[int, int]] = []
-        for msg in tr:
-            tick += msg.time
-            if msg.type == "set_tempo":
-                tempos.append((tick, msg.tempo / 1e6))
-            elif msg.type == "track_name" and not name:
-                name = msg.name.strip().upper()
-            elif (
-                msg.type == "note_on" and msg.velocity > 0 and _MID_BASE <= msg.note < _MID_BASE + 5
-            ):
-                local.append((tick, msg.note - _MID_BASE))
-        if name in _MID_TRACKS[part] and not gems:
-            gems, end_tick = local, tick
-    tm = _TempoMap(ppq, tempos)
-    return FretReference(
-        _dedupe([(tm.at(t), t, lane) for t, lane in gems]), "mid", 0, tm.at(end_tick)
-    )
-
-
-def _read_chart(path: Path, part: str) -> FretReference:
-    resolution = 192
-    bpms: list[tuple[int, float]] = []
-    section = ""
-    gems: list[tuple[int, int]] = []
-    opens = 0
-    last = 0
-    for line in read_text(path).splitlines():
-        m = _SECTION_RE.match(line.strip())
-        if m:
-            section = m.group(1)
-            continue
-        if section == "Song":
-            k, _, v = line.partition("=")
-            if k.strip().lower() == "resolution" and v.strip().isdigit():
-                resolution = int(v.strip())
-            continue
-        em = _EVENT_RE.match(line)
-        if not em:
-            continue
-        tick, kind, rest = int(em.group(1)), em.group(2), em.group(3).split()
-        if section == "SyncTrack":
-            if kind == "B" and rest and rest[0].isdigit() and int(rest[0]) > 0:
-                bpms.append((tick, int(rest[0]) / 1000.0))
-        elif section == _CHART_SECTION[part]:
-            last = max(last, tick)
-            if kind == "N" and rest and rest[0].isdigit():
-                n = int(rest[0])
-                if 0 <= n <= 4:
-                    gems.append((tick, n))
-                elif n == _CHART_OPEN:
-                    opens += 1
-    tm = _TempoMap(resolution, [(t, 60.0 / b) for t, b in bpms] or [(0, 0.5)])
-    return FretReference(_dedupe([(tm.at(t), t, n) for t, n in gems]), "chart", opens, tm.at(last))
-
-
 def read_chart_frets(chart: Path, part: str) -> FretReference:
-    """Expert `part` ("guitar" or "bass") of a chart folder (or notes.mid / notes.chart file)."""
+    """Expert `part` ("guitar" or "bass") of a chart folder (or notes.mid / notes.chart file).
+
+    Thin wrapper over `t2.overrides.chart_ref.read_chart_part`, the one canonical reader (R4 section 9).
+    """
+    from t2.overrides.chart_ref import read_chart_part
+
     if part not in _MID_TRACKS:
         raise ValueError(f"part must be guitar or bass, not {part!r}")
-    chart = Path(chart)
-    if chart.is_dir():
-        mid, txt = chart / "notes.mid", chart / "notes.chart"
-        chart = mid if mid.is_file() else txt
-    if not chart.is_file():
-        raise FileNotFoundError(f"no notes.mid or notes.chart in {chart}")
-    return _read_mid(chart, part) if chart.suffix.lower() == ".mid" else _read_chart(chart, part)
+    ref = read_chart_part(Path(chart), part, raw_sustains=True)  # type: ignore[arg-type]
+    notes = sorted((n.onset, n.lane) for n in ref.track.notes if n.lane is not None)
+    end = max((n.offset for n in ref.track.notes), default=0.0)
+    return FretReference(notes, ref.fmt, sum(1 for _, ln in notes if ln == OPEN), end)
 
 
 def notes_from_analysis(path: Path, part: str) -> list[Note]:
@@ -159,7 +83,7 @@ def score_song(predicted: list[Note], chart: Path, part: str, **kw: Any) -> dict
         "part": part,
         "n_ref": len(ref.notes),
         "n_pred": len(predicted),
-        "dropped_open": ref.dropped_open,
+        "n_open": ref.n_open,
         "lane_f1": round(lane.micro.f1, 4),
         "lane_precision": round(lane.micro.precision, 4),
         "lane_recall": round(lane.micro.recall, 4),

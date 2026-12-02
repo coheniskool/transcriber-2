@@ -27,6 +27,8 @@ from pathlib import Path
 
 import numpy as np
 
+#: Bumped when the aligner's decisions change; keys the bench's offset cache (R4 section 1). 2 = R16b.
+ALIGNER_VERSION = "t15-r16b-2"
 SR = 22050
 HOP = 64  # 2.9 ms
 N_FFT = 512

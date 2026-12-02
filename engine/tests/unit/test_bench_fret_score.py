@@ -45,8 +45,9 @@ def test_chart_reader_lanes_times_and_dropped_open(tmp_path):
         (0.5, 1),
         (0.5, 2),
         (1.0, 4),
-    ]  # 120 bpm, 192 per beat; dup collapsed
-    assert g.dropped_open == 1
+        (1.0, 7),
+    ]  # 120 bpm, 192 per beat; dup collapsed; N 7 is the open lane, kept (S2a)
+    assert g.n_open == 1
     assert fs.read_chart_frets(p, "bass").notes == [(0.0, 3)]
 
 
@@ -109,6 +110,59 @@ def test_score_song_reports_both_scores(tmp_path):
         Note(1.0, 1.0, lane=3),
     ]
     r = fs.score_song(pred, tmp_path, "guitar", search=False)
-    assert r["n_ref"] == 4 and r["n_pred"] == 4 and r["dropped_open"] == 1
-    assert r["onset_f1"] == 1.0 and r["lane_f1"] == 0.75
+    assert r["n_ref"] == 5 and r["n_pred"] == 4 and r["n_open"] == 1
+    assert r["onset_f1"] == pytest.approx(8 / 9, abs=1e-4) and r["lane_f1"] == pytest.approx(6 / 9, abs=1e-4)
     assert r["per_lane_f1"]["4"] == 0.0
+
+
+def _mid_with_open(path, via):
+    """Same chart as CHART's first bar in `.mid`: green at 0, red+yellow at 480, an OPEN note at 960."""
+    mf = mido.MidiFile(ticks_per_beat=480)
+    mf.tracks.append(mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=500000, time=0)]))
+    tr = mido.MidiTrack([mido.MetaMessage("track_name", name="PART GUITAR", time=0)])
+    ev: list[tuple[int, int, object]] = []
+    for tick, note in [(0, 96), (480, 97), (480, 98)]:
+        ev += [(tick, 1, note), (tick + 10, 0, note)]
+    if via == "sysex":  # Phase Shift open phrase over a green gem
+        ev += [(960, 1, 96), (970, 0, 96)]
+        ev += [(955, 2, [0x50, 0x53, 0, 0, 3, 1, 1]), (975, 2, [0x50, 0x53, 0, 0, 3, 1, 0])]
+    else:  # ENHANCED_OPENS: note 95
+        ev += [(0, 3, "[ENHANCED_OPENS]"), (960, 1, 95), (970, 0, 95)]
+    last = 0
+    for tick, kind, x in sorted(ev, key=lambda e: (e[0], e[1] != 0)):
+        if kind == 2:
+            tr.append(mido.Message("sysex", data=x, time=tick - last))
+        elif kind == 3:
+            tr.append(mido.MetaMessage("text", text=x, time=tick - last))
+        else:
+            tr.append(
+                mido.Message("note_on", note=x, velocity=100 if kind else 0, time=tick - last)
+            )
+        last = tick
+    mf.tracks.append(tr)
+    mf.save(path)
+
+
+@pytest.mark.parametrize("via", ["sysex", "enhanced"])
+def test_open_is_lane_7_in_mid_and_chart_alike(tmp_path, via):
+    """S2a / R4 section 0.2: an open note is OPEN (7), not green, and `.chart` and `.mid` agree."""
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    _mid_with_open(tmp_path / "a" / "notes.mid", via)
+    (tmp_path / "b" / "notes.chart").write_text(
+        "[Song]\n{\n  Resolution = 480\n}\n[SyncTrack]\n{\n  0 = B 120000\n}\n"
+        "[ExpertSingle]\n{\n  0 = N 0 0\n  480 = N 1 0\n  480 = N 2 0\n  960 = N 7 0\n}\n",
+        encoding="utf-8",
+    )
+    m = fs.read_chart_frets(tmp_path / "a", "guitar")
+    c = fs.read_chart_frets(tmp_path / "b", "guitar")
+    assert m.notes == c.notes == [(0.0, 0), (0.5, 1), (0.5, 2), (1.0, 7)]
+    assert m.n_open == c.n_open == 1
+    # the canonical reader gives the same lanes and the OPEN flag
+    from t2.overrides.chart_ref import read_chart_part
+    from t2.schema.events import NoteFlag
+
+    for folder in ("a", "b"):
+        notes = read_chart_part(tmp_path / folder, "guitar", raw_sustains=True).track.notes
+        assert [n.lane for n in notes] == [0, 1, 2, 7]
+        assert NoteFlag.OPEN in notes[-1].flags

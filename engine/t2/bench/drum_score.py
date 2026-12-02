@@ -130,13 +130,12 @@ def _read_mid(path: Path, include_double_kick: bool) -> DrumReference:
         lane = _MID_LANES[note]
         cymbal = None
         if lane >= 2:
-            # pro drums: cymbal unless a tom marker is held; with no markers anywhere, still cymbal
+            # pro drums: cymbal unless a tom marker is held. With no marker anywhere the file carries no pro
+            # information (R10 `pro_markers_missing`): cymbal stays None instead of reading every hit as a cymbal.
             marker = 110 + lane - 2
             is_tom = any(a <= t < b for a, b in tom_spans[marker])
             cymbal = not is_tom
-        hits.append(
-            DrumHit(tm.at(t), lane, cymbal=cymbal if (has_markers or lane >= 2) else None, tick=t)
-        )
+        hits.append(DrumHit(tm.at(t), lane, cymbal=cymbal if has_markers else None, tick=t))
     return DrumReference(_dedupe(hits), "mid", False, dropped, tm.at(end_tick))
 
 
