@@ -85,7 +85,12 @@ def score_part(
 ) -> dict:
     """All `eval-v2` metrics for one song and part (module docstring). Returns a JSON-ready dict."""
     if not ref.gems:
-        return {"scored": False, "reason": "no reference gems", "n_ref": 0, "n_pred": len(pred.gems)}
+        return {
+            "scored": False,
+            "reason": "no reference gems",
+            "n_ref": 0,
+            "n_pred": len(pred.gems),
+        }
     rt, pt = ref.times, pred.times
     res: dict = {
         "scored": True,
@@ -121,12 +126,14 @@ def score_part(
         res["flags"].append("offset_unavailable")
         return res
 
-    res["onset"] = {
-        _ms(t): _cell(len(match_pairs(rt, pt, t, off)), len(rt), len(pt)) for t in tols
+    res["onset"] = {_ms(t): _cell(len(match_pairs(rt, pt, t, off)), len(rt), len(pt)) for t in tols}
+    res["lane_correct"] = {
+        _ms(t): _cell(_tp(ref_l, pred_l, t, off), len(rt), len(pt)) for t in tols
     }
-    res["lane_correct"] = {_ms(t): _cell(_tp(ref_l, pred_l, t, off), len(rt), len(pt)) for t in tols}
     if "searched" in res:
-        res["searched"]["gain"] = res["searched"]["f1"] - (res["onset"][_ms(HEADLINE_S)]["f1"] or 0.0)
+        res["searched"]["gain"] = res["searched"]["f1"] - (
+            res["onset"][_ms(HEADLINE_S)]["f1"] or 0.0
+        )
 
     # timing error from the lane-agnostic pairs at 100 ms
     errs = np.array([d for _, _, d in match_pairs(rt, pt, TIMING_TOL_S, off)])
@@ -169,7 +176,12 @@ def score_part(
         agree = n = 0
         for i, j, _ in match_pairs(rt, pt, HEADLINE_S, off):
             g, h = ref.gems[i], pred.gems[j]
-            if 2 <= g.lane <= 4 and 2 <= h.lane <= 4 and g.cymbal is not None and h.cymbal is not None:
+            if (
+                2 <= g.lane <= 4
+                and 2 <= h.lane <= 4
+                and g.cymbal is not None
+                and h.cymbal is not None
+            ):
                 n += 1
                 agree += g.cymbal == h.cymbal
         res["tom_cymbal"] = {"accuracy": agree / n if n else None, "n": n}
@@ -178,7 +190,9 @@ def score_part(
 
 # ── STRUM's own method (AC9, R4 section 2.3) ────────────────────────────────────
 
-_STRUM_SCRIPT = Path(__file__).resolve().parents[3] / "vendor" / "strum" / "scripts" / "eval_benchmark.py"
+_STRUM_SCRIPT = (
+    Path(__file__).resolve().parents[3] / "vendor" / "strum" / "scripts" / "eval_benchmark.py"
+)
 _strum_mod = None
 
 

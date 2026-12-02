@@ -9,6 +9,7 @@ on the Tier 1 library charts used by R27; they skip, saying so, when the files a
 
 from __future__ import annotations
 
+import itertools
 import os
 import random
 from pathlib import Path
@@ -74,7 +75,9 @@ def tr(part: str, gems: list[Gem]) -> CanonTrack:
 
 def moved(g: Gem, dt: float = 0.0, lane: int | None = None, cymbal="keep") -> Gem:
     end = None if g.end is None else g.end + dt
-    return Gem(g.time + dt, g.lane if lane is None else lane, g.cymbal if cymbal == "keep" else cymbal, end)
+    return Gem(
+        g.time + dt, g.lane if lane is None else lane, g.cymbal if cymbal == "keep" else cymbal, end
+    )
 
 
 def f1(res: dict, tol: str = "50", key: str = "onset") -> float:
@@ -115,7 +118,9 @@ def test_identity_is_perfect_on_every_metric(which):
         assert res["direction"]["agreement"] == 1.0
         assert res["chord"]["agreement"] == 1.0
         assert res["sustain"]["tap_f1"]["f1"] == 1.0
-        assert res["sustain"]["length_within"] == 1.0 and res["sustain"]["iou"] == pytest.approx(1.0)
+        assert res["sustain"]["length_within"] == 1.0 and res["sustain"]["iou"] == pytest.approx(
+            1.0
+        )
     else:
         assert all(c["f1"] == 1.0 for c in res["ktsc"].values())
         assert res["tom_cymbal"]["accuracy"] == 1.0
@@ -125,11 +130,15 @@ def test_identity_vocals_is_perfect():
     t = vocals()
     s = a2.score_vocals(t, vocals())
     assert s.conp.f1 == s.conp_folded.f1 == s.con100.f1 == 1.0
-    assert s.pitchless_agreement == 1.0 and s.word_mean_abs_err_s == 0.0 and s.words_aligned_share == 1.0
+    assert (
+        s.pitchless_agreement == 1.0
+        and s.word_mean_abs_err_s == 0.0
+        and s.words_aligned_share == 1.0
+    )
 
 
 def test_empty_prediction():
-    g, ref = drums()
+    _g, ref = drums()
     res = score_part(ref, tr("drums", []), 0.0)
     for tol in TOLS:
         assert res["onset"][tol]["f1"] == 0.0 and res["onset"][tol]["r"] == 0.0
@@ -223,7 +232,7 @@ def test_jitter_monotone_and_timing_error_tracks_sigma():
         if sigma == 10:
             med10 = float(np.mean([r[2] for r in rows]))
     sig = sorted(curve)
-    for a, b in zip(sig, sig[1:], strict=False):
+    for a, b in itertools.pairwise(sig):
         assert curve[b]["25"] <= curve[a]["25"] + 0.005
         assert curve[b]["50"] <= curve[a]["50"] + 0.005
     assert med10 == pytest.approx(0.674 * 10, rel=0.15)
@@ -270,7 +279,15 @@ def test_insert_gems_far_from_the_reference(k):
             Gem(rng.randrange(0, 960) * BEAT / 2 + BEAT / 4, rng.randrange(5), None)
             for _ in range(n_ins)
         ]  # 16th positions between occupied 8ths: >= 125 ms (> 2 x 50 ms) from any reference gem
-        r = score_part(ref, tr("drums", g + [Gem(x.time, x.lane, rng.random() < 0.5 if x.lane >= 2 else None) for x in extra]), 0.0)
+        r = score_part(
+            ref,
+            tr(
+                "drums",
+                g
+                + [Gem(x.time, x.lane, rng.random() < 0.5 if x.lane >= 2 else None) for x in extra],
+            ),
+            0.0,
+        )
         return r["onset"]["50"]["p"], r["onset"]["50"]["r"]
 
     prec, rec = (np.mean(c) for c in zip(*[run(s) for s in SEEDS], strict=True))
@@ -319,7 +336,9 @@ def test_lane_swap_moves_lane_metrics_not_onset_f1(which, k):
         assert res["lane_accuracy"]["value"] == pytest.approx(1 - frac, abs=0.02)
         assert f1(res, "50", "lane_correct") == pytest.approx(1 - frac, abs=0.02)
     mean_frac = np.mean([fr for _, fr in runs])
-    assert 0.7 * k <= mean_frac <= k + 0.03  # chords leave no free lane for some swaps, so the dose is a ceiling
+    assert (
+        0.7 * k <= mean_frac <= k + 0.03
+    )  # chords leave no free lane for some swaps, so the dose is a ceiling
     if which == "guitar":
         for res, _ in runs:
             assert res["chord"]["agreement"] == base["chord"]["agreement"] == 1.0
@@ -332,7 +351,9 @@ def test_lane_swap_direction_is_non_increasing_in_dose():
     for k in (0.10, 0.25, 0.50):
         d = np.mean(
             [
-                score_part(ref, tr("guitar", _swap_lanes(g, k, s, [0, 1, 2, 3, 4])), 0.0)["direction"]["agreement"]
+                score_part(ref, tr("guitar", _swap_lanes(g, k, s, [0, 1, 2, 3, 4])), 0.0)[
+                    "direction"
+                ]["agreement"]
                 for s in SEEDS
             ]
         )
@@ -347,7 +368,9 @@ def test_cymbal_tom_flip(k):
     accs = []
     for s in SEEDS:
         rng = random.Random(s)
-        pred = [moved(x, cymbal=(not x.cymbal)) if x.lane >= 2 and rng.random() < k else x for x in g]
+        pred = [
+            moved(x, cymbal=(not x.cymbal)) if x.lane >= 2 and rng.random() < k else x for x in g
+        ]
         res = score_part(ref, tr("drums", pred), 0.0)
         accs.append(res["tom_cymbal"]["accuracy"])
         assert f1(res, "50") == f1(base, "50") and f1(res, "50", "lane_correct") == 1.0
@@ -379,7 +402,12 @@ def test_vocal_octave_shift(k):
     for s in SEEDS:
         rng = random.Random(s)
         notes = [
-            Note(n.onset, n.offset, None if n.pitch is None else n.pitch + (12 if rng.random() < k else 0), flags=n.flags)
+            Note(
+                n.onset,
+                n.offset,
+                None if n.pitch is None else n.pitch + (12 if rng.random() < k else 0),
+                flags=n.flags,
+            )
             for n in ref.notes
         ]
         sc = a2.score_vocals(ref, Track(part="vocals", notes=notes, lyrics=ref.lyrics))
@@ -450,7 +478,9 @@ def test_chart_and_mid_of_one_chart_score_identically(tmp_path):
     )
     ref_m = canonicalise(read_chart_part(tmp_path / "m", "guitar", raw_sustains=True).track)
     ref_c = canonicalise(read_chart_part(tmp_path / "c", "guitar", raw_sustains=True).track)
-    pred = from_gems("guitar", [Gem(g.time + 0.01, g.lane if g.lane != OPEN else 0) for g in ref_c.gems])
+    pred = from_gems(
+        "guitar", [Gem(g.time + 0.01, g.lane if g.lane != OPEN else 0) for g in ref_c.gems]
+    )
     assert score_part(ref_m, pred, 0.01) == score_part(ref_c, pred, 0.01)
     assert [g.lane for g in ref_m.gems].count(OPEN) == 2
 
@@ -465,7 +495,7 @@ def test_leading_silence_trimmed_changes_offset_by_exactly_the_trim():
     def audio(shift_s):
         y = np.zeros(n + SR, dtype=np.float32)
         for x in t + shift_s:
-            i = int(round(x * SR))
+            i = round(x * SR)
             y[i : i + 400] += (rng.normal(0, 1, 400) * np.hanning(400)).astype(np.float32)
         return y
 
@@ -473,7 +503,9 @@ def test_leading_silence_trimmed_changes_offset_by_exactly_the_trim():
     a_full = estimate_offset(list(t), y).offset_s
     trim = int(0.5 * SR)
     a_trim = estimate_offset(list(t), y[trim:]).offset_s
-    assert a_full == pytest.approx(0.040, abs=0.005)  # absolute bias of noise bursts: recorded, not the point
+    assert a_full == pytest.approx(
+        0.040, abs=0.005
+    )  # absolute bias of noise bursts: recorded, not the point
     assert (a_full - a_trim) == pytest.approx(trim / SR, abs=0.001)
 
 
@@ -497,7 +529,9 @@ def _real_folders() -> list[Path]:
 REAL = _real_folders()
 
 
-@pytest.mark.skipif(not REAL, reason="no real charts: set T2_MUTATION_CHARTS or mount M:/_Organized/Songs")
+@pytest.mark.skipif(
+    not REAL, reason="no real charts: set T2_MUTATION_CHARTS or mount M:/_Organized/Songs"
+)
 @pytest.mark.parametrize("part", ["drums", "guitar"])
 def test_real_charts_identity_delete_and_lane_swap(part):
     from t2.overrides.chart_ref import read_chart_part
@@ -520,5 +554,3 @@ def test_real_charts_identity_delete_and_lane_swap(part):
         rs = score_part(ref, from_gems(part, sw), 0.0)
         assert f1(rs, "50") == 1.0
         assert rs["lane_accuracy"]["value"] == pytest.approx(1 - frac, abs=0.03)
-
-

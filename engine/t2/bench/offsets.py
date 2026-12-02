@@ -77,7 +77,11 @@ class OffsetRecord:
 def judge(res: AlignResult, tol_s: float = TOL_S) -> tuple[bool, str, list[str]]:
     """(accepted, rule or reason, flags) for one aligner result, per the R4 section 1 table."""
     if abs(res.xcorr_offset_s) >= res.max_lag_s - EDGE_S:
-        return False, "align_edge: the xcorr lag is at the edge of the search window", ["align_edge"]
+        return (
+            False,
+            "align_edge: the xcorr lag is at the edge of the search window",
+            ["align_edge"],
+        )
     flags: list[str] = []
     if res.ok and aligned_within(res, tol_s):
         if res.peak_ratio < 1.05:
@@ -173,7 +177,11 @@ def estimate_independent(
 def _alternates(rec: OffsetRecord, others: Sequence[SignalSpec], runner) -> None:
     """Offsets of the other drum signals that the aligner accepts, kept as an estimate of signal dependence."""
     for spec in others:
-        if spec.name == rec.source or not spec.ref_times or not all(Path(p).is_file() for p in spec.audio):
+        if (
+            spec.name == rec.source
+            or not spec.ref_times
+            or not all(Path(p).is_file() for p in spec.audio)
+        ):
             continue
         res = runner(spec)
         if judge(res)[0]:

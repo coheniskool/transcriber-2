@@ -59,7 +59,9 @@ class CanonTrack:
         return [g.time for g in self.gems]
 
 
-def canonicalise(track: Track, *, side: Literal["reference", "prediction"] = "reference") -> CanonTrack:
+def canonicalise(
+    track: Track, *, side: Literal["reference", "prediction"] = "reference"
+) -> CanonTrack:
     """Canonical form of `track` (module docstring). Drums use `track.hits`, other parts `track.notes`."""
     if track.part == "drums":
         return _drums(track, side)

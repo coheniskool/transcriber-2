@@ -46,9 +46,7 @@ def bootstrap_mean(values: Sequence[float], *, b: int = B, seed: int = SEED) -> 
     return out
 
 
-def bootstrap_pooled(
-    counts: Sequence[Mapping[str, int]], *, b: int = B, seed: int = SEED
-) -> dict:
+def bootstrap_pooled(counts: Sequence[Mapping[str, int]], *, b: int = B, seed: int = SEED) -> dict:
     """Pooled F1 from tp/fp/fn counts, recomputed from the pooled counts in every resample."""
     n = len(counts)
     tp = np.array([c["tp"] for c in counts], dtype=float)
@@ -59,7 +57,12 @@ def bootstrap_pooled(
         d = 2 * t + p + f
         return np.where(d > 0, 2 * t / np.where(d > 0, d, 1), np.nan)
 
-    out = {"f1": float(f1(tp.sum(), fp.sum(), fn.sum())) if n else None, "lo": None, "hi": None, "n": n}
+    out = {
+        "f1": float(f1(tp.sum(), fp.sum(), fn.sum())) if n else None,
+        "lo": None,
+        "hi": None,
+        "n": n,
+    }
     if n >= MIN_SONGS:
         idx = boot_indices(n, b=b, seed=seed)
         vals = f1(tp[idx].sum(1), fp[idx].sum(1), fn[idx].sum(1))
@@ -160,8 +163,16 @@ def load_baseline(path: Path) -> dict | None:
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
 
-def accept_baseline(path: Path, scores, *, protocol, commit, provenance, who: str, reason: str) -> None:
+def accept_baseline(
+    path: Path, scores, *, protocol, commit, provenance, who: str, reason: str
+) -> None:
     """The `--accept-baseline` action: the only way a baseline file changes."""
     write_baseline(
-        path, scores, protocol=protocol, commit=commit, provenance=provenance, accepted_by=who, reason=reason
+        path,
+        scores,
+        protocol=protocol,
+        commit=commit,
+        provenance=provenance,
+        accepted_by=who,
+        reason=reason,
     )

@@ -14,7 +14,9 @@ from pathlib import Path
 SR = 44100
 
 
-def build_summed_mix(files: Sequence[Path], out: Path, *, sr: int = SR, limiter: bool = True) -> Path:
+def build_summed_mix(
+    files: Sequence[Path], out: Path, *, sr: int = SR, limiter: bool = True
+) -> Path:
     """Sum `files` (no normalisation, longest duration) to a stereo file at `sr`. One file is only resampled."""
     if not files:
         raise ValueError("no stems to sum")
@@ -34,7 +36,9 @@ def build_summed_mix(files: Sequence[Path], out: Path, *, sr: int = SR, limiter:
     return out
 
 
-def waveform_lag_samples(mix: Path, stems: Sequence[Path], *, sr: int = SR, seconds: float = 90.0) -> int:
+def waveform_lag_samples(
+    mix: Path, stems: Sequence[Path], *, sr: int = SR, seconds: float = 90.0
+) -> int:
     """Lag (samples at `sr`) of `mix` against the sum of `stems`, by waveform cross-correlation over the first
     `seconds`. 0 means the mix starts at sample 0 of its stems (the clock check of R4 section 1, boss ruling
     2026-12-01: the clock is the waveform lag; the aligner's stems-vs-mix difference is recorded as noise)."""

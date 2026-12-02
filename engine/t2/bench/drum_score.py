@@ -135,9 +135,7 @@ def _read_mid(path: Path, include_double_kick: bool) -> DrumReference:
             marker = 110 + lane - 2
             is_tom = any(a <= t < b for a, b in tom_spans[marker])
             cymbal = not is_tom
-        hits.append(
-            DrumHit(tm.at(t), lane, cymbal=cymbal if has_markers else None, tick=t)
-        )
+        hits.append(DrumHit(tm.at(t), lane, cymbal=cymbal if has_markers else None, tick=t))
     return DrumReference(_dedupe(hits), "mid", False, dropped, tm.at(end_tick))
 
 
