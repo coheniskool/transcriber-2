@@ -156,7 +156,10 @@ def select_songs(
     d = d.sort_values("id").reset_index(drop=True)
     if limit and limit < len(d):
         d = d.iloc[np.random.default_rng(seed).permutation(len(d))[:limit]].sort_values("id")
-    return [{k: (v.item() if hasattr(v, "item") else v) for k, v in r.items()} for r in d.to_dict("records")]
+    return [
+        {k: (v.item() if isinstance(v, np.generic) else v) for k, v in r.items()}
+        for r in d.to_dict("records")
+    ]
 
 
 def write_csv(rows: list[dict], path: Path) -> None:

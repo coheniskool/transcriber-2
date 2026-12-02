@@ -15,8 +15,8 @@ from t2.bench import piano_stem as bench_piano_stem
 from t2.bench import separation as bench_separation
 from t2.charts import diff as chart_diff
 from t2.data import ch_index
-from t2.gate import batch as gate_batch
 from t2.emit import emit
+from t2.gate import batch as gate_batch
 from t2.overrides import cli as override_cli
 from t2.separate import cli as separate_cli
 from t2.style import index as style_index

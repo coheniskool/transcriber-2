@@ -36,7 +36,7 @@ def union_run(intervals: list[tuple[float, float]]) -> float:
 
 def evidence_track(sig: Signal, nbr_s: float) -> np.ndarray:
     """Per envelope frame, the evidence a note placed there would get."""
-    w = max(1, int(round(2 * nbr_s / FRAME_S)) + 1)
+    w = max(1, round(2 * nbr_s / FRAME_S) + 1)
     return maximum_filter1d(sig.env_f, size=w, mode="nearest")
 
 

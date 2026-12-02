@@ -148,7 +148,7 @@ def test_lane_mutations(suite):
     assert len(fifty) == 5 and all(o.verdict == "recorded" for o in ten)
     # the synthetic stems separate perfectly, so a 50% shuffle can stay above the real-data threshold;
     # what must hold is that the statistic falls with the dose (the catch rows are measured on real songs)
-    mean = lambda os_: np.mean([o.values["auc_ks"] for o in os_])  # noqa: E731
+    mean = lambda os_: np.mean([o.values["auc_ks"] for o in os_])
     assert mean(fifty) < mean(pick(suite, "lane_swaps", "25%")) < mean(ten) < 1.0
     assert all(o.verdict in ("caught", "missed") for o in fifty)
 
@@ -298,7 +298,7 @@ def test_mid_with_tom_marker_is_pro(tmp_path):
     folder = tmp_path / "m"
     folder.mkdir()
     write_mid(folder / "notes.mid", [96, 97, 98, 99] * 4, toms=[110])
-    ev, info = read_events(folder, "drums")
+    _ev, info = read_events(folder, "drums")
     assert info.has_pro_markers and info.pro
 
 

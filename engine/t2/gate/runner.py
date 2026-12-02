@@ -155,7 +155,7 @@ def gate_instrument(
 ) -> dict:
     """One output row. Never raises: a failure to read becomes `untestable read_error`."""
     t0 = time.time()
-    kw = dict(tag=tag, thr=thr, rating=rating)
+    kw = {"tag": tag, "thr": thr, "rating": rating}
     if not song.get("match_pass"):
         return make_row(song, instrument, "not_gated", [], ["match_pass_false"], None, **kw)
     folder = Path(song["path"])

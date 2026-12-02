@@ -34,7 +34,7 @@ def test_gate_module_imports_nothing_banned(path):
 
 def test_aligner_decoder_lives_outside_separation():
     from t2 import audio_io
-    from t2.overrides import align  # noqa: F401
+    from t2.overrides import align
     from t2.separate import audio as sep_audio
 
     assert sep_audio.load_audio is audio_io.load_audio  # re-export keeps old callers working
@@ -62,10 +62,10 @@ print("BANNED", bad)
 
 def test_gate_run_loads_no_banned_module():
     code = RUN.format(tests=str(Path(__file__).parent))
+    prog = f"import sys; sys.path.insert(0, {str(GATE_DIR.parents[1])!r})\n{code}"
     p = subprocess.run(
-        [sys.executable, "-I", "-c", "import sys; sys.path.insert(0, %r)\n%s" % (str(GATE_DIR.parents[1]), code)],
-        capture_output=True, text=True, timeout=300,
-    )  # fmt: skip
+        [sys.executable, "-I", "-c", prog], capture_output=True, text=True, timeout=300, check=False
+    )
     assert p.returncode == 0, p.stderr[-800:]
     assert "BANNED []" in p.stdout, p.stdout
     assert "STATUS" in p.stdout

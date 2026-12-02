@@ -40,7 +40,7 @@ def band_features(y: np.ndarray, audio_t: np.ndarray) -> np.ndarray:
     out = np.full((len(audio_t), 3), np.nan)
     w30 = max(1, int(0.030 / fs))
     for k, t in enumerate(audio_t):
-        i0 = int(round(t / fs))
+        i0 = round(t / fs)
         j0, j1 = i0 + w30, i0 + int(0.200 / fs)
         if i0 < 0 or j1 >= S.shape[1]:
             continue
@@ -132,7 +132,7 @@ def check_lanes(
     elif ak is not None and abs(ak - 0.5) < th["uninformative"]:
         flags.append("band_uninformative")
     act = st["auc_ct"]
-    if pro and st["n_C"] >= th["min_ct"] and st["n_T"] >= th["min_ct"] and act is not None:
-        if act < th["auc_ct_min"]:
-            return CheckResult(FAIL, ["lanes_cym_tom"], flags, vals)
+    enough = pro and st["n_C"] >= th["min_ct"] and st["n_T"] >= th["min_ct"] and act is not None
+    if enough and act < th["auc_ct_min"]:
+        return CheckResult(FAIL, ["lanes_cym_tom"], flags, vals)
     return CheckResult(PASS, [], flags, vals)

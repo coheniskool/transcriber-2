@@ -135,7 +135,7 @@ def read_events(
         raise ChartReadError("no notes.mid or notes.chart")
     try:
         tracks = read_notes(path)
-    except Exception as e:  # noqa: BLE001 - any parser failure is a read_error row
+    except Exception as e:  # any parser failure is a read_error row
         raise ChartReadError(f"{type(e).__name__}: {e}"[:200]) from e
     ini = parse_song_ini(folder / "song.ini")
     info = ChartInfo(

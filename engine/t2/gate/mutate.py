@@ -18,7 +18,7 @@ from t2.gate.config import Thresholds
 from t2.gate.events import ChartInfo, Events, drum_classes, read_events
 from t2.gate.lanes import LaneFeatures
 from t2.gate.runner import Checks, run_checks
-from t2.gate.sync import FAIL, PASS, UNTESTABLE, nearest_diff
+from t2.gate.sync import FAIL, UNTESTABLE, nearest_diff
 
 SEED = 20261201
 INSERT_MIN_GAP_S = 0.100
@@ -313,7 +313,7 @@ def diagnose_insertion(case: Case, frac: float = 0.25, seed_offset: int = 0) -> 
 
     rng = np.random.default_rng(SEED + seed_offset)
     ev, sig, a = case.ev, case.sig, case.a
-    mev, cand = insert_far(ev, sig, a, frac, rng)
+    _mev, cand = insert_far(ev, sig, a, frac, rng)
     mx = evidence_track(sig, case.thr["phantom"]["nbr_s"])
     half = int(case.thr["phantom"]["win_s"] / 2 / align.FRAME_S)
     at = cand + a
@@ -327,7 +327,7 @@ def diagnose_insertion(case: Case, frac: float = 0.25, seed_offset: int = 0) -> 
     dens = np.array([((sig.onsets > t - 1) & (sig.onsets < t + 1)).sum() / 2.0 for t in at])
     song_dens = len(sig.onsets) / max(sig.duration, 1.0)
     return {
-        "n_inserted": int(len(cand)),
+        "n_inserted": len(cand),
         "placed_share": round(len(cand) / max(1, int(frac * len(ev))), 3),
         "carrying_share": round(float(carrying.mean()), 3) if len(cand) else None,
         "median_dist_to_onset_ms": round(float(np.median(d_on)) * 1000, 0) if len(cand) else None,

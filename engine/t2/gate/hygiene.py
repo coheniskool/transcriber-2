@@ -47,7 +47,7 @@ def section_pattern(ev: Events, sections: list[tuple[float, str]]) -> dict:
             continue
         b0 = float(np.interp(s, ev.t, pos))
         items = frozenset(
-            (int(round((pos[k] - b0) * 4)), ln) for k in np.flatnonzero(m) for ln in ev.lanes[k]
+            (round((pos[k] - b0) * 4), ln) for k in np.flatnonzero(m) for ln in ev.lanes[k]
         )
         sets.append((base_name(name), items))
     js = []
