@@ -214,8 +214,36 @@ def test_fret_sync_refusal_is_untestable_until_measured(tmp_path, thr):
     fret = dataclasses.replace(wrong, instrument="guitar")
     soft = check_sync(fret, sig, thr["sync"], fret_refusal_fails=False)
     assert soft.status == UNTESTABLE and soft.reasons == ["sync_refused_fret"]
-    hard = check_sync(fret, sig, thr["sync"])  # v1.1 default: refusal is a fail (Q3)
+    hard = check_sync(fret, sig, thr["sync"])  # v1.1 default: guitar refusal is a fail (Q3)
     assert hard.status == FAIL
+
+
+def test_fret_refusal_rule_is_per_instrument(tmp_path, thr):
+    """Q3 ruling: the rule applies only where that instrument's own Tier 1 rate was measured."""
+    from t2.gate.sync import fret_refusal_fails_for
+
+    folder = tmp_path / "s"
+    make_song(folder, seed=3)
+    ev, _ = read_events(folder, "drums")
+    wrong = unrelated_chart(ev)
+    from t2.gate.audiosig import load_signal
+
+    sig = load_signal(folder, "drums")
+    got = {}
+    for inst in ("guitar", "bass", "keys", "rhythm"):
+        r = check_sync(dataclasses.replace(wrong, instrument=inst), sig, thr["sync"])
+        got[inst] = (r.status, r.reasons)
+    assert got["guitar"][0] == FAIL and got["bass"][0] == FAIL
+    assert got["keys"] == (UNTESTABLE, ["sync_refused_fret"])
+    assert got["rhythm"] == (UNTESTABLE, ["sync_refused_fret"])
+    # a bool (v1 style) applies to every fretted instrument; a map defaults missing instruments to false
+    assert fret_refusal_fails_for(True, "keys") is True
+    assert fret_refusal_fails_for(False, "guitar") is False
+    assert fret_refusal_fails_for({"guitar": True}, "keys") is False
+    # explicit override still wins, as a bool or as a map
+    fret = dataclasses.replace(wrong, instrument="keys")
+    assert check_sync(fret, sig, thr["sync"], fret_refusal_fails=True).status == FAIL
+    assert check_sync(fret, sig, thr["sync"], fret_refusal_fails={"keys": True}).status == FAIL
 
 
 def test_thresholds_v1_1_records_q3_and_v1_is_kept():
@@ -224,7 +252,7 @@ def test_thresholds_v1_1_records_q3_and_v1_is_kept():
     assert DEFAULT_THRESHOLDS.name == "gate_thresholds_v1.1.json"
     v11 = load_thresholds()
     v1 = load_thresholds(DEFAULT_THRESHOLDS.with_name("gate_thresholds_v1.json"))
-    assert v11["sync"]["fret_refusal_fails"] is True
+    assert v11["sync"]["fret_refusal_fails"] == {"guitar": True, "bass": True, "keys": False, "rhythm": False}
     assert v1["sync"]["fret_refusal_fails"] is False
     assert "5/231" in v11.values["change_note"]
     assert v1.sha256 != v11.sha256

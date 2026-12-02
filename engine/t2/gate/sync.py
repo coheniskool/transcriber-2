@@ -153,11 +153,23 @@ def window_stats(wins: list[dict], span_s: float, th: dict) -> dict:
     }
 
 
-def check_sync(ev: Events, sig: Signal, th: dict, *, fret_refusal_fails: bool | None = None) -> CheckResult:
+def fret_refusal_fails_for(value, instrument: str) -> bool:
+    """Q3: does an aligner refusal fail this fretted instrument? `value` is the thresholds entry: a bool
+    (v1: one answer for every fretted instrument) or a per-instrument map (v1.1: only instruments whose
+    own Tier 1 refusal rate was measured; a missing instrument is untestable)."""
+    if isinstance(value, dict):
+        return bool(value.get(instrument, False))
+    return bool(value)
+
+
+def check_sync(
+    ev: Events, sig: Signal, th: dict, *, fret_refusal_fails: bool | dict | None = None
+) -> CheckResult:
     """`th` is the `sync` section of the thresholds."""
     kind = ev.kind
     if fret_refusal_fails is None:
-        fret_refusal_fails = bool(th.get("fret_refusal_fails", False))
+        fret_refusal_fails = th.get("fret_refusal_fails", False)
+    fret_refusal_fails = fret_refusal_fails_for(fret_refusal_fails, ev.instrument)
     res = align.estimate_offset(ev.t, env=sig.env)
     used, sync_signal = sig, "stem" if not sig.mix_only else "mix"
     kinds = [refusal_kind(res)]

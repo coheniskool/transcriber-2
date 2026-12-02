@@ -53,7 +53,7 @@ def run_checks(
     lane_feats: LaneFeatures | None = None,
     charters: set[str] | None = None,
     share_max: float | None = None,
-    fret_refusal_fails: bool | None = None,
+    fret_refusal_fails: bool | dict | None = None,
     a_override: float | None = None,
 ) -> Checks:
     """Checks 2 to 6 for one instrument. `share_max` overrides the phantom-share threshold (Q1 reports
