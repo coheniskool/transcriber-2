@@ -240,6 +240,15 @@ def t3_offsets(rows: Sequence[dict]) -> list[dict]:
     return out
 
 
+def drift_check_weak_parts(rows: Sequence[dict]) -> list[dict]:
+    """Parts whose accepted offset carries `drift_check_weak` (sparse part, < 96 hits). Empty when none."""
+    return [
+        {"song": r["song"], "instrument": r["instrument"], "arm": r["arm"]}
+        for r in rows
+        if "drift_check_weak" in ((r.get("offset") or {}).get("flags") or [])
+    ]
+
+
 def _ms(x):
     return None if x is None else x * 1000
 
@@ -577,6 +586,7 @@ def build_report(
         "T1": t1,
         "T2": t2_strum(rows, strum_published),
         "T3": t3_offsets(rows),
+        "drift_check_weak": drift_check_weak_parts(rows),
         "T4": t4_drums(rows),
         "T5": t5_fret(rows),
         "T6": t6_vocals(rows),
@@ -631,6 +641,9 @@ def render_markdown(rep: Mapping) -> str:
           _f(r["signal_dependence_ms"]), _f(r["searched_ms"]), _f(r["abs_delta_ms"]),
           ",".join(r["edge"]) or "-", _f(r["f1_at_0"], 3), _f(r["f1_indep"], 3), _f(r["f1_searched"], 3),
           _f(r["search_gain"], 3)] for r in rep["T3"]]), ""]  # fmt: skip
+    md += ["## drift_check_weak (sparse parts, < 96 hits; the 10 ms drift check is weak there)"]
+    md += [f"- {r['song']} / {r['instrument']} / {r['arm']}" for r in rep.get("drift_check_weak", [])] or ["none"]
+    md += [""]
     md += ["## T4 Drum lanes", _table(
         ["Arm", "Kick", "Snare", "Yellow", "Blue", "Green", "Lane acc", "K", "S", "T", "C", "Tom/cym acc (n pro)"],
         [[r["arm"], *[fmt(r["lanes"][k]) for k in ("kick", "snare", "yellow", "blue", "green")], fmt(r["lane_acc"]),

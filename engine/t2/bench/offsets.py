@@ -86,6 +86,8 @@ def judge(res: AlignResult, tol_s: float = TOL_S) -> tuple[bool, str, list[str]]
     if res.ok and aligned_within(res, tol_s):
         if res.peak_ratio < 1.05:
             flags.append("offset_ambiguous_accepted")
+        if res.drift_check_weak:
+            flags.append("drift_check_weak")
         if res.method_gap_s > SENSITIVE_S or (
             res.window_spread_s is not None and res.window_spread_s > SENSITIVE_S
         ):
@@ -99,6 +101,8 @@ def judge(res: AlignResult, tol_s: float = TOL_S) -> tuple[bool, str, list[str]]
         and res.drift_note.startswith("too few hits")
     ):
         flags.append("drift_untested")
+        if res.drift_check_weak:
+            flags.append("drift_check_weak")
         if res.peak_ratio < 1.05:
             flags.append("offset_ambiguous_accepted")
         return True, "drift_untested", flags

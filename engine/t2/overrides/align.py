@@ -79,6 +79,8 @@ class AlignResult:
     drift_tested: bool = True  # false when the part has too few hits for any window comparison
     drift_note: str = ""
     rival_closer: bool = False  # a near-tied xcorr peak (beat multiple) lies nearer zero offset
+    #: sparse part (< DENSE_HITS hits): the 10 ms spread check is judged on ~12-hit windows, so it is weak
+    drift_check_weak: bool = False
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -300,6 +302,7 @@ def estimate_offset(
         drift_tested=drift_tested,
         drift_note=drift_note,
         rival_closer=closer,
+        drift_check_weak=len(ref) < DENSE_HITS,
     )
     return res
 
