@@ -752,7 +752,7 @@ def run_measure(
     out_dir = out_dir or config.data_root() / "style"
     cache = out_dir / "features-cache"
     cache.mkdir(parents=True, exist_ok=True)
-    gold = out_dir / "gold-set.json"
+    gold = config.data_root() / "style" / "gold-set.json"
     index = config.data_root() / "datasets" / "ch-index.parquet"
     workers = workers or max(1, (os.cpu_count() or 2) - 2)
 
