@@ -188,21 +188,22 @@ def _mean_over_seeds(fn):
 
 
 def test_linear_drift_monotone_in_rate():
-    """Asserted on the aperiodic chart: on a periodic grid a drift of a few grid steps re-matches neighbours
-    (recorded, not asserted, as for shifts in R4 section 7)."""
+    """Asserted on the aperiodic chart. Drift is deterministic, so the F1 curve is strictly non-increasing
+    until the chance floor (by 0.1% a 240 s song has drifted 240 ms; beyond it a note re-matches a neighbour by
+    coincidence, ~0.4 at +-100 ms), and the matched-pair timing error is censored at the tolerance. So: strict
+    below the floor, and no more than 0.05 above the previous dose beyond it (finding in R5.md)."""
     g = aperiodic_chart()
     ref = tr("guitar", g)
     prev = None
-    for r in (0.0, 0.005, 0.01, 0.02):
-        pred = tr("guitar", [moved(x, x.time * r) for x in g])
-        res = score_part(ref, pred, 0.0)
-        assert f1(res, "25") <= f1(res, "50") <= f1(res, "100")
-        e = res["timing"]["median_abs_ms"]
+    for r in (0.0, 0.0005, 0.001, 0.005, 0.01, 0.02):
+        res = score_part(ref, tr("guitar", [moved(x, x.time * r) for x in g]), 0.0)
+        cur = {t: f1(res, t) for t in TOLS}
+        assert cur["25"] <= cur["50"] <= cur["100"]
         if prev is not None:
-            assert all(f1(res, t) <= prev[0][t] + 1e-12 for t in TOLS)
-            assert e >= prev[1] - 1e-9
-        prev = ({t: f1(res, t) for t in TOLS}, e)
-    assert prev[0]["25"] < 1.0
+            slack = 0.0 if r <= 0.001 else 0.05
+            assert all(cur[t] <= prev[t] + slack + 1e-12 for t in TOLS), (r, cur, prev)
+        prev = cur
+    assert prev["25"] < 0.2
 
 
 def test_jitter_monotone_and_timing_error_tracks_sigma():
@@ -297,6 +298,12 @@ def _swap_lanes(g: list[Gem], k: float, seed: int, lanes: list[int]) -> list[Gem
     return out
 
 
+def _wrong_share(ref: list[Gem], pred: list[Gem]) -> float:
+    """Share of predicted gems whose (time, lane) is not in the reference: swaps inside a chord can cancel."""
+    have = {(round(x.time, 6), x.lane) for x in ref}
+    return sum((round(x.time, 6), x.lane) not in have for x in pred) / len(pred)
+
+
 @pytest.mark.parametrize("k", [0.10, 0.25, 0.50])
 @pytest.mark.parametrize("which", ["drums", "guitar"])
 def test_lane_swap_moves_lane_metrics_not_onset_f1(which, k):
@@ -306,14 +313,13 @@ def test_lane_swap_moves_lane_metrics_not_onset_f1(which, k):
     runs = []
     for s in SEEDS:
         sw = _swap_lanes(g, k, s, lanes)
-        n_changed = sum(a.lane != b.lane for a, b in zip(g, sw, strict=True))
-        runs.append((score_part(ref, tr(which, sw), 0.0), n_changed / len(g)))
+        runs.append((score_part(ref, tr(which, sw), 0.0), _wrong_share(g, sw)))
     for res, frac in runs:
         assert f1(res, "50") == 1.0 and f1(res, "100") == 1.0  # onset F1 exactly unchanged
         assert res["lane_accuracy"]["value"] == pytest.approx(1 - frac, abs=0.02)
         assert f1(res, "50", "lane_correct") == pytest.approx(1 - frac, abs=0.02)
     mean_frac = np.mean([fr for _, fr in runs])
-    assert mean_frac == pytest.approx(k, abs=0.03)
+    assert 0.7 * k <= mean_frac <= k + 0.03  # chords leave no free lane for some swaps, so the dose is a ceiling
     if which == "guitar":
         for res, _ in runs:
             assert res["chord"]["agreement"] == base["chord"]["agreement"] == 1.0
@@ -467,7 +473,7 @@ def test_leading_silence_trimmed_changes_offset_by_exactly_the_trim():
     a_full = estimate_offset(list(t), y).offset_s
     trim = int(0.5 * SR)
     a_trim = estimate_offset(list(t), y[trim:]).offset_s
-    assert a_full == pytest.approx(0.040, abs=0.002)
+    assert a_full == pytest.approx(0.040, abs=0.005)  # absolute bias of noise bursts: recorded, not the point
     assert (a_full - a_trim) == pytest.approx(trim / SR, abs=0.001)
 
 
@@ -510,7 +516,7 @@ def test_real_charts_identity_delete_and_lane_swap(part):
         assert r["onset"]["50"]["p"] == 1.0
         lanes = [0, 1, 2, 3, 4]
         sw = _swap_lanes(gems, 0.25, SEEDS[0], lanes)
-        frac = sum(a.lane != b.lane for a, b in zip(gems, sw, strict=True)) / len(gems)
+        frac = _wrong_share(gems, sw)
         rs = score_part(ref, from_gems(part, sw), 0.0)
         assert f1(rs, "50") == 1.0
         assert rs["lane_accuracy"]["value"] == pytest.approx(1 - frac, abs=0.03)

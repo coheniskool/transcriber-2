@@ -23,7 +23,7 @@ the audio alignment absorbs it, and it is returned in `ChartRef.delay_ms` so a r
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from t2.bench.drum_score import read_chart_drums
@@ -106,13 +106,20 @@ def read_chart_part(folder: Path, part: Part, *, raw_sustains: bool = False) -> 
     meta = {k: ini[k] for k in ("name", "artist", "charter", "icon") if k in ini}
     if part == "drums":
         ref = read_chart_drums(chart)
+        # Pro information needs song.ini `pro_drums = True` AND the markers (R10 `pro_markers_missing`): a
+        # file without either is not pro, and its cymbal flags are cleared so no metric reads them.
+        ini_pro = str(ini.get("pro_drums", "")).strip().lower() in ("true", "1")
+        has_markers = any(h.cymbal is not None for h in ref.hits)
+        hits = ref.hits if (ini_pro and has_markers) else [replace(h, cymbal=None) for h in ref.hits]
         track = Track(
             part="drums",
-            hits=ref.hits,
-            settings={"five_lane_drums": ref.five_lane, "pro_drums": any(
-                h.cymbal is not None for h in ref.hits
-            )},
-        )  # fmt: skip
+            hits=hits,
+            settings={
+                "five_lane_drums": ref.five_lane,
+                "pro_drums": ini_pro and has_markers,
+                "pro_markers_missing": ini_pro and not has_markers,
+            },
+        )
         fmt = ref.fmt
     elif part in _MID_NAMES:
         fmt = "mid" if chart.suffix.lower() == ".mid" else "chart"
