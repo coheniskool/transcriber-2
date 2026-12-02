@@ -89,7 +89,7 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [ ] W4 S4d Conflicts + rule review · S4b · Opus 5.5 / xhigh · M
 - [ ] W4 S5 Human agreement ceiling · S3 CP2 · Sonnet 5.5 / medium · M
 - [ ] W4 S7a Reducer design · S3 CP2 · Opus 5.5 / high · M
-- [ ] W4 S7b Reduction dataset · S2 S1 · Sonnet 5.5 / medium · M (parallel to S7a)
+- [x] W4 S7b Reduction dataset · S2 S1 · Sonnet 5.5 / medium · M (parallel to S7a)
 - [x] W4 S7c Baseline reducers + agreement metric · S2 · Sonnet 5.5 / medium · M (parallel to S7a)
 - [ ] W4 S7d Fit, compare, verdict (AC-S10) · S7a S7b S7c · Sonnet 5.5 / medium · M
 - [ ] W5 S6a Held-out compliance + false positives · S4 · Sonnet 5.5 / medium · S
