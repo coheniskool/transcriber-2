@@ -43,13 +43,17 @@ Commands, one per song, run as nightq jobs (chained with `--after`, one GPU job 
 
 | Song | nightq job id | Output | Result |
 |---|---|---|---|
-| Bon Jovi - Lay Your Hands on Me | 1201-9e73 | `F:/transcriber-2/out/r16b-verify/bon-jovi-lay-your-hands/analysis.json` | QUEUED, running |
-| Blink-182 - Stay Together for the Kids | 1201-cba9 | `F:/transcriber-2/out/r16b-verify/blink182-stay-together/analysis.json` | QUEUED (after 1201-9e73) |
-| 3 Doors Down - When I'm Gone | 1201-56e3 | `F:/transcriber-2/out/r16b-verify/doors-when-im-gone/analysis.json` | QUEUED (after 1201-cba9) |
+| Bon Jovi - Lay Your Hands on Me | 1201-9e73 | `F:/transcriber-2/out/r16b-verify/bon-jovi-lay-your-hands/analysis.json` | **PASS** (job done, exit 0). Offset +11.7 ms, method gap 0.43 ms, residual median 9.0 ms, window spread 13.5 ms; all within 20 ms. |
+| Blink-182 - Stay Together for the Kids | 1201-cba9 | `F:/transcriber-2/out/r16b-verify/blink182-stay-together/analysis.json` | RUNNING at 22:54 (PID 6105). Result pending. |
+| 3 Doors Down - When I'm Gone | 1201-56e3 | `F:/transcriber-2/out/r16b-verify/doors-when-im-gone/analysis.json` | QUEUED (after 1201-cba9). The nightq scheduled task (`run --until 06:45`, next start 23:17) will pick it up if the runner is not active. Result pending. |
 
-Started with `python -m nightq run --once` (background). Pass criterion as in T15: `parts.drums.by.settings.align.aligned_within` true (offset within 20 ms, estimators agree, residual median and window spread within 20 ms). Previous T15 values for comparison: offsets +12.1, +8.5, +10.8 ms; window spread 13.5, 17.0, 4.1 ms.
+Runner notes: the first `nightq run --once` processed only 1201-9e73 and exited (`--once`). A second `nightq run` restart failed with exit 127 (the command was not found in that shell). Blink-182 nevertheless shows running, so a runner is active; check `python -m nightq list` for the state.
 
-Reference (T15, 2026-11-13): these are the values to compare against. Results are pending.
+Bon Jovi's `aligned_within` flag is not stored in analysis.json (the align block has `xcorr_offset_s`, `method_gap_s`, `residual_median_s`, `window_spread_s`, `ncc`, `peak_ratio`, `match_rate`). The PASS above was checked by hand against the 20 ms limits, not read from the flag.
+
+Pass criterion as in T15: offset within 20 ms, estimators agree, residual median and window spread within 20 ms. Comparison (T15, 2026-11-13): offsets +12.1, +8.5, +10.8 ms; window spread 13.5, 17.0, 4.1 ms.
+
+The Bon Jovi job logged a non-fatal `vocals` detector error (`mkl_malloc: failed to allocate memory`), which is outside the drum alignment. Drum lane was replaced from the reference chart (`source: reference`).
 
 ## Not done
 
