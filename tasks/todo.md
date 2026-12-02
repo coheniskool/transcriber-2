@@ -82,7 +82,7 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [x] W2 S2c `.mid` meta, vocals, sections · T8 · Sonnet 5.5 / medium · M (parallel to S2a)
 - [x] W2 S2b `.chart` reader · S2a · Sonnet 5.5 / medium · M
 - [x] W2 S2d Cross-check 20 Tier 1 songs · S2b S2c · Sonnet 5.5 / medium · S
-- [ ] W3 S3 Feature extraction · S2 · Sonnet 5.5 / medium · L
+- [x] W3 S3 Feature extraction · S2 · Sonnet 5.5 / medium · L
 - [ ] W4 S4a Rule schema + published-rule catalogue (read the docs) · S3 CP2 · Opus 5.5 / xhigh · M
 - [ ] W4 S4b Mining engine · S4a · Sonnet 5.5 / medium · M
 - [ ] W4 S4c Priors + charter profiles · S4a · Sonnet 5.5 / medium · M (parallel to S4b)
