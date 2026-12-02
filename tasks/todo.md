@@ -65,7 +65,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [ ] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S
 - [ ] W5 R25 Noise floor (5 repeats via nightq) + regression baseline · R5 R24 dev set · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S (v5, A2; ≈6–10 GPU h)
 - [ ] W4 R18 Real tab/MIDI files (also report the sparse-part drift statistic per file; recalibrate the 10 ms threshold when R18 or R13 adds sparse cases) · R16 R16b R17 + Aaron's files · Sonnet 5.5 / medium · S
-- [ ] W5 R11 Gate implementation + mutation tests · R10 R7 R8 · Sonnet 5.5 / medium · M
+- [x] W5 R11 Gate implementation + mutation tests · R10 R7 R8 · Sonnet 5.5 / medium · M
 - [ ] W5 R20 Tempo design (D1/D3, D4 conditional, D6 design + measurement, drum re-snap) · R19 R6 · Opus 5.5 / high · M
 - [ ] W6 R13 Calibrate gate, freeze dev + locked sets · R11 R12 · Opus 5.5 / high · S
 - [ ] W6 R21 Tempo implementation (+D6 reference tempo, D4 if R20 says) · R20 R21a · Sonnet 5.5 / medium · M
