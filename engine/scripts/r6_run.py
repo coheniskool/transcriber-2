@@ -49,7 +49,7 @@ def chart_dir(name: str) -> Path:
     return p
 
 
-def stem_files(folder: Path, slug: str) -> list[Path]:
+def stem_files(folder: Path, slug: str, include_song: bool = False) -> list[Path]:
     """Audio files that are chart stems: drums_*, guitar, keys, rhythm, vocals, bass, and the CH backing
     track `song.*` (except where it is the full mix)."""
     out = []
@@ -59,7 +59,7 @@ def stem_files(folder: Path, slug: str) -> list[Path]:
         stem = f.stem.lower()
         if stem in NON_STEM:
             continue
-        if stem == "song" and slug in MIX_IS_SONG:
+        if stem == "song" and slug in MIX_IS_SONG and not include_song:
             continue
         out.append(f)
     return out
@@ -91,6 +91,21 @@ def make_stems_dir(slug: str, folder: Path, out: Path) -> Path:
         if not dst.exists() and f.exists():
             shutil.copy2(f, dst)
     return d
+
+
+def run_mix_fix(out: Path, only: str | None) -> None:
+    """R6 follow-up: for the MIX_IS_SONG songs, `song.opus` is a lone backing track, not the mix
+    (R6 finding), so the mix arm is the sum of every stem including `song.opus`. Mix arm only."""
+    engine = Path(__file__).resolve().parents[1]
+    for slug, name, _ in SONGS:
+        if slug not in MIX_IS_SONG or (only and slug != only):
+            continue
+        folder = chart_dir(name)
+        mix = out / "mix" / slug / "mix.flac"
+        if not mix.exists():
+            build_summed_mix(stem_files(folder, slug, include_song=True), mix)
+        rc = t2(["run", str(mix), "--out", str(out / "mix" / slug)], cwd=engine)
+        print(f"== {slug}: mix-fix rc={rc}", flush=True)
 
 
 def run_arms(out: Path, only: str | None) -> None:
@@ -133,9 +148,13 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--score-only", action="store_true")
     ap.add_argument("--only", default=None, help="one slug")
+    ap.add_argument("--mix-fix", action="store_true",
+                    help="run only the corrected mix arm for MIX_IS_SONG songs (summed incl. song.opus)")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    if not a.score_only:
+    if a.mix_fix:
+        run_mix_fix(a.out, a.only)
+    elif not a.score_only:
         run_arms(a.out, a.only)
     score(a.out, a.only)
     return 0
