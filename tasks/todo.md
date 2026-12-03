@@ -59,7 +59,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W3 R5 Evaluation v2 implementation + metric mutation tests · R4 R16b · Sonnet 5.5 / medium · M
 - [x] W3 R9 Chart-quality gate spec + rubric; one batched request to Aaron · R4 · Opus 5.5 / high · M
 - [x] W3 R27 Vocals, keys, sustain readers + metrics · R4 · Sonnet 5.5 / medium · M (v5, A2; parallel to R5)
-- [ ] W4 R6 Drum repair run + Kings and Queens tempo rerun (IN PROGRESS 2026-12-02: runner merged; nightq jobs 1202-7bba/e39e start 23:17, ~8.5 h; then Sonnet report: controls first, eval-v2 scoring, check K\&Q mix) · R1 R5 R16b-verify · Haiku 5.5 / low · S
+- [ ] W4 R6 Drum repair run + Kings and Queens tempo rerun (SCORED 2026-12-03, report merged: stems arm 0.900 mean F1 on 5 songs vs mix 0.834; controls pass; drift_check_weak list empty. FINDING: song.opus for Foolin' and K\&Q is a lone backing track, not the mix; their mix arms rerun via nightq 1203-f892 (`r6_run.py --mix-fix`), tick R6 when that is scored and R6.md updated) · R1 R5 R16b-verify · Haiku 5.5 / low · S
 - [x] W4 R10 Gate metrics design · R9 · Opus 5.5 / high · S
 - [ ] W4 R12 Rating sheet; Aaron rates ~20 songs · R9 · Sonnet 5.5 / medium · S + Aaron
 - [ ] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S
