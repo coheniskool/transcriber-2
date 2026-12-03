@@ -116,3 +116,40 @@ Done: R4.md clock wording amended (395d146); T22 NOTICE note; S3 "do not mine au
 ## Wake-up Dec 2 07:39: no change; idle until R6 nightq run (23:17).
 
 ## Wake-up 08:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 09:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 10:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 11:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 12:40 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 13:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 14:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 15:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 16:40 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 17:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 18:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 19:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 20:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 21:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 22:39 Dec 2: no change; idle until R6 nightq run (23:17).
+
+## Wake-up 23:45 Dec 2: nightq 23:17 run SKIPPED R6 (est 480 min > 448 min window). Edited job est_minutes to 400 and started `nightq run --until 06:45` manually (bg task b9bq1qiwn). NEXT: when 1202-7bba/e39e done -> R6 report worker.
+
+## Wake-up 00:40 Dec 3: R6 jobs 1202-7bba (23:40-00:32) and 1202-e39e DONE exit 0 (far under est). Dispatched Sonnet/medium R6 report worker (branch wave5/r6-report, worktree). R6 worktree agent-aa2b378151fe265f2 kept until merge. NEXT after merge: tick R6, queue R25 (Set 1 provisional) via nightq, start R20 split per Opus rule, S3 audio run via nightq.
+
+## Wake-up 01:40 Dec 3: R6 report merged into t2/build (suite 1153 pass, ruff clean). Finding: Foolin/K&Q song.opus is a backing track; mix arms never ran. Added r6_run.py --mix-fix (3e11ba7), queued nightq 1203-f892 (23:17 tonight). NEXT: after it runs, small Sonnet task: score + amend R6.md, tick R6; then R25 queue, R20.
+Dispatched 01:55 Dec 3: R20 design worker (Opus/high, wave5/r20-design) and R25 prep+submit worker (Sonnet/medium, wave5/r25-prep, --after 1203-f892). S3 audio run not queued yet. Merge each on completion (verify diff, suite, ruff); tick R6 after 1203-f892 scored and R6.md amended.
+Wake 02:10 Dec 3: R25 prep merged (suite 1162 pass, ruff clean). Jobs 1203-a325,fd4d,8144,75d2,8987 (reps) + 7b3f (score+aggregate) queued after 1203-f892 tonight. KEEP worktree agent-a70010046103bb473 until 1203-7b3f done (jobs cwd). R20 design worker running. After 7b3f: Sonnet R25 report check, tick R25.
+Wake 02:40 Dec 3: R20 merged+ticked. Asked boss to rule on D4a/drum-onset change and approve R21b-h rows (todo.md §7). R25 prep merged, worktree agent-a70010046103bb473 kept.

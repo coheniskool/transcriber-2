@@ -588,6 +588,9 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 - **Needs:** R20, R21a (shares its re-gridding) · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
 - **Build:** R20's chosen options with tests; D4 only if R20 calls for it; D6, the tempo map taken from a supplied MIDI/tab/reference chart (`--reference-tempo`), labelled `source: reference`. D5 is R21a.
 - **Done when:** tests pass and the dev songs run.
+- **Split (boss ruling 2026-12-03, from `tasks/findings/R20.md` §7):** R21b D1 beat map + D4a level/fold (backbeat inference D4b dropped; review flag only); R21c D3 section refit; R21d D6 `--reference-tempo` + `TempoMap.origin_s`; R21e drum onsets persisted (detect.drums v5; ticks written only at chart-writing time, no re-snap); R21f `t2 bench tempo`; R21g GPU backfill via nightq; R21h dev tempo run and threshold tuning. R21b to R21f run in parallel; R21g goes on nightq after the R6 mix-fix and R25 repeats so it does not compete for the GPU.
+- **R21d done-when additionally:** the schema version is bumped, the JSON Schema is re-exported, and a test shows a tempo map with no `origin_s` still loads.
+- **R21h / threshold rule:** every R20 and R21h threshold is dev-tuned and must be re-confirmed on R13's locked set before R22 decides. A miss there is reported as a finding; do not re-tune on the locked set.
 
 ### Wave 7 (parallel)
 
@@ -599,6 +602,7 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 #### R22 Tempo run and ADR-010
 - **Needs:** R21, R13 · **Model:** Haiku 5.5 (run) then Opus 5.5 (decision) · **Effort:** low / high · **Size:** S
 - **Build:** measure current STRUM map, D1 and D3 on the locked tempo set; update ADR-010.
+- **Threshold rule (boss, 2026-12-03):** all R20/R21h thresholds are dev-tuned. Re-confirm them on R13's locked set before deciding; report a miss as a finding and do not re-tune on the locked set.
 - **Done when:** ADR-010 states the choice with numbers, and whether R28 is triggered (different methods win on different songs or sections).
 
 #### R28a / R28b Section-wise tempo arbitration (D7, conditional)
