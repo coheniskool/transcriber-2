@@ -32,9 +32,8 @@ from t2.schema.events import Lyric, Part, Section, TempoMap, Track
 
 #: Major.minor. Minor: an added optional field or enum value (old files stay valid). Major: a rename,
 #: removal or change of meaning (readers refuse other majors). Bump it in the same commit as the change.
-SCHEMA_VERSION = (
-    "1.1"  # 1.1 (S2a): NoteFlag flam/disco/disco_noflip, SpanKind flam/open/versus/raw_note
-)
+#: 1.2 (R21d): `TempoMap.origin_s`. 1.1 (S2a): NoteFlag flam/disco/disco_noflip, SpanKind flam/open/versus/raw_note.
+SCHEMA_VERSION = "1.2"
 
 #: Stems by the part they feed, named like Clone Hero's audio files (F3.2) rather than by a model's
 #: output name; `StemAudio.model_stem` records which model output it was (e.g. keys <- htdemucs `other`).

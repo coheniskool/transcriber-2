@@ -242,6 +242,11 @@ class TempoMap:
     time_signatures: list[TimeSignature] = field(default_factory=list)
     beats: list[Beat] = field(default_factory=list)
     resolution: int | None = None
+    #: Audio time in seconds of tick 0 (R21d, schema 1.2). 0.0 for every map a detector or chart parse
+    #: makes; a reference tempo map (`--reference-tempo`) sets it to where the reference's tick 0 falls
+    #: in the audio. May be negative when the reference starts before the audio. Every time in
+    #: `tempos`, `time_signatures` and `beats` is already in audio seconds; only the tick helpers use it.
+    origin_s: float = 0.0
 
     def _anchors(self) -> tuple[list[int], list[float], list[float]]:
         """(ticks, seconds, seconds-per-tick) per tempo segment; needs ticks on every change."""
@@ -253,7 +258,7 @@ class TempoMap:
         if not changes or changes[0].tick != 0:
             changes.insert(0, TempoChange(time=0.0, bpm=120.0, tick=0))  # .chart/.mid default
         ticks, secs, spt = [], [], []
-        acc = 0.0
+        acc = self.origin_s
         for i, c in enumerate(changes):
             if i:
                 acc += (c.tick - ticks[-1]) * spt[-1]
