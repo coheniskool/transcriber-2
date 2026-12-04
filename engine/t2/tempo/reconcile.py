@@ -267,13 +267,13 @@ def _runs(windows: list[_Window], th: Thresholds) -> list[list[_Window]]:
     return runs
 
 
-def _span(run: list[_Window]) -> ReviewSpan:
+def _span(run: list[_Window], who: str = "beat-this") -> ReviewSpan:
     kinds = sorted({k for w in run for k in w.kinds})
     worst = min(run, key=lambda w: w.coverage)
     msg = (
-        f"beat-this vs STRUM grid: {', '.join(kinds)}; worst window {worst.start:.1f}-{worst.end:.1f}s "
+        f"{who} vs STRUM grid: {', '.join(kinds)}; worst window {worst.start:.1f}-{worst.end:.1f}s "
         f"coverage {worst.coverage:.0%}, median offset {worst.offset_ms:.0f} ms, "
-        f"beat-this {worst.bpm_bt:.1f} BPM vs grid {worst.bpm_grid:.1f}"
+        f"{who} {worst.bpm_bt:.1f} BPM vs grid {worst.bpm_grid:.1f}"
     )
     return ReviewSpan(
         target=TARGET,
@@ -284,6 +284,38 @@ def _span(run: list[_Window]) -> ReviewSpan:
         flags=(FLAG, *kinds),
         message=msg,
     )
+
+
+def _octave_span(times: Sequence[float], grid: StrumGrid, level: float, who: str = "beat-this"):
+    """Whole-song `octave` span: the tracker is at double or half STRUM's tempo."""
+    bt_bpm = round(grid.tempo_bpm * level, 1)
+    return ReviewSpan(
+        target=TARGET,
+        start=round(times[0], 3),
+        end=round(times[-1], 3),
+        detector=DETECTOR,
+        score=0.5,
+        flags=(FLAG, "octave"),
+        message=(
+            f"{who} hears {bt_bpm} BPM, STRUM's grid is {grid.tempo_bpm:.1f} BPM "
+            f"({'double' if level > 1 else 'half'} time); check which the chart should use"
+        ),
+    )
+
+
+def _meter_spans(sigs: Sequence[TimeSignature], runs: Sequence[tuple[float, float, int]]):
+    return [
+        ReviewSpan(
+            target=TARGET,
+            start=round(s, 3),
+            end=round(e, 3),
+            detector=DETECTOR,
+            score=None,
+            flags=(FLAG, "meter"),
+            message=f"beat-this downbeats give {n} beats per bar against {sigs[0].numerator}/4",
+        )
+        for s, e, n in runs
+    ]
 
 
 # -- entry point -----------------------------------------------------------------------------------
@@ -345,36 +377,10 @@ def reconcile_tempo(
     agree = sum(abs(_nearest_offset(t, lines)) * 1000.0 <= th.match_ms for t in times)
     confidence = round(agree / len(times), 3)
     if level != 1.0:
-        bt_bpm = round(grid.tempo_bpm * level, 1)
-        review.insert(
-            0,
-            ReviewSpan(
-                target=TARGET,
-                start=round(times[0], 3),
-                end=round(times[-1], 3),
-                detector=DETECTOR,
-                score=0.5,
-                flags=(FLAG, "octave"),
-                message=(
-                    f"beat-this hears {bt_bpm} BPM, STRUM's grid is {grid.tempo_bpm:.1f} BPM "
-                    f"({'double' if level > 1 else 'half'} time); check which the chart should use"
-                ),
-            ),
-        )
+        review.insert(0, _octave_span(times, grid, level))
 
     sigs, meter_runs = time_signatures(beats, level, phase_s, th)
-    for s, e, n in meter_runs:
-        review.append(
-            ReviewSpan(
-                target=TARGET,
-                start=round(s, 3),
-                end=round(e, 3),
-                detector=DETECTOR,
-                score=None,
-                flags=(FLAG, "meter"),
-                message=f"beat-this downbeats give {n} beats per bar against {sigs[0].numerator}/4",
-            )
-        )
+    review += _meter_spans(sigs, meter_runs)
     review.sort(key=lambda r: (r.start, r.flags))
     stats.update(
         level=level,
@@ -385,3 +391,38 @@ def reconcile_tempo(
     return Reconciled(
         TempoMap(tempos=tempos, time_signatures=sigs, beats=beats), review, confidence, stats
     )
+
+
+def check_map(
+    tm: TempoMap,
+    strum_grid: StrumGrid | dict[str, Any],
+    *,
+    thresholds: Thresholds = DEFAULT,
+) -> list[ReviewSpan]:
+    """Checker for a beat-derived map (D1): the map's beat lines against STRUM's grid.
+
+    The same window judge as `reconcile_tempo`, with the roles swapped: the map's beat lines
+    (`beatmap.map_beat_lines`, from the map's first beat) are the candidate and STRUM's grid is the
+    second opinion. Flag `tempo_disagreement`, kinds `bpm`, `phase`, `octave`, `meter` as before.
+    With no beats on the map there is nothing to judge and the result is empty.
+    """
+    from t2.tempo.beatmap import map_beat_lines  # beatmap imports this module
+
+    grid = strum_grid if isinstance(strum_grid, StrumGrid) else StrumGrid.from_dict(strum_grid)
+    th = thresholds
+    if not tm.beats or not tm.tempos:
+        return []
+    start = min(b.time for b in tm.beats)
+    end = max(b.time for b in tm.beats)
+    times = [t for t in map_beat_lines(tm, end) if t >= start - 1e-6]
+    if len(times) < th.min_beats:
+        return []
+    level = metrical_level(times, grid, th.octave_tol)
+    lines = grid_lines(grid, end + 1.0, level=max(level, 1.0))
+    review = [_span(r, "map") for r in _runs(_judge(times, lines, grid, level, th), th)]
+    if level != 1.0:
+        review.insert(0, _octave_span(times, grid, level, "the map"))
+    sigs, meter_runs = time_signatures(tm.beats, level, start, th)
+    review += _meter_spans(sigs, meter_runs)
+    review.sort(key=lambda r: (r.start, r.flags))
+    return review
