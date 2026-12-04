@@ -29,3 +29,8 @@ class DrumResult:
     dropped: dict[str, int] = field(default_factory=dict)
     #: What shaped the result (models loaded, flags, grid phase), for provenance.
     settings: dict[str, object] = field(default_factory=dict)
+    #: R21e: STRUM's snapped time per hit (same order as `hits`); `hits[i].time` is the pre-snap onset
+    #: when one matched. Empty when the adapter does not know (fakes, v4 files).
+    strum_times: list[float] = field(default_factory=list)
+    #: R21e: onset-timed vs rule-added counts (`rule_added_share`), for every run's drum stats.
+    stats: dict[str, object] = field(default_factory=dict)

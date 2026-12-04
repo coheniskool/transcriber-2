@@ -139,7 +139,8 @@ def test_transcribe_maps_and_records_settings(monkeypatch, tmp_path):
     # R23: kick = height 0.8 x kick prob 0.5; crash (lane 4 cymbal) = 0.8 x crash prob 0.9
     assert [h.confidence for h in r.hits] == [pytest.approx(0.4), pytest.approx(0.72)]
     assert r.settings["confidence"]["coverage"] == 1.0
-    assert r.settings["adapter_version"] == "2"
+    assert r.settings["adapter_version"] == "3"
+    assert r.strum_times == [1.0075, 1.0075] and r.stats["rule_added"] == 0
 
 
 def test_cuda_oom_falls_back_to_cpu_once(monkeypatch, tmp_path):
@@ -191,3 +192,42 @@ def test_non_oom_failure_raises_with_remedy(monkeypatch, tmp_path):
 def test_missing_stem_raises():
     with pytest.raises(sd.DrumTranscriptionError):
         sd.transcribe_drums(Path("nope.flac"), tempo_bpm=100.0, phase_offset_ms=0.0, device="cpu")
+
+
+# -- R21e: onset time, strum_time, rule-added share --------------------------------------------------
+
+
+def test_onset_replaces_time_and_strum_time_is_kept():
+    import numpy as np
+
+    from t2.transcribe import strum_probe as sp
+
+    strum = [_h(1000.0, 0), _h(2000.0, 1), _h(3000.0, 2, True)]
+    trace = sp.Trace(
+        onset_times_s=np.array([0.987, 2.012]),
+        onset_height=np.array([0.9, 0.8]),
+        class_times_s=np.array([0.987, 2.012]),
+        class_probs=np.array([[0.9, 0.0], [0.0, 0.8]]),
+        class_to_lane={0: (0, False), 1: (1, False)},
+    )
+    conf = sd.hit_confidences(strum, 0.0, trace, 120.0)
+    assert conf[2] is None  # no onset near 3.0 s: rule-added
+    onsets = sd.hit_onsets(strum, 0.0, trace, 120.0, conf)
+    assert onsets == [0.987, 2.012, None]
+    hits, strum_times, _ = sd.map_hits_v5(strum, 0.0, conf, onsets)
+    assert [h.time for h in hits] == [0.987, 2.012, 3.0]
+    assert strum_times == [1.0, 2.0, 3.0]
+    stats = sd.onset_stats(hits, strum_times, sum(o is not None for o in onsets))
+    assert stats["rule_added"] == 1 and stats["onset_timed"] == 2
+    assert stats["rule_added_share"] == round(1 / 3, 4)
+
+
+def test_failed_probe_keeps_strum_time_for_every_hit():
+    from t2.transcribe import strum_probe as sp
+
+    strum = [_h(1000.0, 0)]
+    trace = sp.Trace(problem="probe unavailable")
+    conf = sd.hit_confidences(strum, 0.0, trace, 120.0)
+    onsets = sd.hit_onsets(strum, 0.0, trace, 120.0, conf)
+    hits, strum_times, _ = sd.map_hits_v5(strum, 0.0, conf, onsets)
+    assert onsets == [None] and hits[0].time == strum_times[0] == 1.0
