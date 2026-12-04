@@ -1,0 +1,5380 @@
+[
+ {
+  "arm": "stems",
+  "slug": "blink182-stay-together",
+  "run": "F:\\transcriber-2\\out\\r6\\stems\\blink182-stay-together",
+  "offset": {
+   "offset_s": 0.00611611337874291,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.011334324829917364,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   6.67,
+   244.96
+  ],
+  "audio_end_s": 247.25,
+  "chart_bpm_median": 72.47,
+  "chart_bpm_range": [
+   71.86,
+   73.32
+  ],
+  "chart_tempo_events": 73,
+  "strum_bpm": 145.03,
+  "reconcile_level": 0.5,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 73.17,
+   "level_share": 0.734,
+   "switches": [
+    [
+     0.0,
+     29.8,
+     2.0
+    ],
+    [
+     143.2,
+     178.8,
+     2.0
+    ]
+   ],
+   "dropped": 78,
+   "inserted": 0,
+   "tempo_events": 21,
+   "max_err_ms": 19.091,
+   "outliers": 46,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "ambiguous"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 238.3,
+    "bad_s": 27.3,
+    "overlap_s": 27.3,
+    "precision": 0.115,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 27.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 27.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 27.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.913,
+   "prec35": 0.457,
+   "median_abs_ms": 19.4,
+   "rate_ratio": 2.0,
+   "octave": "double",
+   "folded_hit35": 0.908,
+   "worst10_hit35": 0.25,
+   "worst10_at_s": 150.7,
+   "windows": 229,
+   "windows_octave_wrong": 229,
+   "n_ref_beats": 289
+  },
+  "beat_this": {
+   "hit35": 1.0,
+   "prec35": 0.798,
+   "median_abs_ms": 7.5,
+   "rate_ratio": 1.009,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 229,
+   "windows_octave_wrong": 58,
+   "n_ref_beats": 289
+  },
+  "beatmap": {
+   "hit35": 0.893,
+   "prec35": 0.884,
+   "median_abs_ms": 6.5,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.893,
+   "worst10_hit35": 0.154,
+   "worst10_at_s": 116.7,
+   "windows": 229,
+   "windows_octave_wrong": 25,
+   "n_ref_beats": 289
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 229,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 289
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 238.3,
+    "bad_s": 238.3,
+    "overlap_s": 238.3,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 238.3,
+    "bad_s": 238.3,
+    "overlap_s": 238.3,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "bpm_phase": {
+    "flagged_s": 73.7,
+    "bad_s": 238.3,
+    "overlap_s": 73.7,
+    "precision": 1.0,
+    "recall": 0.309
+   },
+   "meter": {
+    "flagged_s": 11.6,
+    "bad_s": 238.3,
+    "overlap_s": 11.6,
+    "precision": 1.0,
+    "recall": 0.049
+   }
+  },
+  "strum_bad_s": 238.3,
+  "drums": {
+   "n_hits": 1522,
+   "snap_bpm": 145.03,
+   "fit_old_grid": 0.986,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 0.989,
+   "chart_hits_fit_chart_triplet16": 0.604,
+   "fit_chart32_no_resnap": 0.014,
+   "fit_beatthis32_no_resnap": 0.03,
+   "f1_50_stored": 0.99,
+   "mae_ms_stored": 21.6,
+   "f1_50_resnap_chartmap": 0.976,
+   "mae_ms_resnap_chartmap": 3.3,
+   "fit_chart32_after_resnap": 0.885,
+   "f1_50_resnap_beatthis": 0.956,
+   "mae_ms_resnap_beatthis": 10.7,
+   "moved_ms_median_resnap_chartmap": 18.2
+  },
+  "drums_map": {
+   "n_hits": 1522,
+   "n_onset_backed": 1500,
+   "rule_added_share": 0.014,
+   "f1_50_time": 0.99,
+   "mae_ms_time": 21.6,
+   "grid_fit": {
+    "strum": {
+     "n": 1500,
+     "grid_fit": 0.938,
+     "hit": 0.992,
+     "chance": 0.054,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1500,
+     "grid_fit": -0.093,
+     "hit": 0.103,
+     "chance": 0.195,
+     "median_dist_ms": 21.6
+    },
+    "beatmap": {
+     "n": 1500,
+     "grid_fit": 0.025,
+     "hit": 0.099,
+     "chance": 0.074,
+     "median_dist_ms": 20.1
+    },
+    "reference": {
+     "n": 1500,
+     "grid_fit": 0.034,
+     "hit": 0.073,
+     "chance": 0.039,
+     "median_dist_ms": 19.0
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 330,
+    "on_beat": 0.518,
+    "half_beat": 0.227,
+    "mod4_top1": 0.678,
+    "mod4_top2": 0.848,
+    "parity_imbalance": 0.532
+   },
+   "beat_this": {
+    "n": 330,
+    "on_beat": 0.542,
+    "half_beat": 0.224,
+    "mod4_top1": 0.346,
+    "mod4_top2": 0.659,
+    "parity_imbalance": 0.318
+   },
+   "chart_quarters": {
+    "n": 330,
+    "on_beat": 0.482,
+    "half_beat": 0.17,
+    "mod4_top1": 0.453,
+    "mod4_top2": 0.855,
+    "parity_imbalance": 0.711
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1522,
+   "n_onset_backed": 1500,
+   "rule_added_share": 0.0145,
+   "f1_50_time": 0.995,
+   "mae_ms_time": 10.9,
+   "f1_50_strum_time": 0.99,
+   "mae_ms_strum_time": 21.6,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1500,
+     "grid_fit": -0.108,
+     "hit": 0.332,
+     "chance": 0.44,
+     "median_dist_ms": 13.6
+    },
+    "beat_this_raw": {
+     "n": 1500,
+     "grid_fit": 0.299,
+     "hit": 0.488,
+     "chance": 0.189,
+     "median_dist_ms": 10.3
+    },
+    "beatmap": {
+     "n": 1500,
+     "grid_fit": 0.321,
+     "hit": 0.549,
+     "chance": 0.228,
+     "median_dist_ms": 8.8
+    },
+    "reference": {
+     "n": 1500,
+     "grid_fit": 0.345,
+     "hit": 0.56,
+     "chance": 0.215,
+     "median_dist_ms": 8.9
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1500,
+     "grid_fit": 0.938,
+     "hit": 0.992,
+     "chance": 0.054,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1500,
+     "grid_fit": -0.093,
+     "hit": 0.103,
+     "chance": 0.195,
+     "median_dist_ms": 21.6
+    },
+    "beatmap": {
+     "n": 1500,
+     "grid_fit": 0.025,
+     "hit": 0.099,
+     "chance": 0.074,
+     "median_dist_ms": 20.1
+    },
+    "reference": {
+     "n": 1500,
+     "grid_fit": 0.034,
+     "hit": 0.073,
+     "chance": 0.039,
+     "median_dist_ms": 19.0
+    }
+   }
+  }
+ },
+ {
+  "arm": "stems",
+  "slug": "bon-jovi-lay-your-hands",
+  "run": "F:\\transcriber-2\\out\\r6\\stems\\bon-jovi-lay-your-hands",
+  "offset": {
+   "offset_s": 0.00739001360543729,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.00684262500005417,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   5.2,
+   355.64
+  ],
+  "audio_end_s": 359.82,
+  "chart_bpm_median": 100.3,
+  "chart_bpm_range": [
+   91.05,
+   110.05
+  ],
+  "chart_tempo_events": 107,
+  "strum_bpm": 100.11,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 100.0,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 62,
+   "max_err_ms": 20.0,
+   "outliers": 117,
+   "review_kinds": []
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 0.0,
+    "bad_s": 18.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 18.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 18.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 18.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.047,
+   "prec35": 0.046,
+   "median_abs_ms": 204.0,
+   "rate_ratio": 1.003,
+   "octave": "ok",
+   "folded_hit35": 0.047,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 96.2,
+   "windows": 341,
+   "windows_octave_wrong": 86,
+   "n_ref_beats": 577
+  },
+  "beat_this": {
+   "hit35": 0.974,
+   "prec35": 0.972,
+   "median_abs_ms": 11.0,
+   "rate_ratio": 1.002,
+   "octave": "ok",
+   "folded_hit35": 0.974,
+   "worst10_hit35": 0.75,
+   "worst10_at_s": 287.2,
+   "windows": 341,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 577
+  },
+  "beatmap": {
+   "hit35": 0.929,
+   "prec35": 0.927,
+   "median_abs_ms": 11.5,
+   "rate_ratio": 0.997,
+   "octave": "ok",
+   "folded_hit35": 0.929,
+   "worst10_hit35": 0.412,
+   "worst10_at_s": 285.2,
+   "windows": 341,
+   "windows_octave_wrong": 6,
+   "n_ref_beats": 577
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 341,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 577
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 349.8,
+    "bad_s": 343.4,
+    "overlap_s": 343.4,
+    "precision": 0.982,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 343.4,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 349.8,
+    "bad_s": 343.4,
+    "overlap_s": 343.4,
+    "precision": 0.982,
+    "recall": 1.0
+   },
+   "meter": {
+    "flagged_s": 11.9,
+    "bad_s": 343.4,
+    "overlap_s": 11.9,
+    "precision": 1.0,
+    "recall": 0.035
+   }
+  },
+  "strum_bad_s": 343.4,
+  "drums": {
+   "n_hits": 2047,
+   "snap_bpm": 100.11,
+   "fit_old_grid": 0.974,
+   "fit_old_grid_control_halfstep": 0.006,
+   "chart_hits_fit_chart32": 0.996,
+   "chart_hits_fit_chart_triplet16": 0.826,
+   "fit_chart32_no_resnap": 0.16,
+   "fit_beatthis32_no_resnap": 0.147,
+   "f1_50_stored": 0.811,
+   "mae_ms_stored": 19.0,
+   "f1_50_resnap_chartmap": 0.723,
+   "mae_ms_resnap_chartmap": 1.0,
+   "fit_chart32_after_resnap": 0.964,
+   "f1_50_resnap_beatthis": 0.761,
+   "mae_ms_resnap_beatthis": 13.2,
+   "moved_ms_median_resnap_chartmap": 16.8
+  },
+  "drums_map": {
+   "n_hits": 2047,
+   "n_onset_backed": 1990,
+   "rule_added_share": 0.028,
+   "f1_50_time": 0.811,
+   "mae_ms_time": 19.0,
+   "grid_fit": {
+    "strum": {
+     "n": 1990,
+     "grid_fit": 0.775,
+     "hit": 0.978,
+     "chance": 0.204,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1990,
+     "grid_fit": -0.006,
+     "hit": 0.32,
+     "chance": 0.325,
+     "median_dist_ms": 16.3
+    },
+    "beatmap": {
+     "n": 1990,
+     "grid_fit": -0.054,
+     "hit": 0.297,
+     "chance": 0.351,
+     "median_dist_ms": 17.2
+    },
+    "reference": {
+     "n": 1990,
+     "grid_fit": -0.011,
+     "hit": 0.325,
+     "chance": 0.335,
+     "median_dist_ms": 16.0
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 280,
+    "on_beat": 0.082,
+    "half_beat": 0.143,
+    "mod4_top1": 0.348,
+    "mod4_top2": 0.609,
+    "parity_imbalance": 0.217
+   },
+   "beat_this": {
+    "n": 280,
+    "on_beat": 0.757,
+    "half_beat": 0.104,
+    "mod4_top1": 0.316,
+    "mod4_top2": 0.59,
+    "parity_imbalance": 0.085
+   },
+   "chart_quarters": {
+    "n": 280,
+    "on_beat": 0.757,
+    "half_beat": 0.104,
+    "mod4_top1": 0.571,
+    "mod4_top2": 0.958,
+    "parity_imbalance": 0.915
+   }
+  },
+  "drums_v5": {
+   "n_hits": 2047,
+   "n_onset_backed": 1990,
+   "rule_added_share": 0.0278,
+   "f1_50_time": 0.834,
+   "mae_ms_time": 15.5,
+   "f1_50_strum_time": 0.811,
+   "mae_ms_strum_time": 19.0,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1990,
+     "grid_fit": -0.053,
+     "hit": 0.377,
+     "chance": 0.431,
+     "median_dist_ms": 13.0
+    },
+    "beat_this_raw": {
+     "n": 1990,
+     "grid_fit": 0.086,
+     "hit": 0.322,
+     "chance": 0.236,
+     "median_dist_ms": 14.8
+    },
+    "beatmap": {
+     "n": 1990,
+     "grid_fit": 0.084,
+     "hit": 0.353,
+     "chance": 0.269,
+     "median_dist_ms": 14.5
+    },
+    "reference": {
+     "n": 1990,
+     "grid_fit": 0.154,
+     "hit": 0.379,
+     "chance": 0.225,
+     "median_dist_ms": 13.1
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1990,
+     "grid_fit": 0.775,
+     "hit": 0.978,
+     "chance": 0.204,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1990,
+     "grid_fit": -0.006,
+     "hit": 0.32,
+     "chance": 0.325,
+     "median_dist_ms": 16.3
+    },
+    "beatmap": {
+     "n": 1990,
+     "grid_fit": -0.054,
+     "hit": 0.297,
+     "chance": 0.351,
+     "median_dist_ms": 17.2
+    },
+    "reference": {
+     "n": 1990,
+     "grid_fit": -0.011,
+     "hit": 0.325,
+     "chance": 0.335,
+     "median_dist_ms": 16.0
+    }
+   }
+  }
+ },
+ {
+  "arm": "stems",
+  "slug": "brmc-weapon-of-choice",
+  "run": "F:\\transcriber-2\\out\\r6\\stems\\brmc-weapon-of-choice",
+  "offset": {
+   "offset_s": 0.010281036848075303,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.002298530612193872,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   4.84,
+   172.19
+  ],
+  "audio_end_s": 173.71,
+  "chart_bpm_median": 150.0,
+  "chart_bpm_range": [
+   138.0,
+   161.0
+  ],
+  "chart_tempo_events": 101,
+  "strum_bpm": 148.96,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 150.0,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 19,
+   "max_err_ms": 20.0,
+   "outliers": 38,
+   "review_kinds": []
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 0.0,
+    "bad_s": 2.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 2.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 2.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 2.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.254,
+   "prec35": 0.255,
+   "median_abs_ms": 51.8,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.254,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 4.8,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "beat_this": {
+   "hit35": 0.998,
+   "prec35": 0.998,
+   "median_abs_ms": 6.8,
+   "rate_ratio": 1.007,
+   "octave": "ok",
+   "folded_hit35": 0.998,
+   "worst10_hit35": 0.96,
+   "worst10_at_s": 122.8,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "beatmap": {
+   "hit35": 0.986,
+   "prec35": 0.986,
+   "median_abs_ms": 8.4,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.986,
+   "worst10_hit35": 0.8,
+   "worst10_at_s": 122.8,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 150.4,
+    "bad_s": 121.9,
+    "overlap_s": 118.7,
+    "precision": 0.789,
+    "recall": 0.973
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 121.9,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 150.4,
+    "bad_s": 121.9,
+    "overlap_s": 118.7,
+    "precision": 0.789,
+    "recall": 0.973
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 121.9,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 121.9,
+  "drums": {
+   "n_hits": 1454,
+   "snap_bpm": 148.96,
+   "fit_old_grid": 0.997,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 0.998,
+   "chart_hits_fit_chart_triplet16": 0.985,
+   "fit_chart32_no_resnap": 0.281,
+   "fit_beatthis32_no_resnap": 0.208,
+   "f1_50_stored": 0.893,
+   "mae_ms_stored": 13.7,
+   "f1_50_resnap_chartmap": 0.835,
+   "mae_ms_resnap_chartmap": 3.6,
+   "fit_chart32_after_resnap": 0.992,
+   "f1_50_resnap_beatthis": 0.872,
+   "mae_ms_resnap_beatthis": 11.9,
+   "moved_ms_median_resnap_chartmap": 12.0
+  },
+  "drums_map": {
+   "n_hits": 1454,
+   "n_onset_backed": 1347,
+   "rule_added_share": 0.074,
+   "f1_50_time": 0.893,
+   "mae_ms_time": 13.7,
+   "grid_fit": {
+    "strum": {
+     "n": 1347,
+     "grid_fit": 0.873,
+     "hit": 0.999,
+     "chance": 0.126,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1347,
+     "grid_fit": 0.042,
+     "hit": 0.444,
+     "chance": 0.402,
+     "median_dist_ms": 11.1
+    },
+    "beatmap": {
+     "n": 1347,
+     "grid_fit": 0.275,
+     "hit": 0.558,
+     "chance": 0.282,
+     "median_dist_ms": 9.0
+    },
+    "reference": {
+     "n": 1347,
+     "grid_fit": 0.036,
+     "hit": 0.463,
+     "chance": 0.426,
+     "median_dist_ms": 11.3
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 205,
+    "on_beat": 0.039,
+    "half_beat": 0.039,
+    "mod4_top1": 0.5,
+    "mod4_top2": 0.875,
+    "parity_imbalance": 0.75
+   },
+   "beat_this": {
+    "n": 205,
+    "on_beat": 0.815,
+    "half_beat": 0.093,
+    "mod4_top1": 0.509,
+    "mod4_top2": 0.988,
+    "parity_imbalance": 0.976
+   },
+   "chart_quarters": {
+    "n": 205,
+    "on_beat": 0.81,
+    "half_beat": 0.093,
+    "mod4_top1": 0.506,
+    "mod4_top2": 0.988,
+    "parity_imbalance": 0.976
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1454,
+   "n_onset_backed": 1347,
+   "rule_added_share": 0.0736,
+   "f1_50_time": 0.917,
+   "mae_ms_time": 10.1,
+   "f1_50_strum_time": 0.893,
+   "mae_ms_strum_time": 13.7,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1347,
+     "grid_fit": 0.174,
+     "hit": 0.692,
+     "chance": 0.518,
+     "median_dist_ms": 6.4
+    },
+    "beat_this_raw": {
+     "n": 1347,
+     "grid_fit": 0.416,
+     "hit": 0.63,
+     "chance": 0.214,
+     "median_dist_ms": 7.7
+    },
+    "beatmap": {
+     "n": 1347,
+     "grid_fit": 0.321,
+     "hit": 0.579,
+     "chance": 0.258,
+     "median_dist_ms": 8.3
+    },
+    "reference": {
+     "n": 1347,
+     "grid_fit": 0.363,
+     "hit": 0.575,
+     "chance": 0.212,
+     "median_dist_ms": 8.6
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1347,
+     "grid_fit": 0.873,
+     "hit": 0.999,
+     "chance": 0.126,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1347,
+     "grid_fit": 0.042,
+     "hit": 0.444,
+     "chance": 0.402,
+     "median_dist_ms": 11.1
+    },
+    "beatmap": {
+     "n": 1347,
+     "grid_fit": 0.275,
+     "hit": 0.558,
+     "chance": 0.282,
+     "median_dist_ms": 9.0
+    },
+    "reference": {
+     "n": 1347,
+     "grid_fit": 0.036,
+     "hit": 0.463,
+     "chance": 0.426,
+     "median_dist_ms": 11.3
+    }
+   }
+  }
+ },
+ {
+  "arm": "stems",
+  "slug": "direct-johnny",
+  "run": "F:\\transcriber-2\\out\\r6\\stems\\direct-johnny",
+  "offset": {
+   "offset_s": 0.007377551020407108,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.004174603174583069,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   3.6,
+   161.01
+  ],
+  "audio_end_s": 163.89,
+  "chart_bpm_median": 134.53,
+  "chart_bpm_range": [
+   130.15,
+   137.61
+  ],
+  "chart_tempo_events": 286,
+  "strum_bpm": 134.0,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 136.36,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 5,
+   "max_err_ms": 19.273,
+   "outliers": 25,
+   "review_kinds": []
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "strum": {
+   "hit35": 0.994,
+   "prec35": 0.994,
+   "median_abs_ms": 17.9,
+   "rate_ratio": 1.001,
+   "octave": "ok",
+   "folded_hit35": 0.994,
+   "worst10_hit35": 0.909,
+   "worst10_at_s": 65.6,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "beat_this": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 6.6,
+   "rate_ratio": 1.018,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "beatmap": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 11.3,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 18.3,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": 0.0,
+    "recall": null
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "meter": {
+    "flagged_s": 18.3,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": 0.0,
+    "recall": null
+   }
+  },
+  "strum_bad_s": 0.0,
+  "drums": {
+   "n_hits": 960,
+   "snap_bpm": 134.0,
+   "fit_old_grid": 0.997,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 1.0,
+   "chart_hits_fit_chart_triplet16": 0.987,
+   "fit_chart32_no_resnap": 0.008,
+   "fit_beatthis32_no_resnap": 0.097,
+   "f1_50_stored": 0.87,
+   "mae_ms_stored": 36.6,
+   "f1_50_resnap_chartmap": 0.104,
+   "mae_ms_resnap_chartmap": 2.9,
+   "fit_chart32_after_resnap": 0.992,
+   "f1_50_resnap_beatthis": 0.413,
+   "mae_ms_resnap_beatthis": 36.2,
+   "moved_ms_median_resnap_chartmap": 17.7
+  },
+  "drums_map": {
+   "n_hits": 960,
+   "n_onset_backed": 955,
+   "rule_added_share": 0.005,
+   "f1_50_time": 0.87,
+   "mae_ms_time": 36.6,
+   "grid_fit": {
+    "strum": {
+     "n": 955,
+     "grid_fit": 0.999,
+     "hit": 1.0,
+     "chance": 0.001,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 955,
+     "grid_fit": -0.387,
+     "hit": 0.326,
+     "chance": 0.713,
+     "median_dist_ms": 13.3
+    },
+    "beatmap": {
+     "n": 955,
+     "grid_fit": 0.792,
+     "hit": 0.919,
+     "chance": 0.128,
+     "median_dist_ms": 6.3
+    },
+    "reference": {
+     "n": 955,
+     "grid_fit": -0.936,
+     "hit": 0.025,
+     "chance": 0.961,
+     "median_dist_ms": 17.7
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 193,
+    "on_beat": 0.0,
+    "half_beat": 0.0,
+    "mod4_top1": 0.0,
+    "mod4_top2": 0.0,
+    "parity_imbalance": null
+   },
+   "beat_this": {
+    "n": 193,
+    "on_beat": 0.87,
+    "half_beat": 0.062,
+    "mod4_top1": 0.476,
+    "mod4_top2": 0.94,
+    "parity_imbalance": 0.881
+   },
+   "chart_quarters": {
+    "n": 193,
+    "on_beat": 0.907,
+    "half_beat": 0.067,
+    "mod4_top1": 0.469,
+    "mod4_top2": 0.931,
+    "parity_imbalance": 0.863
+   }
+  },
+  "drums_v5": {
+   "n_hits": 960,
+   "n_onset_backed": 955,
+   "rule_added_share": 0.0052,
+   "f1_50_time": 0.889,
+   "mae_ms_time": 11.3,
+   "f1_50_strum_time": 0.87,
+   "mae_ms_strum_time": 36.6,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 955,
+     "grid_fit": -0.953,
+     "hit": 0.019,
+     "chance": 0.972,
+     "median_dist_ms": 24.1
+    },
+    "beat_this_raw": {
+     "n": 955,
+     "grid_fit": -0.13,
+     "hit": 0.265,
+     "chance": 0.395,
+     "median_dist_ms": 15.7
+    },
+    "beatmap": {
+     "n": 955,
+     "grid_fit": -0.709,
+     "hit": 0.041,
+     "chance": 0.75,
+     "median_dist_ms": 21.6
+    },
+    "reference": {
+     "n": 955,
+     "grid_fit": 0.348,
+     "hit": 0.421,
+     "chance": 0.073,
+     "median_dist_ms": 11.1
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 955,
+     "grid_fit": 0.999,
+     "hit": 1.0,
+     "chance": 0.001,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 955,
+     "grid_fit": -0.387,
+     "hit": 0.326,
+     "chance": 0.713,
+     "median_dist_ms": 13.3
+    },
+    "beatmap": {
+     "n": 955,
+     "grid_fit": 0.792,
+     "hit": 0.919,
+     "chance": 0.128,
+     "median_dist_ms": 6.3
+    },
+    "reference": {
+     "n": 955,
+     "grid_fit": -0.936,
+     "hit": 0.025,
+     "chance": 0.961,
+     "median_dist_ms": 17.7
+    }
+   }
+  }
+ },
+ {
+  "arm": "stems",
+  "slug": "doors-when-im-gone",
+  "run": "F:\\transcriber-2\\out\\r6\\stems\\doors-when-im-gone",
+  "offset": {
+   "offset_s": 0.007506707482993818,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.004081657029459507,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   9.35,
+   252.99
+  ],
+  "audio_end_s": 265.37,
+  "chart_bpm_median": 74.05,
+  "chart_bpm_range": [
+   70.2,
+   78.15
+  ],
+  "chart_tempo_events": 79,
+  "strum_bpm": 101.7,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 75.0,
+   "level_share": 0.832,
+   "switches": [
+    [
+     173.5,
+     208.4,
+     2.0
+    ],
+    [
+     238.4,
+     245.7,
+     2.0
+    ]
+   ],
+   "dropped": 49,
+   "inserted": 0,
+   "tempo_events": 19,
+   "max_err_ms": 20.0,
+   "outliers": 46,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 42.2,
+    "bad_s": 22.7,
+    "overlap_s": 21.1,
+    "precision": 0.5,
+    "recall": 0.927
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 22.7,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 22.7,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 22.7,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.123,
+   "prec35": 0.09,
+   "median_abs_ms": 146.8,
+   "rate_ratio": 1.374,
+   "octave": "other",
+   "folded_hit35": null,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 14.3,
+   "windows": 234,
+   "windows_octave_wrong": 234,
+   "n_ref_beats": 301
+  },
+  "beat_this": {
+   "hit35": 0.97,
+   "prec35": 0.834,
+   "median_abs_ms": 8.1,
+   "rate_ratio": 1.014,
+   "octave": "ok",
+   "folded_hit35": 0.97,
+   "worst10_hit35": 0.667,
+   "worst10_at_s": 162.3,
+   "windows": 234,
+   "windows_octave_wrong": 47,
+   "n_ref_beats": 301
+  },
+  "beatmap": {
+   "hit35": 0.867,
+   "prec35": 0.867,
+   "median_abs_ms": 6.4,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.867,
+   "worst10_hit35": 0.154,
+   "worst10_at_s": 199.3,
+   "windows": 234,
+   "windows_octave_wrong": 14,
+   "n_ref_beats": 301
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 234,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 301
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 243.6,
+    "bad_s": 243.2,
+    "overlap_s": 243.2,
+    "precision": 0.998,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 243.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 243.6,
+    "bad_s": 243.2,
+    "overlap_s": 243.2,
+    "precision": 0.998,
+    "recall": 1.0
+   },
+   "meter": {
+    "flagged_s": 78.8,
+    "bad_s": 243.2,
+    "overlap_s": 78.8,
+    "precision": 1.0,
+    "recall": 0.324
+   }
+  },
+  "strum_bad_s": 243.2,
+  "drums": {
+   "n_hits": 1386,
+   "snap_bpm": 101.7,
+   "fit_old_grid": 0.988,
+   "fit_old_grid_control_halfstep": 0.001,
+   "chart_hits_fit_chart32": 0.985,
+   "chart_hits_fit_chart_triplet16": 0.68,
+   "fit_chart32_no_resnap": 0.135,
+   "fit_beatthis32_no_resnap": 0.135,
+   "f1_50_stored": 0.956,
+   "mae_ms_stored": 19.2,
+   "f1_50_resnap_chartmap": 0.952,
+   "mae_ms_resnap_chartmap": 0.6,
+   "fit_chart32_after_resnap": 0.97,
+   "f1_50_resnap_beatthis": 0.932,
+   "mae_ms_resnap_beatthis": 10.2,
+   "moved_ms_median_resnap_chartmap": 18.2
+  },
+  "drums_map": {
+   "n_hits": 1386,
+   "n_onset_backed": 1386,
+   "rule_added_share": 0.0,
+   "f1_50_time": 0.956,
+   "mae_ms_time": 19.2,
+   "grid_fit": {
+    "strum": {
+     "n": 1386,
+     "grid_fit": 0.758,
+     "hit": 0.994,
+     "chance": 0.236,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1386,
+     "grid_fit": 0.037,
+     "hit": 0.278,
+     "chance": 0.241,
+     "median_dist_ms": 17.5
+    },
+    "beatmap": {
+     "n": 1386,
+     "grid_fit": 0.122,
+     "hit": 0.282,
+     "chance": 0.16,
+     "median_dist_ms": 18.2
+    },
+    "reference": {
+     "n": 1386,
+     "grid_fit": 0.141,
+     "hit": 0.275,
+     "chance": 0.134,
+     "median_dist_ms": 18.2
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 285,
+    "on_beat": 0.112,
+    "half_beat": 0.126,
+    "mod4_top1": 0.281,
+    "mod4_top2": 0.531,
+    "parity_imbalance": 0.0
+   },
+   "beat_this": {
+    "n": 285,
+    "on_beat": 0.568,
+    "half_beat": 0.126,
+    "mod4_top1": 0.383,
+    "mod4_top2": 0.753,
+    "parity_imbalance": 0.506
+   },
+   "chart_quarters": {
+    "n": 285,
+    "on_beat": 0.547,
+    "half_beat": 0.056,
+    "mod4_top1": 0.442,
+    "mod4_top2": 0.878,
+    "parity_imbalance": 0.756
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1386,
+   "n_onset_backed": 1386,
+   "rule_added_share": 0.0,
+   "f1_50_time": 0.972,
+   "mae_ms_time": 11.8,
+   "f1_50_strum_time": 0.956,
+   "mae_ms_strum_time": 19.2,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1386,
+     "grid_fit": -0.034,
+     "hit": 0.394,
+     "chance": 0.428,
+     "median_dist_ms": 12.8
+    },
+    "beat_this_raw": {
+     "n": 1386,
+     "grid_fit": 0.4,
+     "hit": 0.602,
+     "chance": 0.202,
+     "median_dist_ms": 8.1
+    },
+    "beatmap": {
+     "n": 1386,
+     "grid_fit": 0.318,
+     "hit": 0.551,
+     "chance": 0.232,
+     "median_dist_ms": 9.1
+    },
+    "reference": {
+     "n": 1386,
+     "grid_fit": 0.261,
+     "hit": 0.408,
+     "chance": 0.146,
+     "median_dist_ms": 11.6
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1386,
+     "grid_fit": 0.758,
+     "hit": 0.994,
+     "chance": 0.236,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1386,
+     "grid_fit": 0.037,
+     "hit": 0.278,
+     "chance": 0.241,
+     "median_dist_ms": 17.5
+    },
+    "beatmap": {
+     "n": 1386,
+     "grid_fit": 0.122,
+     "hit": 0.282,
+     "chance": 0.16,
+     "median_dist_ms": 18.2
+    },
+    "reference": {
+     "n": 1386,
+     "grid_fit": 0.141,
+     "hit": 0.275,
+     "chance": 0.134,
+     "median_dist_ms": 18.2
+    }
+   }
+  }
+ },
+ {
+  "arm": "stems",
+  "slug": "def-leppard-foolin",
+  "run": "F:\\transcriber-2\\out\\r6\\stems\\def-leppard-foolin",
+  "offset": {
+   "offset_s": 0.013792027210894958,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.004229545918363444,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   4.22,
+   270.39
+  ],
+  "audio_end_s": 274.87,
+  "chart_bpm_median": 114.0,
+  "chart_bpm_range": [
+   112.0,
+   115.0
+  ],
+  "chart_tempo_events": 58,
+  "strum_bpm": 113.86,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 115.38,
+   "level_share": 0.873,
+   "switches": [
+    [
+     9.5,
+     29.5,
+     2.0
+    ],
+    [
+     178.7,
+     192.4,
+     2.0
+    ]
+   ],
+   "dropped": 60,
+   "inserted": 0,
+   "tempo_events": 15,
+   "max_err_ms": 20.0,
+   "outliers": 59,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 33.8,
+    "bad_s": 39.5,
+    "overlap_s": 31.6,
+    "precision": 0.937,
+    "recall": 0.8
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 39.5,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 39.5,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 39.5,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.551,
+   "prec35": 0.55,
+   "median_abs_ms": 33.8,
+   "rate_ratio": 0.999,
+   "octave": "ok",
+   "folded_hit35": 0.551,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 4.2,
+   "windows": 257,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 506
+  },
+  "beat_this": {
+   "hit35": 0.964,
+   "prec35": 0.873,
+   "median_abs_ms": 6.9,
+   "rate_ratio": 1.012,
+   "octave": "ok",
+   "folded_hit35": 0.964,
+   "worst10_hit35": 0.55,
+   "worst10_at_s": 4.2,
+   "windows": 257,
+   "windows_octave_wrong": 39,
+   "n_ref_beats": 506
+  },
+  "beatmap": {
+   "hit35": 0.87,
+   "prec35": 0.882,
+   "median_abs_ms": 7.5,
+   "rate_ratio": 0.998,
+   "octave": "ok",
+   "folded_hit35": 0.87,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 9.2,
+   "windows": 257,
+   "windows_octave_wrong": 10,
+   "n_ref_beats": 506
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 257,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 506
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 186.0,
+    "bad_s": 118.1,
+    "overlap_s": 102.3,
+    "precision": 0.55,
+    "recall": 0.866
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 118.1,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 152.8,
+    "bad_s": 118.1,
+    "overlap_s": 102.3,
+    "precision": 0.669,
+    "recall": 0.866
+   },
+   "meter": {
+    "flagged_s": 51.9,
+    "bad_s": 118.1,
+    "overlap_s": 3.2,
+    "precision": 0.061,
+    "recall": 0.027
+   }
+  },
+  "strum_bad_s": 118.1,
+  "drums": {
+   "n_hits": 1336,
+   "snap_bpm": 113.86,
+   "fit_old_grid": 0.988,
+   "fit_old_grid_control_halfstep": 0.004,
+   "chart_hits_fit_chart32": 0.96,
+   "chart_hits_fit_chart_triplet16": 0.971,
+   "fit_chart32_no_resnap": 0.001,
+   "fit_beatthis32_no_resnap": 0.032,
+   "f1_50_stored": 0.93,
+   "mae_ms_stored": 29.1,
+   "f1_50_resnap_chartmap": 0.667,
+   "mae_ms_resnap_chartmap": 0.6,
+   "fit_chart32_after_resnap": 0.984,
+   "f1_50_resnap_beatthis": 0.644,
+   "mae_ms_resnap_beatthis": 9.3,
+   "moved_ms_median_resnap_chartmap": 27.2
+  },
+  "drums_map": {
+   "n_hits": 1336,
+   "n_onset_backed": 1154,
+   "rule_added_share": 0.136,
+   "f1_50_time": 0.93,
+   "mae_ms_time": 29.1,
+   "grid_fit": {
+    "strum": {
+     "n": 1154,
+     "grid_fit": 0.948,
+     "hit": 0.993,
+     "chance": 0.045,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1154,
+     "grid_fit": -0.66,
+     "hit": 0.078,
+     "chance": 0.738,
+     "median_dist_ms": 25.8
+    },
+    "beatmap": {
+     "n": 1154,
+     "grid_fit": -0.66,
+     "hit": 0.056,
+     "chance": 0.717,
+     "median_dist_ms": 24.2
+    },
+    "reference": {
+     "n": 1154,
+     "grid_fit": -0.763,
+     "hit": 0.011,
+     "chance": 0.775,
+     "median_dist_ms": 26.7
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 278,
+    "on_beat": 0.493,
+    "half_beat": 0.151,
+    "mod4_top1": 0.401,
+    "mod4_top2": 0.796,
+    "parity_imbalance": 0.591
+   },
+   "beat_this": {
+    "n": 277,
+    "on_beat": 0.758,
+    "half_beat": 0.162,
+    "mod4_top1": 0.4,
+    "mod4_top2": 0.786,
+    "parity_imbalance": 0.571
+   },
+   "chart_quarters": {
+    "n": 278,
+    "on_beat": 0.755,
+    "half_beat": 0.173,
+    "mod4_top1": 0.405,
+    "mod4_top2": 0.79,
+    "parity_imbalance": 0.581
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1336,
+   "n_onset_backed": 1154,
+   "rule_added_share": 0.1362,
+   "f1_50_time": 0.93,
+   "mae_ms_time": 15.0,
+   "f1_50_strum_time": 0.93,
+   "mae_ms_strum_time": 29.1,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1154,
+     "grid_fit": -0.788,
+     "hit": 0.081,
+     "chance": 0.868,
+     "median_dist_ms": 24.0
+    },
+    "beat_this_raw": {
+     "n": 1154,
+     "grid_fit": 0.453,
+     "hit": 0.543,
+     "chance": 0.09,
+     "median_dist_ms": 9.2
+    },
+    "beatmap": {
+     "n": 1154,
+     "grid_fit": 0.61,
+     "hit": 0.661,
+     "chance": 0.051,
+     "median_dist_ms": 7.1
+    },
+    "reference": {
+     "n": 1154,
+     "grid_fit": 0.385,
+     "hit": 0.442,
+     "chance": 0.057,
+     "median_dist_ms": 11.1
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1154,
+     "grid_fit": 0.948,
+     "hit": 0.993,
+     "chance": 0.045,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1154,
+     "grid_fit": -0.66,
+     "hit": 0.078,
+     "chance": 0.738,
+     "median_dist_ms": 25.8
+    },
+    "beatmap": {
+     "n": 1154,
+     "grid_fit": -0.66,
+     "hit": 0.056,
+     "chance": 0.717,
+     "median_dist_ms": 24.2
+    },
+    "reference": {
+     "n": 1154,
+     "grid_fit": -0.763,
+     "hit": 0.011,
+     "chance": 0.775,
+     "median_dist_ms": 26.7
+    }
+   }
+  }
+ },
+ {
+  "arm": "stems",
+  "slug": "kings-and-queens-neversoft",
+  "run": "F:\\transcriber-2\\out\\r6\\stems\\kings-and-queens-neversoft",
+  "offset": {
+   "offset_s": 0.013010204081632509,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.002811238661877269,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   5.89,
+   331.69
+  ],
+  "audio_end_s": 337.59,
+  "chart_bpm_median": 82.3,
+  "chart_bpm_range": [
+   80.32,
+   165.75
+  ],
+  "chart_tempo_events": 378,
+  "strum_bpm": 165.0,
+  "reconcile_level": 0.5,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 83.33,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 23,
+   "max_err_ms": 20.0,
+   "outliers": 66,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "ambiguous"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 320.0,
+    "bad_s": 64.0,
+    "overlap_s": 58.2,
+    "precision": 0.182,
+    "recall": 0.91
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 64.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 64.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 64.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.998,
+   "prec35": 0.498,
+   "median_abs_ms": 15.6,
+   "rate_ratio": 1.999,
+   "octave": "double",
+   "folded_hit35": 0.999,
+   "worst10_hit35": 0.923,
+   "worst10_at_s": 229.9,
+   "windows": 316,
+   "windows_octave_wrong": 316,
+   "n_ref_beats": 449
+  },
+  "beat_this": {
+   "hit35": 0.857,
+   "prec35": 0.912,
+   "median_abs_ms": 9.0,
+   "rate_ratio": 1.01,
+   "octave": "ok",
+   "folded_hit35": 0.857,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 11.9,
+   "windows": 316,
+   "windows_octave_wrong": 26,
+   "n_ref_beats": 449
+  },
+  "beatmap": {
+   "hit35": 0.826,
+   "prec35": 0.879,
+   "median_abs_ms": 5.7,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.826,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 11.9,
+   "windows": 316,
+   "windows_octave_wrong": 55,
+   "n_ref_beats": 449
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 316,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 449
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 320.0,
+    "bad_s": 325.8,
+    "overlap_s": 320.0,
+    "precision": 1.0,
+    "recall": 0.982
+   },
+   "octave": {
+    "flagged_s": 320.0,
+    "bad_s": 325.8,
+    "overlap_s": 320.0,
+    "precision": 1.0,
+    "recall": 0.982
+   },
+   "bpm_phase": {
+    "flagged_s": 18.1,
+    "bad_s": 325.8,
+    "overlap_s": 18.1,
+    "precision": 1.0,
+    "recall": 0.056
+   },
+   "meter": {
+    "flagged_s": 46.9,
+    "bad_s": 325.8,
+    "overlap_s": 46.9,
+    "precision": 1.0,
+    "recall": 0.144
+   }
+  },
+  "strum_bad_s": 325.8,
+  "drums": {
+   "n_hits": 2475,
+   "snap_bpm": 165.0,
+   "fit_old_grid": 0.996,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 0.981,
+   "chart_hits_fit_chart_triplet16": 0.514,
+   "fit_chart32_no_resnap": 0.003,
+   "fit_beatthis32_no_resnap": 0.067,
+   "f1_50_stored": 0.919,
+   "mae_ms_stored": 22.1,
+   "f1_50_resnap_chartmap": 0.91,
+   "mae_ms_resnap_chartmap": 13.7,
+   "fit_chart32_after_resnap": 0.593,
+   "f1_50_resnap_beatthis": 0.909,
+   "mae_ms_resnap_beatthis": 17.2,
+   "moved_ms_median_resnap_chartmap": 14.8
+  },
+  "drums_map": {
+   "n_hits": 2475,
+   "n_onset_backed": 2223,
+   "rule_added_share": 0.102,
+   "f1_50_time": 0.919,
+   "mae_ms_time": 22.1,
+   "grid_fit": {
+    "strum": {
+     "n": 2223,
+     "grid_fit": 0.961,
+     "hit": 0.997,
+     "chance": 0.036,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 2223,
+     "grid_fit": 0.004,
+     "hit": 0.28,
+     "chance": 0.276,
+     "median_dist_ms": 16.3
+    },
+    "beatmap": {
+     "n": 2223,
+     "grid_fit": -0.002,
+     "hit": 0.16,
+     "chance": 0.162,
+     "median_dist_ms": 19.0
+    },
+    "reference": {
+     "n": 2223,
+     "grid_fit": 0.002,
+     "hit": 0.117,
+     "chance": 0.115,
+     "median_dist_ms": 17.7
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 1084,
+    "on_beat": 0.147,
+    "half_beat": 0.103,
+    "mod4_top1": 0.566,
+    "mod4_top2": 0.893,
+    "parity_imbalance": 0.208
+   },
+   "beat_this": {
+    "n": 1084,
+    "on_beat": 0.254,
+    "half_beat": 0.243,
+    "mod4_top1": 0.331,
+    "mod4_top2": 0.64,
+    "parity_imbalance": 0.28
+   },
+   "chart_quarters": {
+    "n": 1084,
+    "on_beat": 0.254,
+    "half_beat": 0.245,
+    "mod4_top1": 0.327,
+    "mod4_top2": 0.64,
+    "parity_imbalance": 0.28
+   }
+  },
+  "drums_v5": {
+   "n_hits": 2475,
+   "n_onset_backed": 2223,
+   "rule_added_share": 0.1018,
+   "f1_50_time": 0.956,
+   "mae_ms_time": 13.7,
+   "f1_50_strum_time": 0.919,
+   "mae_ms_strum_time": 22.1,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 2223,
+     "grid_fit": -0.583,
+     "hit": 0.298,
+     "chance": 0.88,
+     "median_dist_ms": 13.9
+    },
+    "beat_this_raw": {
+     "n": 2223,
+     "grid_fit": 0.055,
+     "hit": 0.256,
+     "chance": 0.201,
+     "median_dist_ms": 15.6
+    },
+    "beatmap": {
+     "n": 2223,
+     "grid_fit": 0.197,
+     "hit": 0.351,
+     "chance": 0.154,
+     "median_dist_ms": 12.0
+    },
+    "reference": {
+     "n": 2223,
+     "grid_fit": 0.208,
+     "hit": 0.32,
+     "chance": 0.112,
+     "median_dist_ms": 12.4
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 2223,
+     "grid_fit": 0.961,
+     "hit": 0.997,
+     "chance": 0.036,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 2223,
+     "grid_fit": 0.004,
+     "hit": 0.28,
+     "chance": 0.276,
+     "median_dist_ms": 16.3
+    },
+    "beatmap": {
+     "n": 2223,
+     "grid_fit": -0.002,
+     "hit": 0.16,
+     "chance": 0.162,
+     "median_dist_ms": 19.0
+    },
+    "reference": {
+     "n": 2223,
+     "grid_fit": 0.002,
+     "hit": 0.117,
+     "chance": 0.115,
+     "median_dist_ms": 17.7
+    }
+   }
+  }
+ },
+ {
+  "arm": "mix",
+  "slug": "blink182-stay-together",
+  "run": "F:\\transcriber-2\\out\\r6\\mix\\blink182-stay-together",
+  "offset": {
+   "offset_s": 0.00611611337874291,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.011334324829917364,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   6.67,
+   244.96
+  ],
+  "audio_end_s": 247.25,
+  "chart_bpm_median": 72.47,
+  "chart_bpm_range": [
+   71.86,
+   73.32
+  ],
+  "chart_tempo_events": 73,
+  "strum_bpm": 145.02,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 73.17,
+   "level_share": 0.579,
+   "switches": [
+    [
+     0.0,
+     29.8,
+     2.0
+    ],
+    [
+     59.6,
+     65.4,
+     2.0
+    ],
+    [
+     74.5,
+     82.8,
+     2.0
+    ],
+    [
+     119.2,
+     178.8,
+     2.0
+    ]
+   ],
+   "dropped": 121,
+   "inserted": 0,
+   "tempo_events": 16,
+   "max_err_ms": 20.0,
+   "outliers": 29,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "ambiguous"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 238.3,
+    "bad_s": 23.2,
+    "overlap_s": 23.2,
+    "precision": 0.097,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 23.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 23.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 23.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.997,
+   "prec35": 0.497,
+   "median_abs_ms": 12.4,
+   "rate_ratio": 2.0,
+   "octave": "double",
+   "folded_hit35": 0.995,
+   "worst10_hit35": 0.917,
+   "worst10_at_s": 7.7,
+   "windows": 229,
+   "windows_octave_wrong": 229,
+   "n_ref_beats": 289
+  },
+  "beat_this": {
+   "hit35": 1.0,
+   "prec35": 0.725,
+   "median_abs_ms": 7.6,
+   "rate_ratio": 1.97,
+   "octave": "double",
+   "folded_hit35": 0.69,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 229,
+   "windows_octave_wrong": 99,
+   "n_ref_beats": 289
+  },
+  "beatmap": {
+   "hit35": 0.896,
+   "prec35": 0.908,
+   "median_abs_ms": 8.4,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.896,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 121.7,
+   "windows": 229,
+   "windows_octave_wrong": 9,
+   "n_ref_beats": 289
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 229,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 289
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 149.4,
+    "bad_s": 238.3,
+    "overlap_s": 149.4,
+    "precision": 1.0,
+    "recall": 0.627
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 238.3,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 149.4,
+    "bad_s": 238.3,
+    "overlap_s": 149.4,
+    "precision": 1.0,
+    "recall": 0.627
+   },
+   "meter": {
+    "flagged_s": 31.4,
+    "bad_s": 238.3,
+    "overlap_s": 31.4,
+    "precision": 1.0,
+    "recall": 0.132
+   }
+  },
+  "strum_bad_s": 238.3,
+  "drums": {
+   "n_hits": 1528,
+   "snap_bpm": 145.02,
+   "fit_old_grid": 0.995,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 0.989,
+   "chart_hits_fit_chart_triplet16": 0.604,
+   "fit_chart32_no_resnap": 0.125,
+   "fit_beatthis32_no_resnap": 0.141,
+   "f1_50_stored": 0.973,
+   "mae_ms_stored": 14.7,
+   "f1_50_resnap_chartmap": 0.96,
+   "mae_ms_resnap_chartmap": 2.1,
+   "fit_chart32_after_resnap": 0.912,
+   "f1_50_resnap_beatthis": 0.962,
+   "mae_ms_resnap_beatthis": 9.6,
+   "moved_ms_median_resnap_chartmap": 10.6
+  },
+  "drums_map": {
+   "n_hits": 1528,
+   "n_onset_backed": 1453,
+   "rule_added_share": 0.049,
+   "f1_50_time": 0.973,
+   "mae_ms_time": 14.7,
+   "grid_fit": {
+    "strum": {
+     "n": 1453,
+     "grid_fit": 0.93,
+     "hit": 0.997,
+     "chance": 0.067,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1453,
+     "grid_fit": 0.128,
+     "hit": 0.341,
+     "chance": 0.213,
+     "median_dist_ms": 13.6
+    },
+    "beatmap": {
+     "n": 1453,
+     "grid_fit": 0.182,
+     "hit": 0.318,
+     "chance": 0.136,
+     "median_dist_ms": 12.7
+    },
+    "reference": {
+     "n": 1453,
+     "grid_fit": 0.265,
+     "hit": 0.422,
+     "chance": 0.157,
+     "median_dist_ms": 11.8
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 315,
+    "on_beat": 0.543,
+    "half_beat": 0.251,
+    "mod4_top1": 0.673,
+    "mod4_top2": 0.83,
+    "parity_imbalance": 0.497
+   },
+   "beat_this": {
+    "n": 315,
+    "on_beat": 0.559,
+    "half_beat": 0.251,
+    "mod4_top1": 0.352,
+    "mod4_top2": 0.648,
+    "parity_imbalance": 0.295
+   },
+   "chart_quarters": {
+    "n": 315,
+    "on_beat": 0.467,
+    "half_beat": 0.168,
+    "mod4_top1": 0.456,
+    "mod4_top2": 0.884,
+    "parity_imbalance": 0.769
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1528,
+   "n_onset_backed": 1453,
+   "rule_added_share": 0.0491,
+   "f1_50_time": 0.974,
+   "mae_ms_time": 14.7,
+   "f1_50_strum_time": 0.973,
+   "mae_ms_strum_time": 14.7,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1453,
+     "grid_fit": 0.417,
+     "hit": 0.614,
+     "chance": 0.197,
+     "median_dist_ms": 8.1
+    },
+    "beat_this_raw": {
+     "n": 1453,
+     "grid_fit": 0.119,
+     "hit": 0.361,
+     "chance": 0.242,
+     "median_dist_ms": 13.9
+    },
+    "beatmap": {
+     "n": 1453,
+     "grid_fit": 0.234,
+     "hit": 0.409,
+     "chance": 0.175,
+     "median_dist_ms": 12.5
+    },
+    "reference": {
+     "n": 1453,
+     "grid_fit": 0.254,
+     "hit": 0.406,
+     "chance": 0.152,
+     "median_dist_ms": 12.4
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1453,
+     "grid_fit": 0.93,
+     "hit": 0.997,
+     "chance": 0.067,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1453,
+     "grid_fit": 0.128,
+     "hit": 0.341,
+     "chance": 0.213,
+     "median_dist_ms": 13.6
+    },
+    "beatmap": {
+     "n": 1453,
+     "grid_fit": 0.182,
+     "hit": 0.318,
+     "chance": 0.136,
+     "median_dist_ms": 12.7
+    },
+    "reference": {
+     "n": 1453,
+     "grid_fit": 0.265,
+     "hit": 0.422,
+     "chance": 0.157,
+     "median_dist_ms": 11.8
+    }
+   }
+  }
+ },
+ {
+  "arm": "mix",
+  "slug": "bon-jovi-lay-your-hands",
+  "run": "F:\\transcriber-2\\out\\r6\\mix\\bon-jovi-lay-your-hands",
+  "offset": {
+   "offset_s": 0.00739001360543729,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.00684262500005417,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   5.2,
+   355.64
+  ],
+  "audio_end_s": 359.82,
+  "chart_bpm_median": 100.3,
+  "chart_bpm_range": [
+   91.05,
+   110.05
+  ],
+  "chart_tempo_events": 107,
+  "strum_bpm": 100.12,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 100.0,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 64,
+   "max_err_ms": 20.0,
+   "outliers": 120,
+   "review_kinds": []
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 0.0,
+    "bad_s": 25.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 25.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 25.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 25.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.052,
+   "prec35": 0.051,
+   "median_abs_ms": 196.1,
+   "rate_ratio": 1.003,
+   "octave": "ok",
+   "folded_hit35": 0.052,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 95.2,
+   "windows": 341,
+   "windows_octave_wrong": 86,
+   "n_ref_beats": 577
+  },
+  "beat_this": {
+   "hit35": 0.971,
+   "prec35": 0.967,
+   "median_abs_ms": 11.5,
+   "rate_ratio": 1.002,
+   "octave": "ok",
+   "folded_hit35": 0.971,
+   "worst10_hit35": 0.812,
+   "worst10_at_s": 104.2,
+   "windows": 341,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 577
+  },
+  "beatmap": {
+   "hit35": 0.91,
+   "prec35": 0.906,
+   "median_abs_ms": 11.3,
+   "rate_ratio": 0.997,
+   "octave": "ok",
+   "folded_hit35": 0.91,
+   "worst10_hit35": 0.412,
+   "worst10_at_s": 285.2,
+   "windows": 341,
+   "windows_octave_wrong": 11,
+   "n_ref_beats": 577
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 341,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 577
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 344.5,
+    "bad_s": 342.8,
+    "overlap_s": 339.2,
+    "precision": 0.985,
+    "recall": 0.989
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 342.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 344.5,
+    "bad_s": 342.8,
+    "overlap_s": 339.2,
+    "precision": 0.985,
+    "recall": 0.989
+   },
+   "meter": {
+    "flagged_s": 7.1,
+    "bad_s": 342.8,
+    "overlap_s": 7.1,
+    "precision": 1.0,
+    "recall": 0.021
+   }
+  },
+  "strum_bad_s": 342.8,
+  "drums": {
+   "n_hits": 1868,
+   "snap_bpm": 100.12,
+   "fit_old_grid": 0.986,
+   "fit_old_grid_control_halfstep": 0.001,
+   "chart_hits_fit_chart32": 0.996,
+   "chart_hits_fit_chart_triplet16": 0.826,
+   "fit_chart32_no_resnap": 0.124,
+   "fit_beatthis32_no_resnap": 0.103,
+   "f1_50_stored": 0.768,
+   "mae_ms_stored": 19.7,
+   "f1_50_resnap_chartmap": 0.684,
+   "mae_ms_resnap_chartmap": 1.1,
+   "fit_chart32_after_resnap": 0.963,
+   "f1_50_resnap_beatthis": 0.71,
+   "mae_ms_resnap_beatthis": 13.2,
+   "moved_ms_median_resnap_chartmap": 16.5
+  },
+  "drums_map": {
+   "n_hits": 1868,
+   "n_onset_backed": 1826,
+   "rule_added_share": 0.022,
+   "f1_50_time": 0.768,
+   "mae_ms_time": 19.7,
+   "grid_fit": {
+    "strum": {
+     "n": 1826,
+     "grid_fit": 0.78,
+     "hit": 0.995,
+     "chance": 0.214,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1826,
+     "grid_fit": -0.056,
+     "hit": 0.289,
+     "chance": 0.345,
+     "median_dist_ms": 17.4
+    },
+    "beatmap": {
+     "n": 1826,
+     "grid_fit": -0.112,
+     "hit": 0.283,
+     "chance": 0.394,
+     "median_dist_ms": 17.8
+    },
+    "reference": {
+     "n": 1826,
+     "grid_fit": -0.028,
+     "hit": 0.291,
+     "chance": 0.319,
+     "median_dist_ms": 15.9
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 273,
+    "on_beat": 0.103,
+    "half_beat": 0.103,
+    "mod4_top1": 0.321,
+    "mod4_top2": 0.607,
+    "parity_imbalance": 0.0
+   },
+   "beat_this": {
+    "n": 273,
+    "on_beat": 0.769,
+    "half_beat": 0.088,
+    "mod4_top1": 0.39,
+    "mod4_top2": 0.595,
+    "parity_imbalance": 0.19
+   },
+   "chart_quarters": {
+    "n": 273,
+    "on_beat": 0.769,
+    "half_beat": 0.099,
+    "mod4_top1": 0.571,
+    "mod4_top2": 0.962,
+    "parity_imbalance": 0.924
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1868,
+   "n_onset_backed": 1826,
+   "rule_added_share": 0.0225,
+   "f1_50_time": 0.812,
+   "mae_ms_time": 15.0,
+   "f1_50_strum_time": 0.768,
+   "mae_ms_strum_time": 19.7,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1826,
+     "grid_fit": -0.009,
+     "hit": 0.406,
+     "chance": 0.416,
+     "median_dist_ms": 12.1
+    },
+    "beat_this_raw": {
+     "n": 1826,
+     "grid_fit": 0.11,
+     "hit": 0.327,
+     "chance": 0.218,
+     "median_dist_ms": 15.2
+    },
+    "beatmap": {
+     "n": 1826,
+     "grid_fit": 0.103,
+     "hit": 0.355,
+     "chance": 0.252,
+     "median_dist_ms": 14.6
+    },
+    "reference": {
+     "n": 1826,
+     "grid_fit": 0.149,
+     "hit": 0.369,
+     "chance": 0.22,
+     "median_dist_ms": 13.3
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1826,
+     "grid_fit": 0.78,
+     "hit": 0.995,
+     "chance": 0.214,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1826,
+     "grid_fit": -0.056,
+     "hit": 0.289,
+     "chance": 0.345,
+     "median_dist_ms": 17.4
+    },
+    "beatmap": {
+     "n": 1826,
+     "grid_fit": -0.112,
+     "hit": 0.283,
+     "chance": 0.394,
+     "median_dist_ms": 17.8
+    },
+    "reference": {
+     "n": 1826,
+     "grid_fit": -0.028,
+     "hit": 0.291,
+     "chance": 0.319,
+     "median_dist_ms": 15.9
+    }
+   }
+  }
+ },
+ {
+  "arm": "mix",
+  "slug": "brmc-weapon-of-choice",
+  "run": "F:\\transcriber-2\\out\\r6\\mix\\brmc-weapon-of-choice",
+  "offset": {
+   "offset_s": 0.010281036848075303,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.002298530612193872,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   4.84,
+   172.19
+  ],
+  "audio_end_s": 173.71,
+  "chart_bpm_median": 150.0,
+  "chart_bpm_range": [
+   138.0,
+   161.0
+  ],
+  "chart_tempo_events": 101,
+  "strum_bpm": 148.96,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 150.0,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 25,
+   "max_err_ms": 20.0,
+   "outliers": 37,
+   "review_kinds": []
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "strum": {
+   "hit35": 0.683,
+   "prec35": 0.685,
+   "median_abs_ms": 28.6,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.683,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 143.8,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "beat_this": {
+   "hit35": 0.993,
+   "prec35": 0.993,
+   "median_abs_ms": 7.5,
+   "rate_ratio": 1.007,
+   "octave": "ok",
+   "folded_hit35": 0.993,
+   "worst10_hit35": 0.88,
+   "worst10_at_s": 122.8,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "beatmap": {
+   "hit35": 0.995,
+   "prec35": 0.995,
+   "median_abs_ms": 7.2,
+   "rate_ratio": 0.999,
+   "octave": "ok",
+   "folded_hit35": 0.995,
+   "worst10_hit35": 0.92,
+   "worst10_at_s": 63.8,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 158,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 417
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 75.5,
+    "bad_s": 50.6,
+    "overlap_s": 47.4,
+    "precision": 0.627,
+    "recall": 0.936
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 50.6,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 75.5,
+    "bad_s": 50.6,
+    "overlap_s": 47.4,
+    "precision": 0.627,
+    "recall": 0.936
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 50.6,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 50.6,
+  "drums": {
+   "n_hits": 1306,
+   "snap_bpm": 148.96,
+   "fit_old_grid": 1.0,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 0.998,
+   "chart_hits_fit_chart_triplet16": 0.985,
+   "fit_chart32_no_resnap": 0.158,
+   "fit_beatthis32_no_resnap": 0.117,
+   "f1_50_stored": 0.909,
+   "mae_ms_stored": 21.2,
+   "f1_50_resnap_chartmap": 0.719,
+   "mae_ms_resnap_chartmap": 9.4,
+   "fit_chart32_after_resnap": 0.991,
+   "f1_50_resnap_beatthis": 0.788,
+   "mae_ms_resnap_beatthis": 14.9,
+   "moved_ms_median_resnap_chartmap": 12.9
+  },
+  "drums_map": {
+   "n_hits": 1306,
+   "n_onset_backed": 1240,
+   "rule_added_share": 0.051,
+   "f1_50_time": 0.909,
+   "mae_ms_time": 21.2,
+   "grid_fit": {
+    "strum": {
+     "n": 1240,
+     "grid_fit": 0.896,
+     "hit": 1.0,
+     "chance": 0.104,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1240,
+     "grid_fit": -0.23,
+     "hit": 0.325,
+     "chance": 0.555,
+     "median_dist_ms": 14.0
+    },
+    "beatmap": {
+     "n": 1240,
+     "grid_fit": -0.281,
+     "hit": 0.288,
+     "chance": 0.569,
+     "median_dist_ms": 14.5
+    },
+    "reference": {
+     "n": 1240,
+     "grid_fit": -0.223,
+     "hit": 0.368,
+     "chance": 0.591,
+     "median_dist_ms": 13.1
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 214,
+    "on_beat": 0.028,
+    "half_beat": 0.07,
+    "mod4_top1": 0.833,
+    "mod4_top2": 1.0,
+    "parity_imbalance": 1.0
+   },
+   "beat_this": {
+    "n": 214,
+    "on_beat": 0.771,
+    "half_beat": 0.112,
+    "mod4_top1": 0.503,
+    "mod4_top2": 0.982,
+    "parity_imbalance": 0.964
+   },
+   "chart_quarters": {
+    "n": 214,
+    "on_beat": 0.748,
+    "half_beat": 0.112,
+    "mod4_top1": 0.506,
+    "mod4_top2": 0.981,
+    "parity_imbalance": 0.963
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1306,
+   "n_onset_backed": 1240,
+   "rule_added_share": 0.0505,
+   "f1_50_time": 0.932,
+   "mae_ms_time": 11.3,
+   "f1_50_strum_time": 0.909,
+   "mae_ms_strum_time": 21.2,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1240,
+     "grid_fit": -0.312,
+     "hit": 0.384,
+     "chance": 0.696,
+     "median_dist_ms": 13.6
+    },
+    "beat_this_raw": {
+     "n": 1240,
+     "grid_fit": 0.42,
+     "hit": 0.625,
+     "chance": 0.205,
+     "median_dist_ms": 7.9
+    },
+    "beatmap": {
+     "n": 1240,
+     "grid_fit": 0.389,
+     "hit": 0.609,
+     "chance": 0.22,
+     "median_dist_ms": 7.9
+    },
+    "reference": {
+     "n": 1240,
+     "grid_fit": 0.307,
+     "hit": 0.544,
+     "chance": 0.237,
+     "median_dist_ms": 9.2
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1240,
+     "grid_fit": 0.896,
+     "hit": 1.0,
+     "chance": 0.104,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1240,
+     "grid_fit": -0.23,
+     "hit": 0.325,
+     "chance": 0.555,
+     "median_dist_ms": 14.0
+    },
+    "beatmap": {
+     "n": 1240,
+     "grid_fit": -0.281,
+     "hit": 0.288,
+     "chance": 0.569,
+     "median_dist_ms": 14.5
+    },
+    "reference": {
+     "n": 1240,
+     "grid_fit": -0.223,
+     "hit": 0.368,
+     "chance": 0.591,
+     "median_dist_ms": 13.1
+    }
+   }
+  }
+ },
+ {
+  "arm": "mix",
+  "slug": "direct-johnny",
+  "run": "F:\\transcriber-2\\out\\r6\\mix\\direct-johnny",
+  "offset": {
+   "offset_s": 0.007377551020407108,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.004174603174583069,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   3.6,
+   161.01
+  ],
+  "audio_end_s": 163.89,
+  "chart_bpm_median": 134.53,
+  "chart_bpm_range": [
+   130.15,
+   137.61
+  ],
+  "chart_tempo_events": 286,
+  "strum_bpm": 133.99,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 136.36,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 6,
+   "max_err_ms": 19.178,
+   "outliers": 14,
+   "review_kinds": []
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 0.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": null
+   }
+  },
+  "strum": {
+   "hit35": 0.974,
+   "prec35": 0.974,
+   "median_abs_ms": 23.9,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.974,
+   "worst10_hit35": 0.818,
+   "worst10_at_s": 68.6,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "beat_this": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 6.6,
+   "rate_ratio": 1.018,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "beatmap": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 7.1,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 148,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 352
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 5.4,
+    "bad_s": 1.8,
+    "overlap_s": 0.0,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 1.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 1.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 5.4,
+    "bad_s": 1.8,
+    "overlap_s": 0.0,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 1.8,
+  "drums": {
+   "n_hits": 960,
+   "snap_bpm": 133.99,
+   "fit_old_grid": 0.988,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 1.0,
+   "chart_hits_fit_chart_triplet16": 0.987,
+   "fit_chart32_no_resnap": 0.003,
+   "fit_beatthis32_no_resnap": 0.024,
+   "f1_50_stored": 0.885,
+   "mae_ms_stored": 30.3,
+   "f1_50_resnap_chartmap": 0.342,
+   "mae_ms_resnap_chartmap": 0.8,
+   "fit_chart32_after_resnap": 0.99,
+   "f1_50_resnap_beatthis": 0.584,
+   "mae_ms_resnap_beatthis": 28.8,
+   "moved_ms_median_resnap_chartmap": 23.1
+  },
+  "drums_map": {
+   "n_hits": 960,
+   "n_onset_backed": 954,
+   "rule_added_share": 0.006,
+   "f1_50_time": 0.885,
+   "mae_ms_time": 30.3,
+   "grid_fit": {
+    "strum": {
+     "n": 954,
+     "grid_fit": 0.986,
+     "hit": 0.994,
+     "chance": 0.007,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 954,
+     "grid_fit": -0.774,
+     "hit": 0.113,
+     "chance": 0.887,
+     "median_dist_ms": 19.3
+    },
+    "beatmap": {
+     "n": 954,
+     "grid_fit": -0.782,
+     "hit": 0.119,
+     "chance": 0.901,
+     "median_dist_ms": 18.7
+    },
+    "reference": {
+     "n": 954,
+     "grid_fit": -0.961,
+     "hit": 0.015,
+     "chance": 0.976,
+     "median_dist_ms": 23.1
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 176,
+    "on_beat": 0.011,
+    "half_beat": 0.0,
+    "mod4_top1": 1.0,
+    "mod4_top2": 1.0,
+    "parity_imbalance": 1.0
+   },
+   "beat_this": {
+    "n": 176,
+    "on_beat": 0.892,
+    "half_beat": 0.068,
+    "mod4_top1": 0.49,
+    "mod4_top2": 0.975,
+    "parity_imbalance": 0.949
+   },
+   "chart_quarters": {
+    "n": 176,
+    "on_beat": 0.898,
+    "half_beat": 0.068,
+    "mod4_top1": 0.487,
+    "mod4_top2": 0.975,
+    "parity_imbalance": 0.949
+   }
+  },
+  "drums_v5": {
+   "n_hits": 960,
+   "n_onset_backed": 954,
+   "rule_added_share": 0.0062,
+   "f1_50_time": 0.908,
+   "mae_ms_time": 11.4,
+   "f1_50_strum_time": 0.885,
+   "mae_ms_strum_time": 30.3,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 954,
+     "grid_fit": -0.849,
+     "hit": 0.088,
+     "chance": 0.937,
+     "median_dist_ms": 20.7
+    },
+    "beat_this_raw": {
+     "n": 954,
+     "grid_fit": -0.122,
+     "hit": 0.281,
+     "chance": 0.403,
+     "median_dist_ms": 15.6
+    },
+    "beatmap": {
+     "n": 954,
+     "grid_fit": -0.216,
+     "hit": 0.231,
+     "chance": 0.447,
+     "median_dist_ms": 16.6
+    },
+    "reference": {
+     "n": 954,
+     "grid_fit": 0.316,
+     "hit": 0.407,
+     "chance": 0.091,
+     "median_dist_ms": 11.5
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 954,
+     "grid_fit": 0.986,
+     "hit": 0.994,
+     "chance": 0.007,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 954,
+     "grid_fit": -0.774,
+     "hit": 0.113,
+     "chance": 0.887,
+     "median_dist_ms": 19.3
+    },
+    "beatmap": {
+     "n": 954,
+     "grid_fit": -0.782,
+     "hit": 0.119,
+     "chance": 0.901,
+     "median_dist_ms": 18.7
+    },
+    "reference": {
+     "n": 954,
+     "grid_fit": -0.961,
+     "hit": 0.015,
+     "chance": 0.976,
+     "median_dist_ms": 23.1
+    }
+   }
+  }
+ },
+ {
+  "arm": "mix",
+  "slug": "doors-when-im-gone",
+  "run": "F:\\transcriber-2\\out\\r6\\mix\\doors-when-im-gone",
+  "offset": {
+   "offset_s": 0.007506707482993818,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.004081657029459507,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   9.35,
+   252.99
+  ],
+  "audio_end_s": 265.37,
+  "chart_bpm_median": 74.05,
+  "chart_bpm_range": [
+   70.2,
+   78.15
+  ],
+  "chart_tempo_events": 79,
+  "strum_bpm": 98.55,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 75.0,
+   "level_share": 0.877,
+   "switches": [
+    [
+     177.6,
+     208.4,
+     2.0
+    ]
+   ],
+   "dropped": 34,
+   "inserted": 0,
+   "tempo_events": 23,
+   "max_err_ms": 20.0,
+   "outliers": 60,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 30.8,
+    "bad_s": 43.0,
+    "overlap_s": 29.2,
+    "precision": 0.947,
+    "recall": 0.679
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 43.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 43.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 43.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.083,
+   "prec35": 0.062,
+   "median_abs_ms": 136.5,
+   "rate_ratio": 1.332,
+   "octave": "other",
+   "folded_hit35": null,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 18.3,
+   "windows": 234,
+   "windows_octave_wrong": 234,
+   "n_ref_beats": 301
+  },
+  "beat_this": {
+   "hit35": 0.973,
+   "prec35": 0.866,
+   "median_abs_ms": 8.7,
+   "rate_ratio": 1.014,
+   "octave": "ok",
+   "folded_hit35": 0.973,
+   "worst10_hit35": 0.667,
+   "worst10_at_s": 162.3,
+   "windows": 234,
+   "windows_octave_wrong": 35,
+   "n_ref_beats": 301
+  },
+  "beatmap": {
+   "hit35": 0.827,
+   "prec35": 0.818,
+   "median_abs_ms": 7.9,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.827,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 185.3,
+   "windows": 234,
+   "windows_octave_wrong": 37,
+   "n_ref_beats": 301
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 234,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 301
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 243.6,
+    "bad_s": 243.2,
+    "overlap_s": 243.2,
+    "precision": 0.998,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 243.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 243.6,
+    "bad_s": 243.2,
+    "overlap_s": 243.2,
+    "precision": 0.998,
+    "recall": 1.0
+   },
+   "meter": {
+    "flagged_s": 103.8,
+    "bad_s": 243.2,
+    "overlap_s": 103.8,
+    "precision": 1.0,
+    "recall": 0.427
+   }
+  },
+  "strum_bad_s": 243.2,
+  "drums": {
+   "n_hits": 1449,
+   "snap_bpm": 98.55,
+   "fit_old_grid": 0.978,
+   "fit_old_grid_control_halfstep": 0.006,
+   "chart_hits_fit_chart32": 0.985,
+   "chart_hits_fit_chart_triplet16": 0.68,
+   "fit_chart32_no_resnap": 0.14,
+   "fit_beatthis32_no_resnap": 0.136,
+   "f1_50_stored": 0.826,
+   "mae_ms_stored": 20.6,
+   "f1_50_resnap_chartmap": 0.829,
+   "mae_ms_resnap_chartmap": 1.0,
+   "fit_chart32_after_resnap": 0.968,
+   "f1_50_resnap_beatthis": 0.86,
+   "mae_ms_resnap_beatthis": 10.9,
+   "moved_ms_median_resnap_chartmap": 20.5
+  },
+  "drums_map": {
+   "n_hits": 1449,
+   "n_onset_backed": 1428,
+   "rule_added_share": 0.014,
+   "f1_50_time": 0.826,
+   "mae_ms_time": 20.6,
+   "grid_fit": {
+    "strum": {
+     "n": 1428,
+     "grid_fit": 0.733,
+     "hit": 0.982,
+     "chance": 0.249,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1428,
+     "grid_fit": 0.008,
+     "hit": 0.298,
+     "chance": 0.29,
+     "median_dist_ms": 16.3
+    },
+    "beatmap": {
+     "n": 1428,
+     "grid_fit": -0.005,
+     "hit": 0.284,
+     "chance": 0.289,
+     "median_dist_ms": 17.6
+    },
+    "reference": {
+     "n": 1428,
+     "grid_fit": -0.017,
+     "hit": 0.297,
+     "chance": 0.314,
+     "median_dist_ms": 18.3
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 257,
+    "on_beat": 0.109,
+    "half_beat": 0.175,
+    "mod4_top1": 0.571,
+    "mod4_top2": 0.75,
+    "parity_imbalance": 0.429
+   },
+   "beat_this": {
+    "n": 257,
+    "on_beat": 0.595,
+    "half_beat": 0.086,
+    "mod4_top1": 0.314,
+    "mod4_top2": 0.569,
+    "parity_imbalance": 0.072
+   },
+   "chart_quarters": {
+    "n": 257,
+    "on_beat": 0.58,
+    "half_beat": 0.07,
+    "mod4_top1": 0.456,
+    "mod4_top2": 0.913,
+    "parity_imbalance": 0.826
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1449,
+   "n_onset_backed": 1428,
+   "rule_added_share": 0.0145,
+   "f1_50_time": 0.936,
+   "mae_ms_time": 12.6,
+   "f1_50_strum_time": 0.826,
+   "mae_ms_strum_time": 20.6,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1428,
+     "grid_fit": 0.076,
+     "hit": 0.422,
+     "chance": 0.345,
+     "median_dist_ms": 11.9
+    },
+    "beat_this_raw": {
+     "n": 1428,
+     "grid_fit": 0.346,
+     "hit": 0.581,
+     "chance": 0.235,
+     "median_dist_ms": 8.4
+    },
+    "beatmap": {
+     "n": 1428,
+     "grid_fit": 0.292,
+     "hit": 0.551,
+     "chance": 0.259,
+     "median_dist_ms": 9.1
+    },
+    "reference": {
+     "n": 1428,
+     "grid_fit": 0.209,
+     "hit": 0.357,
+     "chance": 0.148,
+     "median_dist_ms": 12.4
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1428,
+     "grid_fit": 0.733,
+     "hit": 0.982,
+     "chance": 0.249,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1428,
+     "grid_fit": 0.008,
+     "hit": 0.298,
+     "chance": 0.29,
+     "median_dist_ms": 16.3
+    },
+    "beatmap": {
+     "n": 1428,
+     "grid_fit": -0.005,
+     "hit": 0.284,
+     "chance": 0.289,
+     "median_dist_ms": 17.6
+    },
+    "reference": {
+     "n": 1428,
+     "grid_fit": -0.017,
+     "hit": 0.297,
+     "chance": 0.314,
+     "median_dist_ms": 18.3
+    }
+   }
+  }
+ },
+ {
+  "arm": "mix",
+  "slug": "def-leppard-foolin",
+  "run": "F:\\transcriber-2\\out\\r6\\mix\\def-leppard-foolin",
+  "offset": {
+   "offset_s": 0.013792027210894958,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.004229545918363444,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   4.22,
+   270.39
+  ],
+  "audio_end_s": 274.87,
+  "chart_bpm_median": 114.0,
+  "chart_bpm_range": [
+   112.0,
+   115.0
+  ],
+  "chart_tempo_events": 58,
+  "strum_bpm": 113.86,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 115.38,
+   "level_share": 0.921,
+   "switches": [
+    [
+     7.9,
+     29.3,
+     2.0
+    ]
+   ],
+   "dropped": 38,
+   "inserted": 0,
+   "tempo_events": 17,
+   "max_err_ms": 20.0,
+   "outliers": 80,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 21.4,
+    "bad_s": 39.0,
+    "overlap_s": 19.8,
+    "precision": 0.925,
+    "recall": 0.507
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 39.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 39.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 39.0,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.968,
+   "prec35": 0.968,
+   "median_abs_ms": 11.8,
+   "rate_ratio": 0.999,
+   "octave": "ok",
+   "folded_hit35": 0.968,
+   "worst10_hit35": 0.211,
+   "worst10_at_s": 9.2,
+   "windows": 257,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 506
+  },
+  "beat_this": {
+   "hit35": 0.974,
+   "prec35": 0.903,
+   "median_abs_ms": 6.9,
+   "rate_ratio": 1.012,
+   "octave": "ok",
+   "folded_hit35": 0.974,
+   "worst10_hit35": 0.7,
+   "worst10_at_s": 4.2,
+   "windows": 257,
+   "windows_octave_wrong": 21,
+   "n_ref_beats": 506
+  },
+  "beatmap": {
+   "hit35": 0.872,
+   "prec35": 0.868,
+   "median_abs_ms": 6.5,
+   "rate_ratio": 0.999,
+   "octave": "ok",
+   "folded_hit35": 0.872,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 9.2,
+   "windows": 257,
+   "windows_octave_wrong": 23,
+   "n_ref_beats": 506
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 257,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 506
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 61.4,
+    "bad_s": 8.4,
+    "overlap_s": 8.4,
+    "precision": 0.138,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 8.4,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 25.8,
+    "bad_s": 8.4,
+    "overlap_s": 8.4,
+    "precision": 0.327,
+    "recall": 1.0
+   },
+   "meter": {
+    "flagged_s": 35.6,
+    "bad_s": 8.4,
+    "overlap_s": 0.0,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 8.4,
+  "drums": {
+   "n_hits": 1443,
+   "snap_bpm": 113.86,
+   "fit_old_grid": 0.999,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 0.96,
+   "chart_hits_fit_chart_triplet16": 0.971,
+   "fit_chart32_no_resnap": 0.238,
+   "fit_beatthis32_no_resnap": 0.272,
+   "f1_50_stored": 0.841,
+   "mae_ms_stored": 11.5,
+   "f1_50_resnap_chartmap": 0.841,
+   "mae_ms_resnap_chartmap": 0.1,
+   "fit_chart32_after_resnap": 0.996,
+   "f1_50_resnap_beatthis": 0.84,
+   "mae_ms_resnap_beatthis": 7.1,
+   "moved_ms_median_resnap_chartmap": 11.0
+  },
+  "drums_map": {
+   "n_hits": 1443,
+   "n_onset_backed": 1351,
+   "rule_added_share": 0.064,
+   "f1_50_time": 0.841,
+   "mae_ms_time": 11.5,
+   "grid_fit": {
+    "strum": {
+     "n": 1351,
+     "grid_fit": 0.962,
+     "hit": 0.999,
+     "chance": 0.037,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1351,
+     "grid_fit": 0.438,
+     "hit": 0.518,
+     "chance": 0.08,
+     "median_dist_ms": 9.6
+    },
+    "beatmap": {
+     "n": 1351,
+     "grid_fit": 0.312,
+     "hit": 0.426,
+     "chance": 0.113,
+     "median_dist_ms": 11.9
+    },
+    "reference": {
+     "n": 1351,
+     "grid_fit": 0.365,
+     "hit": 0.434,
+     "chance": 0.069,
+     "median_dist_ms": 11.6
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 280,
+    "on_beat": 0.664,
+    "half_beat": 0.154,
+    "mod4_top1": 0.419,
+    "mod4_top2": 0.79,
+    "parity_imbalance": 0.581
+   },
+   "beat_this": {
+    "n": 280,
+    "on_beat": 0.696,
+    "half_beat": 0.15,
+    "mod4_top1": 0.282,
+    "mod4_top2": 0.564,
+    "parity_imbalance": 0.005
+   },
+   "chart_quarters": {
+    "n": 280,
+    "on_beat": 0.668,
+    "half_beat": 0.157,
+    "mod4_top1": 0.422,
+    "mod4_top2": 0.791,
+    "parity_imbalance": 0.583
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1443,
+   "n_onset_backed": 1351,
+   "rule_added_share": 0.0638,
+   "f1_50_time": 0.844,
+   "mae_ms_time": 11.8,
+   "f1_50_strum_time": 0.841,
+   "mae_ms_strum_time": 11.5,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1351,
+     "grid_fit": 0.781,
+     "hit": 0.83,
+     "chance": 0.049,
+     "median_dist_ms": 5.3
+    },
+    "beat_this_raw": {
+     "n": 1351,
+     "grid_fit": 0.446,
+     "hit": 0.507,
+     "chance": 0.061,
+     "median_dist_ms": 9.9
+    },
+    "beatmap": {
+     "n": 1351,
+     "grid_fit": 0.441,
+     "hit": 0.504,
+     "chance": 0.063,
+     "median_dist_ms": 9.9
+    },
+    "reference": {
+     "n": 1351,
+     "grid_fit": 0.341,
+     "hit": 0.388,
+     "chance": 0.047,
+     "median_dist_ms": 11.5
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1351,
+     "grid_fit": 0.962,
+     "hit": 0.999,
+     "chance": 0.037,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1351,
+     "grid_fit": 0.438,
+     "hit": 0.518,
+     "chance": 0.08,
+     "median_dist_ms": 9.6
+    },
+    "beatmap": {
+     "n": 1351,
+     "grid_fit": 0.312,
+     "hit": 0.426,
+     "chance": 0.113,
+     "median_dist_ms": 11.9
+    },
+    "reference": {
+     "n": 1351,
+     "grid_fit": 0.365,
+     "hit": 0.434,
+     "chance": 0.069,
+     "median_dist_ms": 11.6
+    }
+   }
+  }
+ },
+ {
+  "arm": "mix",
+  "slug": "kings-and-queens-neversoft",
+  "run": "F:\\transcriber-2\\out\\r6\\mix\\kings-and-queens-neversoft",
+  "offset": {
+   "offset_s": 0.013010204081632509,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.002811238661877269,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   5.89,
+   331.69
+  ],
+  "audio_end_s": 337.59,
+  "chart_bpm_median": 82.3,
+  "chart_bpm_range": [
+   80.32,
+   165.75
+  ],
+  "chart_tempo_events": 378,
+  "strum_bpm": 165.0,
+  "reconcile_level": 0.5,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 83.33,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 18,
+   "max_err_ms": 19.643,
+   "outliers": 80,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "ambiguous"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 320.0,
+    "bad_s": 69.8,
+    "overlap_s": 64.0,
+    "precision": 0.2,
+    "recall": 0.917
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 69.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 69.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 69.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.998,
+   "prec35": 0.498,
+   "median_abs_ms": 15.6,
+   "rate_ratio": 1.999,
+   "octave": "double",
+   "folded_hit35": 0.999,
+   "worst10_hit35": 0.923,
+   "worst10_at_s": 229.9,
+   "windows": 316,
+   "windows_octave_wrong": 316,
+   "n_ref_beats": 449
+  },
+  "beat_this": {
+   "hit35": 0.849,
+   "prec35": 0.89,
+   "median_abs_ms": 9.0,
+   "rate_ratio": 1.01,
+   "octave": "ok",
+   "folded_hit35": 0.849,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 11.9,
+   "windows": 316,
+   "windows_octave_wrong": 25,
+   "n_ref_beats": 449
+  },
+  "beatmap": {
+   "hit35": 0.8,
+   "prec35": 0.839,
+   "median_abs_ms": 11.1,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.8,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 11.9,
+   "windows": 316,
+   "windows_octave_wrong": 52,
+   "n_ref_beats": 449
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 316,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 449
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 320.0,
+    "bad_s": 325.8,
+    "overlap_s": 320.0,
+    "precision": 1.0,
+    "recall": 0.982
+   },
+   "octave": {
+    "flagged_s": 320.0,
+    "bad_s": 325.8,
+    "overlap_s": 320.0,
+    "precision": 1.0,
+    "recall": 0.982
+   },
+   "bpm_phase": {
+    "flagged_s": 18.8,
+    "bad_s": 325.8,
+    "overlap_s": 18.8,
+    "precision": 1.0,
+    "recall": 0.058
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 325.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 325.8,
+  "drums": {
+   "n_hits": 2347,
+   "snap_bpm": 165.0,
+   "fit_old_grid": 0.046,
+   "fit_old_grid_control_halfstep": 0.243,
+   "chart_hits_fit_chart32": 0.981,
+   "chart_hits_fit_chart_triplet16": 0.514,
+   "fit_chart32_no_resnap": 0.071,
+   "fit_beatthis32_no_resnap": 0.051,
+   "f1_50_stored": 0.952,
+   "mae_ms_stored": 14.5,
+   "f1_50_resnap_chartmap": 0.917,
+   "mae_ms_resnap_chartmap": 6.5,
+   "fit_chart32_after_resnap": 0.714,
+   "f1_50_resnap_beatthis": 0.908,
+   "mae_ms_resnap_beatthis": 11.4,
+   "moved_ms_median_resnap_chartmap": 10.7
+  },
+  "drums_map": {
+   "n_hits": 2347,
+   "n_onset_backed": 2323,
+   "rule_added_share": 0.01,
+   "f1_50_time": 0.952,
+   "mae_ms_time": 14.5,
+   "grid_fit": {
+    "strum": {
+     "n": 2323,
+     "grid_fit": -0.534,
+     "hit": 0.344,
+     "chance": 0.878,
+     "median_dist_ms": 12.8
+    },
+    "beat_this_raw": {
+     "n": 2323,
+     "grid_fit": 0.046,
+     "hit": 0.204,
+     "chance": 0.158,
+     "median_dist_ms": 17.4
+    },
+    "beatmap": {
+     "n": 2323,
+     "grid_fit": 0.003,
+     "hit": 0.157,
+     "chance": 0.154,
+     "median_dist_ms": 19.9
+    },
+    "reference": {
+     "n": 2323,
+     "grid_fit": 0.153,
+     "hit": 0.258,
+     "chance": 0.105,
+     "median_dist_ms": 13.7
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 773,
+    "on_beat": 0.276,
+    "half_beat": 0.286,
+    "mod4_top1": 0.484,
+    "mod4_top2": 0.793,
+    "parity_imbalance": 0.117
+   },
+   "beat_this": {
+    "n": 773,
+    "on_beat": 0.246,
+    "half_beat": 0.219,
+    "mod4_top1": 0.279,
+    "mod4_top2": 0.558,
+    "parity_imbalance": 0.116
+   },
+   "chart_quarters": {
+    "n": 773,
+    "on_beat": 0.243,
+    "half_beat": 0.224,
+    "mod4_top1": 0.362,
+    "mod4_top2": 0.713,
+    "parity_imbalance": 0.426
+   }
+  },
+  "drums_v5": {
+   "n_hits": 2347,
+   "n_onset_backed": 2323,
+   "rule_added_share": 0.0102,
+   "f1_50_time": 0.952,
+   "mae_ms_time": 14.5,
+   "f1_50_strum_time": 0.947,
+   "mae_ms_strum_time": 28.1,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 2323,
+     "grid_fit": -0.534,
+     "hit": 0.344,
+     "chance": 0.878,
+     "median_dist_ms": 12.8
+    },
+    "beat_this_raw": {
+     "n": 2323,
+     "grid_fit": 0.046,
+     "hit": 0.204,
+     "chance": 0.158,
+     "median_dist_ms": 17.4
+    },
+    "beatmap": {
+     "n": 2323,
+     "grid_fit": 0.003,
+     "hit": 0.157,
+     "chance": 0.154,
+     "median_dist_ms": 19.9
+    },
+    "reference": {
+     "n": 2323,
+     "grid_fit": 0.153,
+     "hit": 0.258,
+     "chance": 0.105,
+     "median_dist_ms": 13.7
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 2323,
+     "grid_fit": 0.991,
+     "hit": 1.0,
+     "chance": 0.008,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 2323,
+     "grid_fit": -0.247,
+     "hit": 0.131,
+     "chance": 0.378,
+     "median_dist_ms": 27.1
+    },
+    "beatmap": {
+     "n": 2323,
+     "grid_fit": -0.452,
+     "hit": 0.128,
+     "chance": 0.581,
+     "median_dist_ms": 29.0
+    },
+    "reference": {
+     "n": 2323,
+     "grid_fit": 0.006,
+     "hit": 0.112,
+     "chance": 0.106,
+     "median_dist_ms": 28.7
+    }
+   }
+  }
+ },
+ {
+  "arm": "t13d",
+  "slug": "wolfmother-back-round",
+  "run": "F:\\transcriber-2\\out\\t13d\\wolfmother-back-round",
+  "offset": {
+   "offset_s": 0.0028426441326568404,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.006800653061226569,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   3.0,
+   230.29
+  ],
+  "audio_end_s": 240.33,
+  "chart_bpm_median": 163.5,
+  "chart_bpm_range": [
+   145.0,
+   166.5
+  ],
+  "chart_tempo_events": 24,
+  "strum_bpm": 163.76,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 166.67,
+   "level_share": 0.826,
+   "switches": [
+    [
+     17.3,
+     27.0,
+     0.5
+    ],
+    [
+     178.2,
+     208.7,
+     0.5
+    ]
+   ],
+   "dropped": 0,
+   "inserted": 57,
+   "tempo_events": 28,
+   "max_err_ms": 20.0,
+   "outliers": 85,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 40.1,
+    "bad_s": 33.9,
+    "overlap_s": 6.4,
+    "precision": 0.158,
+    "recall": 0.187
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 33.9,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 33.9,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 33.9,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.211,
+   "prec35": 0.21,
+   "median_abs_ms": 69.6,
+   "rate_ratio": 0.996,
+   "octave": "ok",
+   "folded_hit35": 0.211,
+   "worst10_hit35": 0.0,
+   "worst10_at_s": 5.0,
+   "windows": 218,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 620
+  },
+  "beat_this": {
+   "hit35": 0.895,
+   "prec35": 0.984,
+   "median_abs_ms": 7.2,
+   "rate_ratio": 1.013,
+   "octave": "ok",
+   "folded_hit35": 0.895,
+   "worst10_hit35": 0.481,
+   "worst10_at_s": 179.0,
+   "windows": 218,
+   "windows_octave_wrong": 35,
+   "n_ref_beats": 620
+  },
+  "beatmap": {
+   "hit35": 0.89,
+   "prec35": 0.889,
+   "median_abs_ms": 6.1,
+   "rate_ratio": 0.999,
+   "octave": "ok",
+   "folded_hit35": 0.89,
+   "worst10_hit35": 0.115,
+   "worst10_at_s": 8.0,
+   "windows": 218,
+   "windows_octave_wrong": 22,
+   "n_ref_beats": 620
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 218,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 620
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 195.0,
+    "bad_s": 178.9,
+    "overlap_s": 178.2,
+    "precision": 0.913,
+    "recall": 0.996
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 178.9,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 195.0,
+    "bad_s": 178.9,
+    "overlap_s": 178.2,
+    "precision": 0.913,
+    "recall": 0.996
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 178.9,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 178.9,
+  "drums": {
+   "n_hits": 1731,
+   "snap_bpm": 163.76,
+   "fit_old_grid": 0.995,
+   "fit_old_grid_control_halfstep": 0.0,
+   "chart_hits_fit_chart32": 0.993,
+   "chart_hits_fit_chart_triplet16": 0.896,
+   "fit_chart32_no_resnap": 0.231,
+   "fit_beatthis32_no_resnap": 0.195,
+   "f1_50_stored": 0.833,
+   "mae_ms_stored": 17.7,
+   "f1_50_resnap_chartmap": 0.857,
+   "mae_ms_resnap_chartmap": 17.1,
+   "fit_chart32_after_resnap": 0.988,
+   "f1_50_resnap_beatthis": 0.824,
+   "mae_ms_resnap_beatthis": 16.6,
+   "moved_ms_median_resnap_chartmap": 11.0
+  },
+  "drums_map": {
+   "n_hits": 1731,
+   "n_onset_backed": 0,
+   "rule_added_share": 1.0,
+   "f1_50_time": 0.833,
+   "mae_ms_time": 17.7,
+   "grid_fit": {
+    "strum": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "beat_this_raw": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "beatmap": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "reference": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 377,
+    "on_beat": 0.149,
+    "half_beat": 0.042,
+    "mod4_top1": 0.357,
+    "mod4_top2": 0.679,
+    "parity_imbalance": 0.357
+   },
+   "beat_this": {
+    "n": 377,
+    "on_beat": 0.658,
+    "half_beat": 0.133,
+    "mod4_top1": 0.323,
+    "mod4_top2": 0.637,
+    "parity_imbalance": 0.274
+   },
+   "chart_quarters": {
+    "n": 377,
+    "on_beat": 0.719,
+    "half_beat": 0.125,
+    "mod4_top1": 0.358,
+    "mod4_top2": 0.694,
+    "parity_imbalance": 0.387
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1731,
+   "n_onset_backed": 1577,
+   "rule_added_share": 0.089,
+   "f1_50_time": 0.846,
+   "mae_ms_time": 13.5,
+   "f1_50_strum_time": 0.833,
+   "mae_ms_strum_time": 17.7,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1577,
+     "grid_fit": -0.004,
+     "hit": 0.601,
+     "chance": 0.606,
+     "median_dist_ms": 7.6
+    },
+    "beat_this_raw": {
+     "n": 1577,
+     "grid_fit": -0.036,
+     "hit": 0.405,
+     "chance": 0.441,
+     "median_dist_ms": 12.4
+    },
+    "beatmap": {
+     "n": 1577,
+     "grid_fit": -0.067,
+     "hit": 0.436,
+     "chance": 0.502,
+     "median_dist_ms": 11.3
+    },
+    "reference": {
+     "n": 1577,
+     "grid_fit": -0.055,
+     "hit": 0.4,
+     "chance": 0.455,
+     "median_dist_ms": 11.5
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1577,
+     "grid_fit": 0.866,
+     "hit": 0.999,
+     "chance": 0.133,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1577,
+     "grid_fit": -0.003,
+     "hit": 0.435,
+     "chance": 0.438,
+     "median_dist_ms": 11.7
+    },
+    "beatmap": {
+     "n": 1577,
+     "grid_fit": -0.088,
+     "hit": 0.464,
+     "chance": 0.552,
+     "median_dist_ms": 10.7
+    },
+    "reference": {
+     "n": 1577,
+     "grid_fit": -0.086,
+     "hit": 0.462,
+     "chance": 0.548,
+     "median_dist_ms": 10.7
+    }
+   }
+  }
+ },
+ {
+  "arm": "t13d",
+  "slug": "garbage-why-do-you-love-me",
+  "run": "F:\\transcriber-2\\out\\t13d\\garbage-why-do-you-love-me",
+  "offset": {
+   "offset_s": 0.01042970521540238,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.0010090702947991304,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   4.51,
+   234.76
+  ],
+  "audio_end_s": 236.0,
+  "chart_bpm_median": 160.0,
+  "chart_bpm_range": [
+   160.0,
+   160.0
+  ],
+  "chart_tempo_events": 1,
+  "strum_bpm": 80.0,
+  "reconcile_level": 2.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 157.89,
+   "level_share": 1.0,
+   "switches": [],
+   "dropped": 0,
+   "inserted": 0,
+   "tempo_events": 9,
+   "max_err_ms": 19.543,
+   "outliers": 39,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "ambiguous"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 230.2,
+    "bad_s": 2.6,
+    "overlap_s": 2.6,
+    "precision": 0.011,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 2.6,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 2.6,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 2.6,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.501,
+   "prec35": 1.0,
+   "median_abs_ms": 22.1,
+   "rate_ratio": 0.5,
+   "octave": "half",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 0.481,
+   "worst10_at_s": 5.5,
+   "windows": 221,
+   "windows_octave_wrong": 221,
+   "n_ref_beats": 615
+  },
+  "beat_this": {
+   "hit35": 0.995,
+   "prec35": 1.0,
+   "median_abs_ms": 5.4,
+   "rate_ratio": 0.987,
+   "octave": "ok",
+   "folded_hit35": 0.995,
+   "worst10_hit35": 0.923,
+   "worst10_at_s": 159.5,
+   "windows": 221,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 615
+  },
+  "beatmap": {
+   "hit35": 0.979,
+   "prec35": 0.984,
+   "median_abs_ms": 9.6,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.979,
+   "worst10_hit35": 0.731,
+   "worst10_at_s": 150.5,
+   "windows": 221,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 615
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 221,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 615
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 230.2,
+    "bad_s": 230.2,
+    "overlap_s": 230.2,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "octave": {
+    "flagged_s": 230.2,
+    "bad_s": 230.2,
+    "overlap_s": 230.2,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 230.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 230.2,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 230.2,
+  "drums": {
+   "n_hits": 2035,
+   "snap_bpm": 80.0,
+   "fit_old_grid": 0.897,
+   "fit_old_grid_control_halfstep": 0.001,
+   "chart_hits_fit_chart32": 1.0,
+   "chart_hits_fit_chart_triplet16": 0.949,
+   "fit_chart32_no_resnap": 0.006,
+   "fit_beatthis32_no_resnap": 0.03,
+   "f1_50_stored": 0.362,
+   "mae_ms_stored": 18.8,
+   "f1_50_resnap_chartmap": 0.368,
+   "mae_ms_resnap_chartmap": 0.3,
+   "fit_chart32_after_resnap": 0.998,
+   "f1_50_resnap_beatthis": 0.367,
+   "mae_ms_resnap_beatthis": 9.6,
+   "moved_ms_median_resnap_chartmap": 22.1
+  },
+  "drums_map": {
+   "n_hits": 2035,
+   "n_onset_backed": 0,
+   "rule_added_share": 1.0,
+   "f1_50_time": 0.362,
+   "mae_ms_time": 18.8,
+   "grid_fit": {
+    "strum": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "beat_this_raw": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "beatmap": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "reference": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 332,
+    "on_beat": 0.108,
+    "half_beat": 0.003,
+    "mod4_top1": 0.472,
+    "mod4_top2": 0.861,
+    "parity_imbalance": 0.722
+   },
+   "beat_this": {
+    "n": 332,
+    "on_beat": 0.111,
+    "half_beat": 0.027,
+    "mod4_top1": 0.541,
+    "mod4_top2": 0.838,
+    "parity_imbalance": 0.189
+   },
+   "chart_quarters": {
+    "n": 332,
+    "on_beat": 0.111,
+    "half_beat": 0.024,
+    "mod4_top1": 0.838,
+    "mod4_top2": 0.973,
+    "parity_imbalance": 0.946
+   }
+  },
+  "drums_v5": {
+   "n_hits": 2035,
+   "n_onset_backed": 1455,
+   "rule_added_share": 0.285,
+   "f1_50_time": 0.658,
+   "mae_ms_time": 14.0,
+   "f1_50_strum_time": 0.362,
+   "mae_ms_strum_time": 18.8,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1455,
+     "grid_fit": -0.447,
+     "hit": 0.056,
+     "chance": 0.503,
+     "median_dist_ms": 31.6
+    },
+    "beat_this_raw": {
+     "n": 1455,
+     "grid_fit": -0.427,
+     "hit": 0.252,
+     "chance": 0.68,
+     "median_dist_ms": 15.7
+    },
+    "beatmap": {
+     "n": 1455,
+     "grid_fit": -0.526,
+     "hit": 0.214,
+     "chance": 0.74,
+     "median_dist_ms": 17.5
+    },
+    "reference": {
+     "n": 1455,
+     "grid_fit": -0.487,
+     "hit": 0.184,
+     "chance": 0.671,
+     "median_dist_ms": 14.4
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1455,
+     "grid_fit": 0.861,
+     "hit": 0.899,
+     "chance": 0.038,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1455,
+     "grid_fit": -0.546,
+     "hit": 0.268,
+     "chance": 0.814,
+     "median_dist_ms": 12.5
+    },
+    "beatmap": {
+     "n": 1455,
+     "grid_fit": -0.23,
+     "hit": 0.27,
+     "chance": 0.5,
+     "median_dist_ms": 12.5
+    },
+    "reference": {
+     "n": 1455,
+     "grid_fit": -0.357,
+     "hit": 0.503,
+     "chance": 0.86,
+     "median_dist_ms": 9.1
+    }
+   }
+  }
+ },
+ {
+  "arm": "t13d",
+  "slug": "no-doubt-bathwater",
+  "run": "F:\\transcriber-2\\out\\t13d\\no-doubt-bathwater",
+  "offset": {
+   "offset_s": 0.015503492063481844,
+   "aligned_within_20ms": true,
+   "window_spread_s": 0.011458198412675815,
+   "reason": ""
+  },
+  "offset_accepted": true,
+  "span_mode": "protocol",
+  "eval_span_s": [
+   14.59,
+   231.06
+  ],
+  "audio_end_s": 244.87,
+  "chart_bpm_median": 143.6,
+  "chart_bpm_range": [
+   85.75,
+   149.75
+  ],
+  "chart_tempo_events": 98,
+  "strum_bpm": 146.0,
+  "reconcile_level": 1.0,
+  "methods": [
+   "strum",
+   "beat_this_raw",
+   "beatmap",
+   "reference"
+  ],
+  "beatmap_info": {
+   "level_bpm": 142.86,
+   "level_share": 0.816,
+   "switches": [
+    [
+     14.8,
+     29.6,
+     0.5
+    ],
+    [
+     119.2,
+     148.8,
+     0.5
+    ]
+   ],
+   "dropped": 0,
+   "inserted": 57,
+   "tempo_events": 31,
+   "max_err_ms": 20.0,
+   "outliers": 96,
+   "review_kinds": [
+    [
+     "tempo_level",
+     "switch"
+    ],
+    [
+     "tempo_level",
+     "switch"
+    ]
+   ]
+  },
+  "flags_vs_beatmap_truth": {
+   "all": {
+    "flagged_s": 44.4,
+    "bad_s": 13.1,
+    "overlap_s": 0.0,
+    "precision": 0.0,
+    "recall": 0.0
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 13.1,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 0.0,
+    "bad_s": 13.1,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "meter": {
+    "flagged_s": 0.0,
+    "bad_s": 13.1,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "strum": {
+   "hit35": 0.958,
+   "prec35": 0.953,
+   "median_abs_ms": 13.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.958,
+   "worst10_hit35": 0.524,
+   "worst10_at_s": 219.6,
+   "windows": 207,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 524
+  },
+  "beat_this": {
+   "hit35": 0.847,
+   "prec35": 0.953,
+   "median_abs_ms": 9.5,
+   "rate_ratio": 0.978,
+   "octave": "ok",
+   "folded_hit35": 0.847,
+   "worst10_hit35": 0.44,
+   "worst10_at_s": 116.6,
+   "windows": 207,
+   "windows_octave_wrong": 35,
+   "n_ref_beats": 524
+  },
+  "beatmap": {
+   "hit35": 0.916,
+   "prec35": 0.914,
+   "median_abs_ms": 7.9,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 0.916,
+   "worst10_hit35": 0.381,
+   "worst10_at_s": 220.6,
+   "windows": 207,
+   "windows_octave_wrong": 1,
+   "n_ref_beats": 524
+  },
+  "reference": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "median_abs_ms": 0.0,
+   "rate_ratio": 1.0,
+   "octave": "ok",
+   "folded_hit35": 1.0,
+   "worst10_hit35": 1.0,
+   "worst10_at_s": null,
+   "windows": 207,
+   "windows_octave_wrong": 0,
+   "n_ref_beats": 524
+  },
+  "flags_vs_strum_truth": {
+   "all": {
+    "flagged_s": 59.1,
+    "bad_s": 7.8,
+    "overlap_s": 4.1,
+    "precision": 0.069,
+    "recall": 0.524
+   },
+   "octave": {
+    "flagged_s": 0.0,
+    "bad_s": 7.8,
+    "overlap_s": 0.0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "bpm_phase": {
+    "flagged_s": 59.1,
+    "bad_s": 7.8,
+    "overlap_s": 4.1,
+    "precision": 0.069,
+    "recall": 0.524
+   },
+   "meter": {
+    "flagged_s": 29.6,
+    "bad_s": 7.8,
+    "overlap_s": 0.0,
+    "precision": 0.0,
+    "recall": 0.0
+   }
+  },
+  "strum_bad_s": 7.8,
+  "drums": {
+   "n_hits": 1330,
+   "snap_bpm": 146.0,
+   "fit_old_grid": 0.976,
+   "fit_old_grid_control_halfstep": 0.001,
+   "chart_hits_fit_chart32": 0.759,
+   "chart_hits_fit_chart_triplet16": 1.0,
+   "fit_chart32_no_resnap": 0.178,
+   "fit_beatthis32_no_resnap": 0.145,
+   "f1_50_stored": 0.778,
+   "mae_ms_stored": 17.0,
+   "f1_50_resnap_chartmap": 0.645,
+   "mae_ms_resnap_chartmap": 6.6,
+   "fit_chart32_after_resnap": 0.979,
+   "f1_50_resnap_beatthis": 0.712,
+   "mae_ms_resnap_beatthis": 16.6,
+   "moved_ms_median_resnap_chartmap": 13.5
+  },
+  "drums_map": {
+   "n_hits": 1330,
+   "n_onset_backed": 0,
+   "rule_added_share": 1.0,
+   "f1_50_time": 0.778,
+   "mae_ms_time": 17.0,
+   "grid_fit": {
+    "strum": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "beat_this_raw": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "beatmap": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    },
+    "reference": {
+     "n": 0,
+     "grid_fit": null,
+     "chance": null,
+     "median_dist_ms": null
+    }
+   }
+  },
+  "d4_probe": {
+   "strum_grid": {
+    "n": 280,
+    "on_beat": 0.775,
+    "half_beat": 0.093,
+    "mod4_top1": 0.309,
+    "mod4_top2": 0.581,
+    "parity_imbalance": 0.069
+   },
+   "beat_this": {
+    "n": 280,
+    "on_beat": 0.732,
+    "half_beat": 0.1,
+    "mod4_top1": 0.366,
+    "mod4_top2": 0.698,
+    "parity_imbalance": 0.395
+   },
+   "chart_quarters": {
+    "n": 280,
+    "on_beat": 0.779,
+    "half_beat": 0.1,
+    "mod4_top1": 0.307,
+    "mod4_top2": 0.578,
+    "parity_imbalance": 0.064
+   }
+  },
+  "drums_v5": {
+   "n_hits": 1330,
+   "n_onset_backed": 1127,
+   "rule_added_share": 0.1526,
+   "f1_50_time": 0.817,
+   "mae_ms_time": 14.3,
+   "f1_50_strum_time": 0.778,
+   "mae_ms_strum_time": 17.0,
+   "grid_fit_onset_time": {
+    "strum": {
+     "n": 1127,
+     "grid_fit": -0.255,
+     "hit": 0.326,
+     "chance": 0.58,
+     "median_dist_ms": 14.5
+    },
+    "beat_this_raw": {
+     "n": 1127,
+     "grid_fit": 0.394,
+     "hit": 0.637,
+     "chance": 0.243,
+     "median_dist_ms": 7.4
+    },
+    "beatmap": {
+     "n": 1127,
+     "grid_fit": 0.264,
+     "hit": 0.589,
+     "chance": 0.325,
+     "median_dist_ms": 8.0
+    },
+    "reference": {
+     "n": 1127,
+     "grid_fit": 0.347,
+     "hit": 0.63,
+     "chance": 0.283,
+     "median_dist_ms": 7.6
+    }
+   },
+   "grid_fit_strum_time": {
+    "strum": {
+     "n": 1127,
+     "grid_fit": 0.926,
+     "hit": 0.982,
+     "chance": 0.056,
+     "median_dist_ms": 0.0
+    },
+    "beat_this_raw": {
+     "n": 1127,
+     "grid_fit": -0.006,
+     "hit": 0.447,
+     "chance": 0.453,
+     "median_dist_ms": 11.6
+    },
+    "beatmap": {
+     "n": 1127,
+     "grid_fit": 0.222,
+     "hit": 0.469,
+     "chance": 0.247,
+     "median_dist_ms": 10.6
+    },
+    "reference": {
+     "n": 1127,
+     "grid_fit": 0.034,
+     "hit": 0.479,
+     "chance": 0.445,
+     "median_dist_ms": 10.6
+    }
+   }
+  }
+ },
+ {
+  "arm": "t13d",
+  "slug": "kings-and-queens",
+  "blocked": "no chart folder for this slug (--songs)"
+ }
+]

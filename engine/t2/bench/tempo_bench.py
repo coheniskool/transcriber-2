@@ -43,7 +43,7 @@ from t2.overrides.chart_ref import SUPPORTED, read_chart_part
 from t2.schema.events import SNARE, Beat, TempoChange, TempoMap
 from t2.tempo import reconcile
 
-METHODS = ("strum", "beat_this_raw", "beatmap", "refit")
+METHODS = ("strum", "beat_this_raw", "beatmap", "refit", "reference")
 ROW_KEY = {"beat_this_raw": "beat_this"}  # the R20 row names the raw beat-this arm `beat_this`
 SPAN_MODES = ("protocol", "drums", "audio")
 ARM_DIRS = ("stems", "mix")
@@ -197,17 +197,55 @@ def _beats_from_analysis(rows: Sequence[dict]) -> list[Beat]:
 
 
 def _beatmap_lines(
-    beats: Sequence[Beat], duration: float, end: float
-) -> tuple[np.ndarray | None, list[dict], str | None]:
-    """(lines, review dicts, blocked reason) for the D1 map built from the run's beat-this beats."""
+    beats: Sequence[Beat],
+    duration: float,
+    end: float,
+    *,
+    settings: Any = None,
+    strum: reconcile.StrumGrid | None = None,
+) -> tuple[np.ndarray | None, list[dict], str | None, Any]:
+    """(lines, review dicts, blocked reason, BeatMap) for the D1 map from the run's beat-this beats."""
     build = getattr(_beatmap, "build_map", None)
     if build is None:
-        return None, [], "t2.tempo.beatmap not available yet (R21b)"
-    bm = build(beats, duration=duration)
+        return None, [], "t2.tempo.beatmap not available yet (R21b)", None
+    kw: dict[str, Any] = {"duration": duration, "strum": strum}
+    if settings is not None:
+        kw["settings"] = settings
+    bm = build(beats, **kw)
     review = [
         {"start": r.start, "end": r.end, "flags": list(r.flags)} for r in getattr(bm, "review", [])
     ]
-    return np.asarray(map_beat_lines(bm.tempo_map, end)), review, None
+    return np.asarray(map_beat_lines(bm.tempo_map, end)), review, None, bm
+
+
+def _refit_lines(
+    bm: Any, af: dict, run_dir: Path, end: float, cache: Path | None, settings: Any = None
+) -> tuple[np.ndarray | None, list[dict], str | None]:
+    """(lines, review dicts, blocked reason) for the D3 refit started from the D1 map."""
+    from t2.schema.events import Section
+    from t2.tempo import refit
+
+    if bm is None:
+        return None, [], "D3 starts from the D1 map and `beatmap` did not run"
+    stem = run_dir / "stems" / "drums.flac"
+    if not stem.is_file():
+        return None, [], f"no drum stem at {stem}"
+    npy = cache / f"{run_dir.parent.name}-{run_dir.name}.onsets.npy" if cache else None
+    if npy is not None and npy.is_file():
+        onsets = np.load(npy)
+    else:
+        onsets = refit.stem_onsets(stem)
+        if npy is not None:
+            npy.parent.mkdir(parents=True, exist_ok=True)
+            np.save(npy, onsets)
+    secs = [
+        Section(start=s["start"], name=s["name"], end=s.get("end"))
+        for s in (af["song"]["sections"].get("value") or [])
+    ]
+    kw = {"settings": settings} if settings is not None else {}
+    tm, _fits, flags = refit.refit_sections(onsets, secs, bm.tempo_map, **kw)
+    review = [{"start": r.start, "end": r.end, "flags": list(r.flags)} for r in flags]
+    return np.asarray(map_beat_lines(tm, end)), review, None
 
 
 def run_arm(
@@ -220,6 +258,10 @@ def run_arm(
     methods: Sequence[str] = METHODS,
     span: str = "protocol",
     offset_per_arm: bool = False,
+    beatmap_settings: Any = None,
+    refit_settings: Any = None,
+    cache_dir: Path | None = None,
+    drums_v5: Path | None = None,
 ) -> dict:
     af = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
     tm = chart_tempo(chart_folder)
@@ -271,19 +313,48 @@ def run_arm(
         lines["strum"] = strum
     if "beat_this_raw" in methods:
         lines["beat_this_raw"] = bt
-    if "beatmap" in methods:
-        bl, bm_review, why = _beatmap_lines(
-            _beats_from_analysis(tv["beats"]), audio_end or hi, hi + 5
+    bm = None
+    if "beatmap" in methods or "refit" in methods:
+        bl, bm_review, why, bm = _beatmap_lines(
+            _beats_from_analysis(tv["beats"]),
+            audio_end or hi,
+            hi + 5,
+            settings=beatmap_settings,
+            strum=grid,
         )
         if bl is None:
             out["beatmap"] = {"blocked": why}
         else:
-            lines["beatmap"] = bl
-            out["flags_vs_beatmap_truth"] = M.flag_scores(
-                bm_review, M.bad_spans(ref, bl, lo, hi), lo, hi
-            )
+            out["beatmap_info"] = {
+                "level_bpm": round(bm.level.bpm, 2),
+                "level_share": round(bm.level.share, 3),
+                "switches": [
+                    [round(s.start, 1), round(s.end, 1), s.factor] for s in bm.level.switches
+                ],
+                "dropped": bm.dropped,
+                "inserted": bm.inserted,
+                "tempo_events": len(bm.tempo_map.tempos),
+                "max_err_ms": bm.max_err_ms,
+                "outliers": bm.outliers,
+                "review_kinds": [list(r["flags"]) for r in bm_review],
+            }
+            if "beatmap" in methods:
+                lines["beatmap"] = bl
+                out["flags_vs_beatmap_truth"] = M.flag_scores(
+                    bm_review, M.bad_spans(ref, bl, lo, hi), lo, hi
+                )
     if "refit" in methods:
-        out["refit"] = {"blocked": "t2.tempo.refit not available yet (R21c)"}
+        rl, rf_review, why = _refit_lines(bm, af, run_dir, hi + 5, cache_dir, refit_settings)
+        if rl is None:
+            out["refit"] = {"blocked": why}
+        else:
+            lines["refit"] = rl
+            out["flags_vs_refit_truth"] = M.flag_scores(
+                rf_review, M.bad_spans(ref, rl, lo, hi), lo, hi
+            )
+    if "reference" in methods:
+        # UPPER BOUND ONLY: the scoring chart's own tempo map as the candidate. Not a result.
+        lines["reference"] = chart_beats(tm, hi + 5, off)
     for name, cand in lines.items():
         out[ROW_KEY.get(name, name)] = M.beat_metrics(cand, ref, lo, hi)
     if "strum" in lines:
@@ -291,6 +362,8 @@ def run_arm(
         out["flags_vs_strum_truth"] = M.flag_scores(review, truth, lo, hi)
         out["strum_bad_s"] = round(M.union_len(truth), 1)
     _drums(out, af, chart_folder, chart_hits, tm, off, hi, bt, ref, lines)
+    if drums_v5 is not None:
+        _drums_v5(out, drums_v5 / f"{slug}-{arm}" / "drums-v5.json", chart_hits, lines)
     return out
 
 
@@ -358,6 +431,31 @@ def _drums(
             "beat_this": M.snare_pattern(snare, bt),
             "chart_quarters": M.snare_pattern(snare, ref),
         }
+
+
+def _drums_v5(out: dict, path: Path, chart_hits: np.ndarray, lines: dict[str, np.ndarray]) -> None:
+    """R21g v5 drum hits (onset `time` beside STRUM-snapped `strum_time`): grid fit per method and F1/MAE."""
+    if not path.is_file():
+        out["drums_v5"] = {"blocked": f"no {path}"}
+        return
+    hits = json.loads(path.read_text(encoding="utf-8"))["hits"]
+    backed = [h for h in hits if h.get("confidence") is not None]
+    t_on = np.array([h["time"] for h in backed])
+    t_st = np.array([h["strum_time"] for h in backed if h.get("strum_time") is not None])
+    all_t = np.array([h["time"] for h in hits])
+    all_s = np.array([h.get("strum_time", h["time"]) for h in hits])
+    f_t, f_s = M.onset_f1(chart_hits, all_t), M.onset_f1(chart_hits, all_s)
+    out["drums_v5"] = {
+        "n_hits": len(hits),
+        "n_onset_backed": len(backed),
+        "rule_added_share": round(1 - len(backed) / len(hits), 4) if hits else None,
+        "f1_50_time": f_t[0],
+        "mae_ms_time": f_t[1],
+        "f1_50_strum_time": f_s[0],
+        "mae_ms_strum_time": f_s[1],
+        "grid_fit_onset_time": {n: M.grid_fit_measure(t_on, ln) for n, ln in lines.items()},
+        "grid_fit_strum_time": {n: M.grid_fit_measure(t_st, ln) for n, ln in lines.items()},
+    }
 
 
 # -- discovery and output ------------------------------------------------------------------------
@@ -452,6 +550,7 @@ def run_cli(args: argparse.Namespace) -> int:
             r = run_arm(
                 arm, slug, args.charts / chart_name, d, offsets,
                 methods=methods, span=args.span, offset_per_arm=args.offset_per_arm,
+                cache_dir=args.out / "onsets", drums_v5=args.drums_v5,
             )  # fmt: skip
         except Exception as e:  # noqa: BLE001 - report and continue
             rows.append({"arm": arm, "slug": slug, "blocked": f"{type(e).__name__}: {e}"})
@@ -501,6 +600,12 @@ def register(sub: argparse._SubParsersAction) -> None:
         "--offset-per-arm",
         action="store_true",
         help="align each arm to its own audio (cache key per arm)",
+    )
+    p.add_argument(
+        "--drums-v5",
+        type=Path,
+        default=None,
+        help="R21g backfill root (<slug>-<arm>/drums-v5.json): adds a `drums_v5` block per arm",
     )
     p.add_argument("--out", type=Path, required=True)
     p.set_defaults(func=run_cli)
