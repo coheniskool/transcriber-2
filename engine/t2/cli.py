@@ -14,6 +14,7 @@ from t2.bench import eval_run as bench_eval_v2
 from t2.bench import piano_mix as bench_piano_mix
 from t2.bench import piano_stem as bench_piano_stem
 from t2.bench import separation as bench_separation
+from t2.bench import tempo_bench as bench_tempo
 from t2.charts import diff as chart_diff
 from t2.data import ch_index
 from t2.emit import emit
@@ -125,6 +126,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench_piano_mix.register(sub)
     bench_drums.register(sub)
     bench_eval_v2.register(sub)
+    bench_tempo.register(sub)
     override_cli.register(sub)
     tempo_cli.register(sub)
     chart_diff.register(sub)
