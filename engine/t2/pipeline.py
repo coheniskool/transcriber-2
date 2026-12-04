@@ -442,7 +442,12 @@ def write_analysis(af: AnalysisFile, path: Path) -> None:
 
 
 def run_song(
-    audio: "str | Path", out: Path, force: tuple[str, ...] = (), overrides: "list | tuple" = ()
+    audio: "str | Path",
+    out: Path,
+    force: tuple[str, ...] = (),
+    overrides: "list | tuple" = (),
+    reference_tempo: "Path | None" = None,
+    reference_part: "str | None" = None,
 ) -> int:
     """Run the pipeline on one input (file, YouTube URL or stems folder); returns the exit code.
 
@@ -508,6 +513,10 @@ def run_song(
 
         for rep in apply_overrides(af, out, list(overrides), version=engine_version()):
             emit(type="info", check="override", **report_line(rep))
+    if reference_tempo is not None:  # R21d D6: the reference's tempo map replaces song.tempo
+        from t2.tempo.reference import apply_to_run
+
+        apply_to_run(af, out, reference_tempo, reference_part, engine_version())
     target = out / ANALYSIS_FILE
     write_analysis(af, target)
     failed = sorted(n for n, f in af.stems.items() if f.status != "ok")

@@ -22,6 +22,7 @@ from t2.overrides import cli as override_cli
 from t2.separate import cli as separate_cli
 from t2.style import index as style_index
 from t2.tempo import cli as tempo_cli
+from t2.tempo import reference as tempo_reference
 
 GB = 1024**3
 
@@ -105,6 +106,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--force", nargs="+", default=[], metavar="STAGE", help="re-run these stages and later ones"
     )
     override_cli.add_run_args(run_p)
+    tempo_reference.add_run_args(run_p)
     run_p.set_defaults(func=_run)
     separate_cli.add_parser(sub)
     data_p = sub.add_parser("data", help="reference datasets and library index")
@@ -127,6 +129,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench_eval_v2.register(sub)
     override_cli.register(sub)
     tempo_cli.register(sub)
+    tempo_reference.register(sub)
     chart_diff.register(sub)
     style_index.register(sub)
     args = parser.parse_args(argv)
@@ -153,7 +156,12 @@ def _run(args: argparse.Namespace) -> int:
     from t2.pipeline import run_song
 
     return run_song(
-        args.audio, args.out, tuple(args.force), overrides=override_cli.specs_from_run_args(args)
+        args.audio,
+        args.out,
+        tuple(args.force),
+        overrides=override_cli.specs_from_run_args(args),
+        reference_tempo=args.reference_tempo,
+        reference_part=args.reference_part,
     )
 
 
