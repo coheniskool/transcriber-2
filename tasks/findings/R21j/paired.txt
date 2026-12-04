@@ -1,0 +1,4 @@
+﻿worst10_hit35 baseline - beat_this: mean +0.0286 SD 0.0786 n 10 MDE 0.0696  mean >= -MDE: True  mean+MDE +0.0982
+worst10_hit35 baseline_clamp - beat_this: mean +0.0516 SD 0.1343 n 10 MDE 0.1189  mean >= -MDE: True  mean+MDE +0.1705
+hit35 baseline - beat_this: mean +0.0184 SD 0.0389 n 10 MDE 0.0344  mean >= -MDE: True  mean+MDE +0.0528
+hit35 baseline_clamp - beat_this: mean +0.0203 SD 0.0420 n 10 MDE 0.0372  mean >= -MDE: True  mean+MDE +0.0575

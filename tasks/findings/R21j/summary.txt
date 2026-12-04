@@ -1,0 +1,14 @@
+﻿arms 17
+method | hit35 | prec35 | worst10 | octave_s | whole-song not ok | implaus windows s (arms>0) | implaus events (arms>0) | min window bpm
+strum | 0.606 | 0.517 | 0.350 | 1951 | 7 | 0 (0) | 0 (0) | 80.0
+beat_this | 0.956 | 0.922 | 0.696 | 420 | 1 | 45 (4) | 0 (0) | 23.6
+baseline | 0.967 | 0.971 | 0.713 | 55 | 0 | 1 (1) | 0 (0) | 23.6
+baseline_clamp | 0.969 | 0.971 | 0.725 | 0 | 0 | 0 (0) | 0 (0) | 71.4
+beatmap | 0.935 | 0.939 | 0.489 | 214 | 0 | 6 (2) | 10 (4) | 13.3
+reference | 1.000 | 1.000 | 1.000 | 0 | 0 | 0 (0) | 0 (0) | 72.1
+hit35 baseline - beat_this: mean +0.0184 SD 0.0389 n 10 MDE 0.0344; mean >= -MDE: True
+hit35 baseline_clamp - beat_this: mean +0.0203 SD 0.0420 n 10 MDE 0.0372; mean >= -MDE: True
+hit35 baseline_clamp - baseline: mean +0.0019 SD 0.0085 n 10 MDE 0.0075; mean >= -MDE: True
+hit35 beatmap - beat_this: mean -0.0154 SD 0.0352 n 10 MDE 0.0312; mean >= -MDE: True
+hit35 baseline - beatmap: mean +0.0338 SD 0.0267 n 10 MDE 0.0236; mean >= -MDE: True
+
