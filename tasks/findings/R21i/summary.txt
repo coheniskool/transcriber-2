@@ -1,0 +1,36 @@
+arms 17
+method | hit35 | prec35 | worst10 | octave_s | whole-song not ok | implaus windows s (arms>0) | implaus events (arms>0) | min window bpm
+strum | 0.606 | 0.517 | 0.350 | 1951 | 7 | 0 (0) | 0 (0) | 80.0
+beat_this | 0.956 | 0.922 | 0.696 | 420 | 1 | 45 (4) | 0 (0) | 23.6
+baseline | 0.946 | 0.952 | 0.507 | 55 | 0 | 1 (1) | 0 (0) | 23.6
+baseline_clamp | 0.947 | 0.952 | 0.526 | 0 | 0 | 0 (0) | 0 (0) | 71.4
+beatmap | 0.909 | 0.914 | 0.358 | 265 | 0 | 6 (2) | 10 (4) | 13.3
+beatmap_fixed | 0.912 | 0.910 | 0.363 | 206 | 0 | 0 (0) | 3 (2) | 43.5
+reference | 1.000 | 1.000 | 1.000 | 0 | 0 | 0 (0) | 0 (0) | 72.1
+hit35 beatmap_fixed - beat_this: mean -0.0359 SD 0.0599 n 10 MDE 0.0530; mean >= -MDE: True
+hit35 baseline - beat_this: mean +0.0005 SD 0.0559 n 10 MDE 0.0495; mean >= -MDE: True
+hit35 baseline_clamp - beat_this: mean +0.0022 SD 0.0605 n 10 MDE 0.0536; mean >= -MDE: True
+hit35 baseline_clamp - beatmap_fixed: mean +0.0381 SD 0.0313 n 10 MDE 0.0278; mean >= -MDE: True
+hit35 baseline_clamp - baseline: mean +0.0017 SD 0.0080 n 10 MDE 0.0071; mean >= -MDE: True
+hit35 beatmap - beat_this: mean -0.0378 SD 0.0591 n 10 MDE 0.0523; mean >= -MDE: True
+hit35 beatmap_fixed - baseline: mean -0.0364 SD 0.0296 n 10 MDE 0.0262; mean >= -MDE: False
+hit35 beatmap_fixed - beatmap: mean +0.0019 SD 0.0071 n 10 MDE 0.0063; mean >= -MDE: True
+hit35 baseline - beatmap: mean +0.0383 SD 0.0275 n 10 MDE 0.0243; mean >= -MDE: True
+arm song | strum | beat_this | baseline | baseline_clamp | beatmap | beatmap_fixed | reference   (hit35/prec35/octave_s/class/implaus_w)
+stems blink182-stay-together | 0.913/0.457/229/double/0 | 1.000/0.798/58/ok/0 | 0.986/0.976/1/ok/0 | 0.983/0.979/0/ok/0 | 0.893/0.884/25/ok/0 | 0.893/0.884/25/ok/0 | 1.000/1.000/0/ok/0
+stems bon-jovi-lay-your-hands | 0.047/0.046/86/ok/0 | 0.974/0.972/0/ok/0 | 0.974/0.972/0/ok/0 | 0.974/0.974/0/ok/0 | 0.929/0.927/6/ok/0 | 0.929/0.927/6/ok/0 | 1.000/1.000/0/ok/0
+stems brmc-weapon-of-choice | 0.254/0.255/0/ok/0 | 0.998/0.998/0/ok/0 | 0.998/0.998/0/ok/0 | 0.998/0.998/0/ok/0 | 0.986/0.986/0/ok/0 | 0.986/0.986/0/ok/0 | 1.000/1.000/0/ok/0
+stems direct-johnny | 0.994/0.994/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0
+stems doors-when-im-gone | 0.123/0.090/234/other/0 | 0.970/0.834/47/ok/0 | 0.914/0.913/0/ok/0 | 0.900/0.912/0/ok/0 | 0.867/0.867/14/ok/0 | 0.867/0.867/14/ok/0 | 1.000/1.000/0/ok/0
+stems def-leppard-foolin | 0.551/0.550/0/ok/0 | 0.964/0.873/39/ok/19 | 0.887/0.900/0/ok/0 | 0.889/0.894/0/ok/0 | 0.870/0.882/10/ok/0 | 0.870/0.882/10/ok/0 | 1.000/1.000/0/ok/0
+stems kings-and-queens-neversoft | 0.998/0.498/316/double/0 | 0.857/0.912/26/ok/0 | 0.857/0.912/26/ok/0 | 0.880/0.896/0/ok/0 | 0.826/0.879/55/ok/5 | 0.846/0.830/25/ok/0 | 1.000/1.000/0/ok/0
+mix blink182-stay-together | 0.997/0.497/229/double/0 | 1.000/0.725/99/double/0 | 0.924/0.937/0/ok/0 | 0.931/0.937/0/ok/0 | 0.896/0.908/9/ok/0 | 0.896/0.908/9/ok/0 | 1.000/1.000/0/ok/0
+mix bon-jovi-lay-your-hands | 0.052/0.051/86/ok/0 | 0.971/0.967/0/ok/0 | 0.971/0.967/0/ok/0 | 0.969/0.969/0/ok/0 | 0.910/0.906/11/ok/0 | 0.910/0.906/11/ok/0 | 1.000/1.000/0/ok/0
+mix brmc-weapon-of-choice | 0.683/0.685/0/ok/0 | 0.993/0.993/0/ok/0 | 0.993/0.993/0/ok/0 | 0.993/0.993/0/ok/0 | 0.995/0.995/0/ok/0 | 0.995/0.995/0/ok/0 | 1.000/1.000/0/ok/0
+mix direct-johnny | 0.974/0.974/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0 | 1.000/1.000/0/ok/0
+mix doors-when-im-gone | 0.083/0.062/234/other/0 | 0.973/0.866/35/ok/0 | 0.880/0.871/3/ok/0 | 0.870/0.879/0/ok/0 | 0.827/0.818/37/ok/0 | 0.827/0.818/37/ok/0 | 1.000/1.000/0/ok/0
+mix def-leppard-foolin | 0.968/0.968/0/ok/0 | 0.974/0.903/21/ok/18 | 0.931/0.927/0/ok/0 | 0.923/0.930/0/ok/0 | 0.872/0.868/23/ok/0 | 0.872/0.868/23/ok/0 | 1.000/1.000/0/ok/0
+mix kings-and-queens-neversoft | 0.998/0.498/316/double/0 | 0.849/0.890/25/ok/1 | 0.849/0.890/25/ok/1 | 0.862/0.880/0/ok/0 | 0.800/0.839/52/ok/1 | 0.822/0.807/32/ok/0 | 1.000/1.000/0/ok/0
+t13d wolfmother-back-round | 0.211/0.210/0/ok/0 | 0.895/0.984/35/ok/7 | 0.981/0.979/0/ok/0 | 0.992/0.994/0/ok/0 | 0.890/0.889/22/ok/0 | 0.884/0.890/14/ok/0 | 1.000/1.000/0/ok/0
+t13d garbage-why-do-you-love-me | 0.501/1.000/221/half/0 | 0.995/1.000/0/ok/0 | 0.995/1.000/0/ok/0 | 0.995/1.000/0/ok/0 | 0.979/0.984/0/ok/0 | 0.979/0.984/0/ok/0 | 1.000/1.000/0/ok/0
+t13d no-doubt-bathwater | 0.958/0.953/0/ok/0 | 0.847/0.953/35/ok/0 | 0.945/0.946/0/ok/0 | 0.947/0.947/0/ok/0 | 0.916/0.914/1/ok/0 | 0.920/0.911/0/ok/0 | 1.000/1.000/0/ok/0

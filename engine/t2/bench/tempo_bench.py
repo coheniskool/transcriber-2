@@ -8,7 +8,11 @@ drum grid fit) to `tempo-bench.json`, and a summary table to `tempo-bench.md`.
 Methods:
 - `strum`: today's shipping map (`reconcile.grid_lines` of the stored STRUM grid). Row key `strum`.
 - `beat_this_raw`: the raw beat-this beats (diagnostic). Row key `beat_this` (the R20 name).
-- `beatmap`: D1 (`t2.tempo.beatmap.build_map`, R21b). Blocked while that module does not exist.
+- `baseline` (R21i): raw beat-this beats with only the D4a level choice and fold (`beatmap.baseline`),
+  no D1 fit. Row key `baseline`.
+- `baseline_clamp` (R21i): `baseline` plus the plausibility rule on its beat lines (`beatmap.clamp_beats`).
+- `beatmap`: D1 (`t2.tempo.beatmap.build_map`, R21b), default settings (the "old D1" of R21i). A D1 with a plausibility clamp
+  inside the fit (`beatmap_fixed`) was measured in R21i and removed; its numbers are in R21i.md.
 - `refit`: D3 (R21c). Blocked until it exists.
 
 Reference: the chart's tempo events converted by `TempoMap.seconds_at`, shifted by the T15 aligner offset
@@ -43,7 +47,7 @@ from t2.overrides.chart_ref import SUPPORTED, read_chart_part
 from t2.schema.events import SNARE, Beat, TempoChange, TempoMap
 from t2.tempo import reconcile
 
-METHODS = ("strum", "beat_this_raw", "beatmap", "refit", "reference")
+METHODS = ("strum", "beat_this_raw", "baseline", "baseline_clamp", "beatmap", "refit", "reference")
 ROW_KEY = {"beat_this_raw": "beat_this"}  # the R20 row names the raw beat-this arm `beat_this`
 SPAN_MODES = ("protocol", "drums", "audio")
 ARM_DIRS = ("stems", "mix")
@@ -343,6 +347,23 @@ def run_arm(
                 out["flags_vs_beatmap_truth"] = M.flag_scores(
                     bm_review, M.bad_spans(ref, bl, lo, hi), lo, hi
                 )
+    tempo_bpms: dict[str, list[float]] = {}
+    if "beatmap" in methods and bm is not None:
+        tempo_bpms["beatmap"] = [c.bpm for c in bm.tempo_map.tempos]
+    if "baseline" in methods and _beatmap is not None:
+        folded, lvl, n_drop, n_ins = _beatmap.baseline(_beats_from_analysis(tv["beats"]))
+        lines["baseline"] = np.array([b.time for b in folded])
+        out["baseline_info"] = {
+            "level_bpm": round(lvl.bpm, 2),
+            "switches": [[round(s.start, 1), round(s.end, 1), s.factor] for s in lvl.switches],
+            "dropped": n_drop,
+            "inserted": n_ins,
+        }
+    if "baseline_clamp" in methods and _beatmap is not None:
+        folded, _lvl, _d, _i = _beatmap.baseline(_beats_from_analysis(tv["beats"]))
+        kept, n_drop, n_fill = _beatmap.clamp_beats(folded)
+        lines["baseline_clamp"] = np.array([b.time for b in kept])
+        out["baseline_clamp_info"] = {"dropped": n_drop, "filled": n_fill}
     if "refit" in methods:
         rl, rf_review, why = _refit_lines(bm, af, run_dir, hi + 5, cache_dir, refit_settings)
         if rl is None:
@@ -356,7 +377,8 @@ def run_arm(
         # UPPER BOUND ONLY: the scoring chart's own tempo map as the candidate. Not a result.
         lines["reference"] = chart_beats(tm, hi + 5, off)
     for name, cand in lines.items():
-        out[ROW_KEY.get(name, name)] = M.beat_metrics(cand, ref, lo, hi)
+        row = out[ROW_KEY.get(name, name)] = M.beat_metrics(cand, ref, lo, hi)
+        row["implausible"] = M.implausible(cand, lo, hi, tempo_bpms.get(name, ()))
     if "strum" in lines:
         truth = M.bad_spans(ref, strum, lo, hi)
         out["flags_vs_strum_truth"] = M.flag_scores(review, truth, lo, hi)

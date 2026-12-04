@@ -1,0 +1,18 @@
+method | intervals (arms) | windows s (arms) | tempo events (arms) | lowest window BPM | highest
+strum | 0 (0) | 0 (0) | 0 (0) | 80.0 | 165.0
+beat_this | 221 (11) | 45 (4) | 0 (0) | 23.6 | 230.8
+baseline | 98 (12) | 1 (1) | 0 (0) | 23.6 | 166.7
+baseline_clamp | 0 (0) | 0 (0) | 0 (0) | 71.4 | 166.7
+beatmap | 23 (4) | 6 (2) | 10 (4) | 13.3 | 237.4
+beatmap_fixed | 5 (2) | 0 (0) | 3 (2) | 43.5 | 201.3
+Kings and Queens octave seconds (windows not ok):
+stems {'strum': 316, 'beat_this': 26, 'baseline': 26, 'baseline_clamp': 0, 'beatmap': 55, 'beatmap_fixed': 25} run [5.89, 331.69]
+mix {'strum': 316, 'beat_this': 25, 'baseline': 25, 'baseline_clamp': 0, 'beatmap': 52, 'beatmap_fixed': 32} run [5.89, 331.69]
+whole-song class per method (count not ok): {'strum': 7, 'beat_this': 1, 'baseline': 0, 'baseline_clamp': 0, 'beatmap': 0, 'beatmap_fixed': 0}
+rows where D1 'beatmap' has implausible events:
+  stems kings-and-queens-neversoft {'intervals': 11, 'median_bpm': 82.5, 'range_bpm': [41.3, 165.0], 'windows': 5, 'events': 5, 'min_bpm': 13.3, 'max_bpm': 125.0}
+  mix kings-and-queens-neversoft {'intervals': 2, 'median_bpm': 82.49, 'range_bpm': [41.2, 165.0], 'windows': 1, 'events': 1, 'min_bpm': 13.5, 'max_bpm': 105.3}
+  t13d wolfmother-back-round {'intervals': 8, 'median_bpm': 164.38, 'range_bpm': [82.2, 300.0], 'windows': 0, 'events': 2, 'min_bpm': 120.0, 'max_bpm': 237.4}
+  t13d no-doubt-bathwater {'intervals': 2, 'median_bpm': 146.02, 'range_bpm': [73.0, 292.0], 'windows': 0, 'events': 2, 'min_bpm': 128.6, 'max_bpm': 146.3}
+baseline_clamp edits (dropped, filled):
+  [('blink182', 2, 0), ('bon-jovi', 1, 0), ('brmc-wea', 0, 0), ('direct-j', 0, 1), ('doors-wh', 4, 0), ('def-lepp', 2, 6), ('kings-an', 9, 28), ('blink182', 0, 2), ('bon-jovi', 2, 0), ('brmc-wea', 0, 0), ('direct-j', 0, 1), ('doors-wh', 8, 2), ('def-lepp', 6, 0), ('kings-an', 13, 25), ('wolfmoth', 12, 11), ('garbage-', 0, 0), ('no-doubt', 6, 10)]
