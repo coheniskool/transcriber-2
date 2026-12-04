@@ -63,7 +63,7 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W4 R10 Gate metrics design · R9 · Opus 5.5 / high · S
 - [ ] W4 R12 Rating sheet; Aaron rates ~20 songs · R9 · Sonnet 5.5 / medium · S + Aaron
 - [ ] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S
-- [ ] W5 R25 Noise floor (may run on R6 Set 1 as "provisional: Set 1, re-baseline on R13 dev set") (5 repeats via nightq) + regression baseline · R5 R24 dev set · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S (v5, A2; ≈6–10 GPU h)
+- [x] W5 R25 Noise floor (may run on R6 Set 1 as "provisional: Set 1, re-baseline on R13 dev set") (5 repeats via nightq) + regression baseline · R5 R24 dev set · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S (v5, A2; ≈6–10 GPU h) (DONE 2026-12-04, provisional Set 1 baseline: 5 repeats identical for drums/guitar/bass so noise floor = 0; separation noise not measured; tasks/findings/R25.md)
 - [ ] W4 R18 Real tab/MIDI files (also report the sparse-part drift statistic per file; recalibrate the 10 ms threshold when R18 or R13 adds sparse cases) · R16 R16b R17 + Aaron's files · Sonnet 5.5 / medium · S
 - [x] W5 R11 Gate implementation + mutation tests · R10 R7 R8 · Sonnet 5.5 / medium · M
 - [x] W5 R20 Tempo design (D1/D3, D4 conditional, D6 design + measurement, drum re-snap) · R19 R6 · Opus 5.5 / high · M (DONE 2026-12-03, tasks/findings/R20.md; R21b-R21h rows proposed in §7, awaiting boss ruling before added)
