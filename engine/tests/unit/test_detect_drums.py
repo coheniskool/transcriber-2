@@ -37,6 +37,40 @@ class FakeAdapter:
         return DrumResult(list(HITS), "cuda", 2500.0, 0.2)
 
 
+def test_stage_version_and_strum_time_in_record():
+    assert drums_mod.STAGE_VERSION == "5"
+    hits = [DrumHit(0.49, 0, confidence=0.9), DrumHit(1.0, 1)]
+    out = drums_mod.hits_with_strum_time(hits, [0.5, 1.0])
+    assert [d["time"] for d in out] == [0.49, 1.0]
+    assert [d["strum_time"] for d in out] == [0.5, 1.0]
+    assert drums_mod.hits_with_strum_time(hits, []) == [drums_mod.hit_to_dict(h) for h in hits]
+
+
+def test_old_v4_hits_still_load_and_strum_time_is_not_a_drumhit_field():
+    old = {"time": 0.5, "lane": 0, "flags": []}
+    assert drums_mod.hit_from_dict(old).time == 0.5
+    h = drums_mod.hit_from_dict({**old, "time": 0.49, "strum_time": 0.5})
+    assert h.time == 0.49 and not hasattr(h, "strum_time")
+
+
+def test_drums_field_exposes_stats_and_loads_v4_record():
+    from t2.jobs import StageRecord
+
+    base = {
+        "tempo_bpm": 120.0,
+        "phase_offset_ms": 0.0,
+        "tempo_source": "x",
+        "hits": [{"time": 0.5, "lane": 0, "flags": []}],
+    }
+    rec = StageRecord(stage="detect.drums", key="k", status="ok", outputs=base)
+    assert drums_mod.drums_field(rec).value.hits[0].time == 0.5
+    stats = {"hits": 1, "rule_added": 0, "rule_added_share": 0.0}
+    rec5 = StageRecord(
+        stage="detect.drums", key="k", status="ok", outputs={**base, "drum_stats": stats}
+    )
+    assert drums_mod.drums_field(rec5).by.settings["drum_stats"] == stats
+
+
 def fake_tempo(mix):
     return {"tempo_bpm": 120.0, "phase_offset_ms": 12.5, "tempo_events": [], "source": "fake"}
 

@@ -28,13 +28,13 @@ from t2.transcribe.drum_types import DrumResult
 from t2.util.errors import StageError
 
 STAGE_NAME = "detect.drums"
-STAGE_VERSION = "4"  # 4: R1 logs drum-stem RMS and the STRUM envelope screen; 3: T11 tempo comes from detect.strum_tempo (2: T10a real adapter)
+STAGE_VERSION = "5"  # 5: R21e hit time is the pre-snap V14 onset, strum_time beside it, rule-added share in stats; 4: R1 logs drum-stem RMS and the STRUM envelope screen; 3: T11 tempo comes from detect.strum_tempo (2: T10a real adapter)
 DETECTOR = "strum.drums"
 UPSTREAM = "separate.htdemucs_ft"
 ADAPTER_MODULE = "t2.transcribe.strum_drums"
 MISSING_REMEDY = "STRUM drum adapter not installed (T10a)"
 #: Bumped with `t2.transcribe.strum_drums.ADAPTER_VERSION`; part of the cache key via settings.
-ADAPTER_VERSION = "1"
+ADAPTER_VERSION = "3"
 
 Adapter = Callable[..., DrumResult]
 TempoSource = Callable[[Path, Path], tuple[float, float, str]]
@@ -57,7 +57,20 @@ def hit_to_dict(h: DrumHit) -> dict[str, Any]:
 
 
 def hit_from_dict(d: dict[str, Any]) -> DrumHit:
+    d = {k: v for k, v in d.items() if k != "strum_time"}  # v5 stage-record field, not on DrumHit
     return DrumHit(**{**d, "flags": tuple(NoteFlag(f) for f in d.get("flags", ()))})
+
+
+def hits_with_strum_time(hits: list[DrumHit], strum_times: list[float]) -> list[dict[str, Any]]:
+    """Stage-record hits: `time` is the pre-snap onset (v5), `strum_time` STRUM's snapped time.
+
+    No `strum_time` when the adapter gave none (fakes). Ticks are not stored here: they are
+    quantised at chart-writing time against the final tempo map (T17)."""
+    out = [hit_to_dict(h) for h in hits]
+    if len(strum_times) == len(out):
+        for d, st in zip(out, strum_times, strict=True):
+            d["strum_time"] = st
+    return out
 
 
 def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None) -> Stage:
@@ -95,6 +108,9 @@ def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None
             env = {}
         if env:
             emit(type="info", stage=STAGE_NAME, check="drum_envelope", **env)
+        stats = dict(getattr(res, "stats", {}))
+        if stats:
+            emit(type="info", stage=STAGE_NAME, check="drum_onsets", **stats)
         return {
             **env,
             "tempo_bpm": bpm,
@@ -103,7 +119,8 @@ def drums_stage(adapter: Adapter | None = None, tempo: TempoSource | None = None
             "device": res.device_used,
             "peak_vram_mb": res.peak_vram_mb,
             "runtime_s": res.seconds,
-            "hits": [hit_to_dict(h) for h in res.hits],
+            "hits": hits_with_strum_time(res.hits, getattr(res, "strum_times", [])),
+            "drum_stats": stats,
             "fallback": getattr(res, "fallback", None),
             "warnings": list(getattr(res, "warnings", [])),
             "dropped": dict(getattr(res, "dropped", {})),
@@ -134,6 +151,7 @@ def drums_field(rec: StageRecord | None, version: str = "") -> Detected[Track]:
         **({"adapter": o["adapter_settings"]} if o.get("adapter_settings") else {}),
         **({"fallback": o["fallback"]} if o.get("fallback") else {}),
         **({"dropped": o["dropped"]} if o.get("dropped") else {}),
+        **({"drum_stats": o["drum_stats"]} if o.get("drum_stats") else {}),
     }
     track = Track(part="drums", hits=[hit_from_dict(h) for h in o["hits"]])
     return Detected(by=by, status="ok", value=track, seconds=o.get("runtime_s"))

@@ -54,7 +54,7 @@ from t2.transcribe.drum_types import DrumResult
 
 DETECTOR = "strum.drums"
 #: Bumped whenever the mapping or the call changes what the hits mean (cache key input).
-ADAPTER_VERSION = "2"  # 2: confidence from strum_probe (R23)
+ADAPTER_VERSION = "3"  # 3: R21e hit time is the pre-snap onset, strum_time kept; 2: confidence from strum_probe (R23)
 
 #: The models STRUM must load for its published drum numbers (T2 finding 3 and 4).
 EXPECTED_ENSEMBLE = ("V2", "V6", "V12c", "V15", "V16")
@@ -222,12 +222,27 @@ def release_models() -> None:
 
 
 def map_hits(
-    strum_hits, shift_back_ms: float, confidences: list[float | None] | None = None
+    strum_hits,
+    shift_back_ms: float,
+    confidences: list[float | None] | None = None,
+    onsets: list[float | None] | None = None,
 ) -> tuple[list[DrumHit], dict[str, int]]:
     """STRUM `DrumHit`s (chart ms) -> schema `DrumHit`s (audio seconds), sorted; plus drop counts.
 
-    `confidences`, when given, is aligned with `strum_hits` (from `hit_confidences`)."""
-    out: list[DrumHit] = []
+    `confidences`, when given, is aligned with `strum_hits` (from `hit_confidences`). `onsets`, aligned
+    the same way (from `hit_onsets`), replaces a hit's time with its pre-snap V14 onset (R21e)."""
+    hits, _, dropped = map_hits_v5(strum_hits, shift_back_ms, confidences, onsets)
+    return hits, dropped
+
+
+def map_hits_v5(
+    strum_hits,
+    shift_back_ms: float,
+    confidences: list[float | None] | None = None,
+    onsets: list[float | None] | None = None,
+) -> tuple[list[DrumHit], list[float], dict[str, int]]:
+    """`map_hits` plus `strum_times`: STRUM's snapped audio time per returned hit, same order."""
+    out: list[tuple[DrumHit, float]] = []
     dropped: dict[str, int] = {}
     for i, h in enumerate(strum_hits):
         lane = int(h.lane)
@@ -235,20 +250,58 @@ def map_hits(
             dropped[f"unknown_lane_{lane}"] = dropped.get(f"unknown_lane_{lane}", 0) + 1
             continue
         schema_lane, has_cymbal = LANE_MAP[lane]
-        t = (float(h.time_ms) + shift_back_ms) / 1000.0
-        if t < 0:
+        strum_t = (float(h.time_ms) + shift_back_ms) / 1000.0
+        if strum_t < 0:
             dropped["negative_time"] = dropped.get("negative_time", 0) + 1
             continue
+        onset = onsets[i] if onsets is not None else None
+        t = strum_t if onset is None else max(0.0, float(onset))
         out.append(
-            DrumHit(
-                time=round(t, 4),
-                lane=schema_lane,
-                confidence=confidences[i] if confidences is not None else None,
-                cymbal=bool(h.is_cymbal) if has_cymbal else None,
+            (
+                DrumHit(
+                    time=round(t, 4),
+                    lane=schema_lane,
+                    confidence=confidences[i] if confidences is not None else None,
+                    cymbal=bool(h.is_cymbal) if has_cymbal else None,
+                ),
+                round(strum_t, 4),
             )
         )
-    out.sort(key=lambda d: (d.time, d.lane))
-    return out, dropped
+    out.sort(key=lambda p: (p[0].time, p[0].lane))
+    return [p[0] for p in out], [p[1] for p in out], dropped
+
+
+def hit_onsets(
+    strum_hits, shift_back_ms: float, trace, tempo_bpm: float, confidences: list[float | None]
+) -> list[float | None]:
+    """Pre-snap V14 onset time per STRUM hit (audio seconds), None for a rule-added hit.
+
+    Same match as the confidence (nearest onset within `drum_tolerance_s`). A hit whose confidence is
+    None (no onset, or an onset STRUM never classified) is rule-added: it keeps STRUM's time."""
+    if not trace.ok:
+        return [None] * len(strum_hits)
+    times = [(float(h.time_ms) + shift_back_ms) / 1000.0 for h in strum_hits]
+    ix = strum_probe.nearest(times, trace.onset_times_s, strum_probe.drum_tolerance_s(tempo_bpm))
+    return [
+        float(trace.onset_times_s[j]) if j >= 0 and confidences[k] is not None else None
+        for k, j in enumerate(ix)
+    ]
+
+
+def onset_stats(
+    hits: list[DrumHit], strum_times: list[float], onsets_used: int
+) -> dict[str, object]:
+    """Counts for the stage record: onset-timed hits, rule-added hits and their share (R20 3.5)."""
+    n = len(hits)
+    rule = n - onsets_used
+    shifts = sorted(abs(h.time - s) * 1000 for h, s in zip(hits, strum_times, strict=True))
+    return {
+        "hits": n,
+        "onset_timed": onsets_used,
+        "rule_added": rule,
+        "rule_added_share": round(rule / n, 4) if n else 0.0,
+        "median_onset_shift_ms": round(shifts[len(shifts) // 2], 2) if shifts else 0.0,
+    }
 
 
 def hit_confidences(
@@ -335,7 +388,11 @@ def transcribe_drums(
             remedy="check the drum stem plays; run `t2 doctor` and `t2 models fetch`",
         )
     conf = hit_confidences(chart.hits, phase_ms, trace, tempo_bpm)
-    hits, dropped = map_hits(chart.hits, shift_back_ms=phase_ms, confidences=conf)
+    onsets = hit_onsets(chart.hits, phase_ms, trace, tempo_bpm, conf)
+    hits, strum_times, dropped = map_hits_v5(
+        chart.hits, shift_back_ms=phase_ms, confidences=conf, onsets=onsets
+    )
+    stats = onset_stats(hits, strum_times, sum(o is not None for o in onsets))
     if trace.problem:
         warnings.append(trace.problem)
     settings = {
@@ -362,4 +419,6 @@ def transcribe_drums(
         warnings=warnings,
         dropped=dropped,
         settings=settings,
+        strum_times=strum_times,
+        stats=stats,
     )
