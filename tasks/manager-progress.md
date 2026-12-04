@@ -153,3 +153,33 @@ Done: R4.md clock wording amended (395d146); T22 NOTICE note; S3 "do not mine au
 Dispatched 01:55 Dec 3: R20 design worker (Opus/high, wave5/r20-design) and R25 prep+submit worker (Sonnet/medium, wave5/r25-prep, --after 1203-f892). S3 audio run not queued yet. Merge each on completion (verify diff, suite, ruff); tick R6 after 1203-f892 scored and R6.md amended.
 Wake 02:10 Dec 3: R25 prep merged (suite 1162 pass, ruff clean). Jobs 1203-a325,fd4d,8144,75d2,8987 (reps) + 7b3f (score+aggregate) queued after 1203-f892 tonight. KEEP worktree agent-a70010046103bb473 until 1203-7b3f done (jobs cwd). R20 design worker running. After 7b3f: Sonnet R25 report check, tick R25.
 Wake 02:40 Dec 3: R20 merged+ticked. Asked boss to rule on D4a/drum-onset change and approve R21b-h rows (todo.md §7). R25 prep merged, worktree agent-a70010046103bb473 kept.
+Wake 03:30 Dec 3: boss approved R20 calls; rows R21b-h + plan.md conditions committed (121ff2e). Dispatched 5 Sonnet/medium workers: wave6/r21b,c,d,e,f (parallel). R21g -> nightq after 1203-7b3f (R6 mix-fix + R25 reps first). R21h after all. Merge each after diff+suite+ruff; expect small merge conflicts (tempo files/schema).
+Wake 12:17 Dec 3: 5 R21 workers still running, no commits yet; nightq jobs queued for 23:17.
+Wake 12:25 Dec 3: USER (Aaron) ruling: keep progress limited to NIGHT RUNS for now. Stopped the 5 R21b-f workers (no commits yet, worktrees/branches wave6/r21b-f left, restart later). RULE: no new daytime worker dispatches; only nightq jobs (23:17) advance work; wake-ups just check state and process nightq results/finished jobs. Queue: 1203-f892 mix-fix, R25 reps (a325,fd4d,8144,75d2,8987), 7b3f score+aggregate. Resume R21b-f only when Aaron says.
+Wake 12:40 Dec 3: night-only mode; no change.
+Wake 14:39 Dec 3: night-only mode; no change.
+Wake 17:40 Dec 3: night-only mode; no change.
+Wake 18:39 Dec 3: night-only mode; no change.
+Wake 09:24 Dec 4: BOSS: 1203-* jobs failed at start (relative argv[0] with cwd engine/, WinError 2; dependents skipped). Boss fixed (absolute venv python, cwd = main checkout engine/) and re-queued all 7 for 23:17 tonight. DO NOT re-queue. Use absolute interpreter paths in future nightq add. Still night-only. R25 worktree agent-a70010046103bb473 no longer needed by jobs.
+Wake 09:25 Dec 4: USER said run last night jobs now. Started `nightq run --until 18:00` manually (log %TEMP%/nightq-day.log). Daytime-only exception for nightq jobs; still no new worker dispatches.
+Wake 09:26 Dec 4: manual nightq run failed immediately: F: (and M:) drives not present (only C,D,E). 1203-f892 failed exit 1 (mkdir F:\); dependents skipped. Needs Aaron to reconnect drives, then `nightq retry` / re-add. Nothing running.
+Wake 10:39 Dec 4: F:/M: still absent; waiting for Aaron to reconnect, then nightq retry.
+Wake 11:39 Dec 4: F:/M: still absent; waiting for Aaron.
+Wake 12:11 Dec 4: USER: work autonomously until 14:00 (lifts night-only until then). F:/M: still absent so no GPU/data jobs. Removed stale R21 worktrees; re-dispatching R21b-f (CPU/code only). Stop dispatching new work at 14:00 and report.
+Wake 12:12 Dec 4: F:/M: BACK. Retried 7 nightq jobs, started `nightq run --until 18:00` (1203-f892 running). Dispatched R21b-f workers (autonomous until 14:00). On completion: merge each (diff, suite, ruff). R21g queued after R25 once R21e merged; R21h after.
+Wake 12:21 Dec 4: merged R21c, R21e, R21d into t2/build (suite 1194 pass, ruff clean). R21b, R21f still running. Nightq: 1203-f892 running then R25 reps. TODO: tick R21c/d/e when todo rows updated; R21g (needs nightq slot after R25) queue after R21b-f merged.
+Wake 12:23 Dec 4: merged R21b (suite 1216 pass, ruff clean). Awaiting R21f. Then tick R21b-f, queue R21g (absolute python path!) after R25.
+Wake 12:28 Dec 4: merged R21f; R21b-f ticked (24353a5, suite 1236). Dispatched R21g prep+submit worker (wave6/r21g-prep, --after 1203-7b3f). MUST merge it before nightq job starts. R21h after R21g results. Note R21f beatmap path in bench tempo not yet exercised (R21h).
+Wake 12:40 Dec 4: merged R21g prep (suite 1246). 1203-f892 mix-fix DONE; R25 rep1 running; R21g jobs 1204-eb60/68a9/374f queued after 1203-7b3f. Dispatched Sonnet worker wave6/r6-mixfix-report (amend R6.md w/ eval-v2 for Foolin+K&Q mix arms) -> then tick R6. Stop dispatching at 14:00.
+Wake 12:40 Dec 4: R25 rep1 running; R6 mix-fix report worker running; no merges pending.
+Wake 12:47 Dec 4: R6 FULLY DONE (mix-fix report merged, ticked). Remaining: R25 chain + R21g jobs on nightq (night/day), then R25 report, R21h, R22 etc.
+Wake 13:40 Dec 4: nightq chain progressing; no workers.
+Wake 14:39 Dec 4: 14:00 window reached; stopped dispatching. nightq chain continues (R25 reps -> 7b3f -> R21g). NEXT when R25 done: Sonnet R25 report check + tick; after R21g: R21h (Haiku run/Sonnet note), then R22 needs R13. Return to night-only mode.
+Wake 14:42 Dec 4: USER: resume nightly runs; use all resources until Saturday (Dec 5) afternoon; autonomous; leave GPU room for 23:17 nightly; consult boss if needed.
+Wake 14:43 Dec 4: queued S3 audio features CPU job 1204-9b88 after 1204-374f (abs paths, cwd engine). Plan until Sat pm: when 1203-7b3f done -> Sonnet R25 report worker; when R21g jobs done -> Sonnet/Haiku R21h; keep GPU free for 23:17 nightly. CP2 gated items (S4a,S5,S7a) NOT started. Parked for Aaron: R12,R14,R18, CP2 review.
+Wake 14:43 Dec 4: R25 jobs all DONE (7b3f done). Dispatched Sonnet R25 report worker (wave6/r25-report). R21g backfill running. Then R21h.
+Wake 14:47 Dec 4: R25 merged+ticked (noise floor 0: repeats identical for drums/guitar/bass; vocals differ). Baseline F:/transcriber-2/out/r25/baseline.json. R21g running; R21h next.
+Wake 15:40 Dec 4: R21g jobs all DONE (eb60,68a9,374f). S3 audio job 1204-9b88 running (CPU). Dispatched Sonnet R21h worker (wave6/r21h). Next: merge R21g tick row (R21g done) after verifying outputs exist.
+Wake 15:41 Dec 4: boss msg says R21h worker breaks night-only ruling and to stop it. CONFLICT: Aaron said at ~14:42 Dec 4 "resume nightly runs. You may use all available resources between now and Saturday afternoon. Run autonomously" which post-dates the 14:00 cutoff. Kept R21h worker running; told boss; will stop if Aaron/boss confirm otherwise. R25 scope line added to R25.md.
+Wake 15:41 Dec 4: boss WITHDREW stop order; R21h continues; carry on until Sat pm; keep 23:17 GPU slot free; stop at CP2; CP2-gated work and R9 B/C/D wait for Aaron.
+Wake 16:23 Dec 4: R21h merged (suite 1250), R21h+R21 ticked. Remaining unblocked work: none without Aaron (R22 needs R13<-R12 ratings; R15 needs R13,R14; CP2 gated S4a/S5/S7a). S3 audio job 1204-9b88 running. Asked boss about D1 fit follow-up.
