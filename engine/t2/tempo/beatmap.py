@@ -52,6 +52,26 @@ class MapSettings:
 
 DEFAULT = MapSettings()
 
+#: R21i plausibility rule (one rule, no per-song tuning; DEV-TUNED, re-confirm on R13's locked set).
+#: Not applied to the D1 fit (a clamp inside the fit was tried and dropped, see tasks/findings/R21i.md):
+#: no window tempo outside 0.5x to 2x the song's duration-weighted median tempo, and nothing under
+#: 40 or over 300 BPM.
+PLAUSIBLE_REL = (0.5, 2.0)
+PLAUSIBLE_BPM = (40.0, 300.0)
+
+
+def plausible_range(median_bpm: float) -> tuple[float, float]:
+    """(lowest, highest) plausible BPM for a song whose median tempo is `median_bpm`."""
+    return (
+        max(PLAUSIBLE_BPM[0], PLAUSIBLE_REL[0] * median_bpm),
+        min(PLAUSIBLE_BPM[1], PLAUSIBLE_REL[1] * median_bpm),
+    )
+
+
+def median_bpm(times: Sequence[float]) -> float:
+    """Duration-weighted median tempo of beat times (long gaps are silence, as in `choose_level`)."""
+    return 60.0 / _dominant_ibi(times)
+
 
 @dataclass(frozen=True, slots=True)
 class LevelSpan:
@@ -210,6 +230,52 @@ def fold_beats(beats: Sequence[Beat], level: LevelReport) -> tuple[list[Beat], i
         i = last + 1
     out.extend(src[i:])
     return out, dropped, inserted
+
+
+def baseline(
+    beats: Sequence[Beat], *, settings: MapSettings = DEFAULT
+) -> tuple[list[Beat], LevelReport, int, int]:
+    """R21i baseline: raw beat-this beats with only the D4a level choice and fold, no fit.
+
+    Returns `(folded beats, level, dropped, inserted)`. The folded beats are the method's beat lines.
+    """
+    srt = sorted(beats, key=lambda b: b.time)
+    level = choose_level(srt, settings=settings)
+    folded, dropped, inserted = fold_beats(srt, level)
+    return folded, level, dropped, inserted
+
+
+def clamp_beats(beats: Sequence[Beat]) -> tuple[list[Beat], int, int]:
+    """Enforce the plausibility rule on beat lines: `(beats, dropped, filled)`.
+
+    The song's median tempo is the duration-weighted one of `beats` (call this on folded beats). An
+    interval shorter than the fastest plausible one (tempo above `plausible_range`) drops the later beat
+    (beat-this double-fires on a beat); an interval longer than the slowest plausible one (tempo
+    below it: missed beats, a break) gets `round(gap / median interval) - 1` evenly spaced beats
+    (`confidence=None`, `downbeat=False`). One rule, no per-song value.
+    """
+    src = sorted(beats, key=lambda b: b.time)
+    if len(src) < 4:
+        return src, 0, 0
+    med = median_bpm([b.time for b in src])
+    low, high = plausible_range(med)
+    min_ibi, max_ibi, dom = 60.0 / high, 60.0 / low, 60.0 / med
+    out: list[Beat] = [src[0]]
+    dropped = filled = 0
+    for b in src[1:]:
+        gap = b.time - out[-1].time
+        if gap < min_ibi:
+            dropped += 1
+            continue
+        if gap > max_ibi:
+            n = max(round(gap / dom), 2)
+            step = gap / n
+            t0 = out[-1].time
+            for k in range(1, n):
+                out.append(Beat(time=round(t0 + k * step, 6)))
+                filled += 1
+        out.append(b)
+    return out, dropped, filled
 
 
 # -- fit -------------------------------------------------------------------------------------------

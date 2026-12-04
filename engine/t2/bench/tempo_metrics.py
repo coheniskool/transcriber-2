@@ -100,6 +100,46 @@ def beat_metrics(cand: np.ndarray, ref: np.ndarray, lo: float, hi: float) -> dic
     }
 
 
+def implausible(lines: np.ndarray, lo: float, hi: float, tempos: Sequence[float] = ()) -> dict:
+    """R21i plausibility count of a candidate's beat lines (and, for a map, its tempo events).
+
+    Rule (`t2.tempo.beatmap.plausible_range`, DEV-TUNED): no tempo outside 0.5x to 2x the song's
+    duration-weighted median tempo, nothing under 40 or over 300 BPM. A window is a 10 s span (1 s hop)
+    with at least 3 lines; its tempo is the median interval's BPM. `windows` counts those outside the
+    range (seconds); `events` counts `tempos` (a map's tempo events) outside it; `intervals` counts single
+    inter-line intervals outside it (stricter than windows; `beatmap.clamp_beats` enforces this one).
+    """
+    from t2.tempo import beatmap as bmod
+
+    c = np.sort(lines[(lines >= lo - 0.5) & (lines <= hi + 0.5)])
+    if len(c) < 4:
+        return {"median_bpm": None, "windows": 0, "events": 0, "min_bpm": None, "max_bpm": None}
+    med = bmod.median_bpm(c)
+    low, high = bmod.plausible_range(med)
+    bad, lo_bpm, hi_bpm = 0, float("inf"), 0.0
+    t = lo
+    while t + WIN_S <= hi + 1e-9:
+        w = c[(c >= t) & (c < t + WIN_S)]
+        if len(w) >= 3:
+            bpm = 60.0 / float(np.median(np.diff(w)))
+            lo_bpm, hi_bpm = min(lo_bpm, bpm), max(hi_bpm, bpm)
+            bad += int(not low <= bpm <= high)
+        t += HOP_S
+    ev = sum(1 for b in tempos if not low <= b <= high)
+    ivs = np.diff(c)
+    ivs = ivs[ivs > 0]
+    n_iv = int(np.sum((60.0 / ivs < low - 1e-6) | (60.0 / ivs > high + 1e-6)))
+    return {
+        "intervals": n_iv,
+        "median_bpm": round(med, 2),
+        "range_bpm": [round(low, 1), round(high, 1)],
+        "windows": bad,
+        "events": ev,
+        "min_bpm": None if hi_bpm == 0.0 else round(lo_bpm, 1),
+        "max_bpm": None if hi_bpm == 0.0 else round(hi_bpm, 1),
+    }
+
+
 def octave_summary(rows: Sequence[dict]) -> dict:
     """The D4 criterion count over per-arm `beat_metrics` rows: arms whose whole-song class is not ok,
     and the octave seconds (windows, 1 s hop) that are not ok, summed."""

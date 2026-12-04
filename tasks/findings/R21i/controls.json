@@ -1,0 +1,172 @@
+{
+ "C1_chart_beats_baseline_and_clamp": {
+  "cols": "slug, base hit35, base prec35, clamp hit35, clamp prec35, class, fold dropped, fold inserted, clamp dropped, clamp filled",
+  "rows": [
+   [
+    "blink182-stay-together",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "bon-jovi-lay-your-hands",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "brmc-weapon-of-choice",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "direct-johnny",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "doors-when-im-gone",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "def-leppard-foolin",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "kings-and-queens-neversoft",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "wolfmother-back-round",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "garbage-why-do-you-love-me",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    "no-doubt-bathwater",
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    "ok",
+    0,
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "C2_negative_controls": {
+  "double (per_beat=2)": {
+   "hit35": 1.0,
+   "prec35": 0.5,
+   "octave": "double",
+   "windows_octave_wrong": 171,
+   "implausible_windows": 0
+  },
+  "half (every 2nd)": {
+   "hit35": 0.499,
+   "prec35": 1.0,
+   "octave": "half",
+   "windows_octave_wrong": 171,
+   "implausible_windows": 0
+  },
+  "shift +60ms": {
+   "hit35": 0.0,
+   "prec35": 0.0,
+   "octave": "ok",
+   "windows_octave_wrong": 0,
+   "implausible_windows": 0
+  },
+  "shift +10ms": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "octave": "ok",
+   "windows_octave_wrong": 0,
+   "implausible_windows": 0
+  }
+ },
+ "C3_synthetic_clamp": {
+  "level_bpm": 120.45,
+  "clamp_dropped": 30,
+  "clamp_filled": 30,
+  "raw": {
+   "hit35": 0.905,
+   "prec35": 0.905,
+   "implausible_windows": 0
+  },
+  "clamped": {
+   "hit35": 1.0,
+   "prec35": 1.0,
+   "implausible_windows": 0
+  }
+ }
+}
