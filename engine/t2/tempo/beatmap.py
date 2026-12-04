@@ -58,6 +58,9 @@ DEFAULT = MapSettings()
 #: 40 or over 300 BPM.
 PLAUSIBLE_REL = (0.5, 2.0)
 PLAUSIBLE_BPM = (40.0, 300.0)
+# A kept beat of a double-rate stretch must lie within this share of a dominant IBI of where the previous
+# kept beat predicts it. A quarter is halfway between a beat and the half-beat the tracker also fires on.
+FOLD_TRACK_TOL = 0.25
 
 
 def plausible_range(median_bpm: float) -> tuple[float, float]:
@@ -192,11 +195,43 @@ def _refine(
     return LevelSpan(float(times[lo]), float(times[hi + 1]), f)
 
 
+def _fold_double(seg: Sequence[Beat], prev: float | None, dom: float) -> list[Beat]:
+    """Keep the beats of a double-rate stretch that continue the dominant level's phase.
+
+    Strict alternation (every other beat) goes half a beat off the moment the tracker skips one beat
+    in the stretch (R21j: Doors, Foolin', Blink-182). Instead each kept beat anchors the next: the
+    one nearest `kept + dom` within `FOLD_TRACK_TOL * dom`; when none is that close (the tracker
+    missed a beat there) the target steps on by `dom` and no beat is invented here (`clamp_beats`
+    fills gaps). The first pick continues the previous beat (nearest to `prev + dom`, any distance,
+    as before) or is the first beat of the stretch when nothing precedes it.
+    """
+    times = [b.time for b in seg]
+    if prev is None:
+        first = 0
+    else:
+        first = min(range(len(seg)), key=lambda k: abs(times[k] - (prev + dom)))
+    kept = [seg[first]]
+    anchor, target, tol = times[first], times[first] + dom, FOLD_TRACK_TOL * dom
+    while target <= times[-1] + tol:
+        near = min(
+            (k for k in range(first + 1, len(seg)) if times[k] > anchor + tol),
+            key=lambda k: abs(times[k] - target),
+            default=None,
+        )
+        if near is not None and abs(times[near] - target) <= tol:
+            kept.append(seg[near])
+            first, anchor, target = near, times[near], times[near] + dom
+        else:
+            target += dom
+    return kept
+
+
 def fold_beats(beats: Sequence[Beat], level: LevelReport) -> tuple[list[Beat], int, int]:
     """Beats at the dominant level: `(folded beats, dropped, inserted)`.
 
-    Factor-2 span: drop every other beat, keeping the parity whose first kept beat is nearest
-    `previous beat + dominant IBI`, so phase stays continuous. Factor-0.5 span: insert midpoints
+    Factor-2 span: keep the beats that continue the dominant level's phase (`_fold_double`: each kept
+    beat anchors the next at one dominant IBI, so a skipped beat cannot flip the parity).
+    Factor-0.5 span: insert midpoints
     (`downbeat=False`, `confidence=None`). Surviving downbeats keep their flag.
     """
     src = sorted(beats, key=lambda b: b.time)
@@ -214,11 +249,7 @@ def fold_beats(beats: Sequence[Beat], level: LevelReport) -> tuple[list[Beat], i
         out.extend(src[i:first])
         seg = src[first : last + 1]
         if sp.factor == 2.0:
-            prev = out[-1].time if out else None
-            par = 0
-            if prev is not None:
-                par = min((0, 1), key=lambda p: abs(seg[min(p, len(seg) - 1)].time - (prev + dom)))
-            kept = seg[par::2]
+            kept = _fold_double(seg, out[-1].time if out else None, dom)
             dropped += len(seg) - len(kept)
             out.extend(kept)
         else:

@@ -1,0 +1,8 @@
+﻿stems kings-and- starts 5.89-5.89 tracker miss kept 0.429 raw 0.071 raw_period/ref nan
+stems kings-and- starts 194.89-202.89 tracker miss kept 0.429 raw 0.357 raw_period/ref 1.02
+stems kings-and- starts 212.89-220.89 fold/clamp loss (other) kept 0.429 raw 0.571 raw_period/ref 0.99
+stems kings-and- starts 225.89-227.89 fold/clamp loss (other) kept 0.429 raw 0.571 raw_period/ref 0.9
+mix kings-and- starts 5.89-5.89 tracker miss kept 0.429 raw 0.071 raw_period/ref nan
+mix kings-and- starts 192.89-202.89 tracker miss kept 0.462 raw 0.462 raw_period/ref 0.99
+mix kings-and- starts 211.89-229.89 fold/clamp loss (other) kept 0.357 raw 0.571 raw_period/ref 0.99
+

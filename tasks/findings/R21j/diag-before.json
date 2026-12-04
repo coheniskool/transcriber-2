@@ -1,0 +1,1430 @@
+{
+ "C3_worst10_synthetic": {
+  "hit35": 0.9,
+  "worst10_hit35": 0.0,
+  "worst10_at_s": 40.0,
+  "windows": 91
+ },
+ "C3b_sparse_windows_skipped": {
+  "worst10_hit35": 1.0,
+  "windows": 0
+ },
+ "C3c_double_rate_candidate": {
+  "hit35": 1.0,
+  "prec35": 0.5,
+  "worst10_hit35": 1.0,
+  "octave": "double"
+ },
+ "C1_chart_beats_worst10": {
+  "stems/blink182-s": 1.0,
+  "stems/bon-jovi-l": 1.0,
+  "stems/brmc-weapo": 1.0,
+  "stems/direct-joh": 1.0,
+  "stems/doors-when": 1.0,
+  "stems/def-leppar": 1.0,
+  "stems/kings-and-": 1.0,
+  "mix/blink182-s": 1.0,
+  "mix/bon-jovi-l": 1.0,
+  "mix/brmc-weapo": 1.0,
+  "mix/direct-joh": 1.0,
+  "mix/doors-when": 1.0,
+  "mix/def-leppar": 1.0,
+  "mix/kings-and-": 1.0,
+  "t13d/wolfmother": 1.0,
+  "t13d/garbage-wh": 1.0,
+  "t13d/no-doubt-b": 1.0
+ },
+ "rows": [
+  {
+   "arm": "stems",
+   "slug": "blink182-stay-together",
+   "span": [
+    6.67,
+    244.96
+   ],
+   "raw_worst10": 1.0,
+   "raw_worst_at": 6.67,
+   "kept_worst10": 0.833,
+   "kept_worst_at": 137.67,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": true,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.833,
+     "n_ref": 12,
+     "n_cand": 11,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.82,
+     "off_share": 0.091,
+     "median_abs_frac": 0.009
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 12,
+     "n_cand": 16,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.42,
+     "off_share": 0.25,
+     "median_abs_frac": 0.014
+    },
+    "folded": {
+     "hit": 0.833,
+     "n_ref": 12,
+     "n_cand": 11,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.82,
+     "off_share": 0.091,
+     "median_abs_frac": 0.009
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 13,
+     "n_cand": 13,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.82,
+     "off_share": 0.0,
+     "median_abs_frac": 0.007
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 13,
+     "n_cand": 25,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.42,
+     "off_share": 0.48,
+     "median_abs_frac": 0.024
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 229,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 73.17,
+   "switches": [
+    [
+     0.0,
+     29.8,
+     2.0
+    ],
+    [
+     143.2,
+     178.8,
+     2.0
+    ]
+   ],
+   "fold_dropped": 78,
+   "fold_inserted": 0,
+   "clamp_dropped": 2,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "stems",
+   "slug": "bon-jovi-lay-your-hands",
+   "span": [
+    5.2,
+    355.64
+   ],
+   "raw_worst10": 0.75,
+   "raw_worst_at": 287.2,
+   "kept_worst10": 0.75,
+   "kept_worst_at": 287.2,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.75,
+     "n_ref": 16,
+     "n_cand": 17,
+     "ref_period_s": 0.588,
+     "cand_period_s": 0.59,
+     "off_share": 0.0,
+     "median_abs_frac": 0.021
+    },
+    "raw": {
+     "hit": 0.75,
+     "n_ref": 16,
+     "n_cand": 17,
+     "ref_period_s": 0.588,
+     "cand_period_s": 0.59,
+     "off_share": 0.0,
+     "median_abs_frac": 0.021
+    },
+    "folded": {
+     "hit": 0.75,
+     "n_ref": 16,
+     "n_cand": 17,
+     "ref_period_s": 0.588,
+     "cand_period_s": 0.59,
+     "off_share": 0.0,
+     "median_abs_frac": 0.021
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.75,
+     "n_ref": 16,
+     "n_cand": 17,
+     "ref_period_s": 0.588,
+     "cand_period_s": 0.59,
+     "off_share": 0.0,
+     "median_abs_frac": 0.021
+    },
+    "raw": {
+     "hit": 0.75,
+     "n_ref": 16,
+     "n_cand": 17,
+     "ref_period_s": 0.588,
+     "cand_period_s": 0.59,
+     "off_share": 0.0,
+     "median_abs_frac": 0.021
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 341,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 100.0,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 1,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "stems",
+   "slug": "brmc-weapon-of-choice",
+   "span": [
+    4.84,
+    172.19
+   ],
+   "raw_worst10": 0.96,
+   "raw_worst_at": 122.84,
+   "kept_worst10": 0.96,
+   "kept_worst_at": 122.84,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.96,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.023
+    },
+    "raw": {
+     "hit": 0.96,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.023
+    },
+    "folded": {
+     "hit": 0.96,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.023
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.96,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.023
+    },
+    "raw": {
+     "hit": 0.96,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.023
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 158,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 150.0,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 0,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "stems",
+   "slug": "direct-johnny",
+   "span": [
+    3.6,
+    161.01
+   ],
+   "raw_worst10": 1.0,
+   "raw_worst_at": 3.6,
+   "kept_worst10": 1.0,
+   "kept_worst_at": 3.6,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.013
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.013
+    },
+    "folded": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.013
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.013
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.013
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 148,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 136.36,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 0,
+   "clamp_filled": 1,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "stems",
+   "slug": "doors-when-im-gone",
+   "span": [
+    9.35,
+    252.99
+   ],
+   "raw_worst10": 0.667,
+   "raw_worst_at": 162.35,
+   "kept_worst10": 0.25,
+   "kept_worst_at": 200.35,
+   "kept_worst_class": "wrong parity after fold",
+   "kept_worst_in_switch": true,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.25,
+     "n_ref": 12,
+     "n_cand": 11,
+     "ref_period_s": 0.81,
+     "cand_period_s": 0.82,
+     "off_share": 0.727,
+     "median_abs_frac": 0.48
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 12,
+     "n_cand": 21,
+     "ref_period_s": 0.81,
+     "cand_period_s": 0.4,
+     "off_share": 0.429,
+     "median_abs_frac": 0.025
+    },
+    "folded": {
+     "hit": 0.25,
+     "n_ref": 12,
+     "n_cand": 11,
+     "ref_period_s": 0.81,
+     "cand_period_s": 0.82,
+     "off_share": 0.727,
+     "median_abs_frac": 0.48
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.583,
+     "n_ref": 12,
+     "n_cand": 12,
+     "ref_period_s": 0.811,
+     "cand_period_s": 0.82,
+     "off_share": 0.083,
+     "median_abs_frac": 0.037
+    },
+    "raw": {
+     "hit": 0.667,
+     "n_ref": 12,
+     "n_cand": 13,
+     "ref_period_s": 0.811,
+     "cand_period_s": 0.81,
+     "off_share": 0.077,
+     "median_abs_frac": 0.034
+    }
+   },
+   "kept_windows_lt_half": 7,
+   "kept_windows_lt_half_by_class": {
+    "fold/clamp loss (other)": 2,
+    "wrong parity after fold": 5
+   },
+   "windows_total": 234,
+   "windows_kept_worse_than_raw_by_>.25": 20,
+   "level_bpm": 75.0,
+   "switches": [
+    [
+     173.5,
+     208.4,
+     2.0
+    ],
+    [
+     238.4,
+     245.7,
+     2.0
+    ]
+   ],
+   "fold_dropped": 49,
+   "fold_inserted": 0,
+   "clamp_dropped": 4,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "stems",
+   "slug": "def-leppard-foolin",
+   "span": [
+    4.22,
+    270.39
+   ],
+   "raw_worst10": 0.526,
+   "raw_worst_at": 4.22,
+   "kept_worst10": 0.0,
+   "kept_worst_at": 10.22,
+   "kept_worst_class": "wrong parity after fold",
+   "kept_worst_in_switch": true,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.0,
+     "n_ref": 19,
+     "n_cand": 18,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.52,
+     "off_share": 1.0,
+     "median_abs_frac": 0.485
+    },
+    "raw": {
+     "hit": 0.895,
+     "n_ref": 19,
+     "n_cand": 37,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.26,
+     "off_share": 0.514,
+     "median_abs_frac": 0.459
+    },
+    "folded": {
+     "hit": 0.0,
+     "n_ref": 19,
+     "n_cand": 18,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.52,
+     "off_share": 1.0,
+     "median_abs_frac": 0.485
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "fold/clamp loss (other)",
+    "kept": {
+     "hit": 0.263,
+     "n_ref": 19,
+     "n_cand": 19,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.53,
+     "off_share": 0.368,
+     "median_abs_frac": 0.202
+    },
+    "raw": {
+     "hit": 0.526,
+     "n_ref": 19,
+     "n_cand": 23,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.28,
+     "off_share": 0.391,
+     "median_abs_frac": 0.17
+    }
+   },
+   "kept_windows_lt_half": 23,
+   "kept_windows_lt_half_by_class": {
+    "fold/clamp loss (other)": 6,
+    "wrong parity after fold": 17
+   },
+   "windows_total": 257,
+   "windows_kept_worse_than_raw_by_>.25": 24,
+   "level_bpm": 115.38,
+   "switches": [
+    [
+     9.5,
+     29.5,
+     2.0
+    ],
+    [
+     178.7,
+     192.4,
+     2.0
+    ]
+   ],
+   "fold_dropped": 60,
+   "fold_inserted": 0,
+   "clamp_dropped": 2,
+   "clamp_filled": 6,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "stems",
+   "slug": "kings-and-queens-neversoft",
+   "span": [
+    5.89,
+    331.69
+   ],
+   "raw_worst10": 0.0,
+   "raw_worst_at": 11.89,
+   "kept_worst10": 0.071,
+   "kept_worst_at": 198.89,
+   "kept_worst_class": "half-beat phase shift (tracker)",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.071,
+     "n_ref": 14,
+     "n_cand": 14,
+     "ref_period_s": 0.727,
+     "cand_period_s": 0.72,
+     "off_share": 0.786,
+     "median_abs_frac": 0.466
+    },
+    "raw": {
+     "hit": 0.071,
+     "n_ref": 14,
+     "n_cand": 8,
+     "ref_period_s": 0.727,
+     "cand_period_s": 0.72,
+     "off_share": 0.875,
+     "median_abs_frac": 0.471
+    },
+    "folded": {
+     "hit": 0.071,
+     "n_ref": 14,
+     "n_cand": 8,
+     "ref_period_s": 0.727,
+     "cand_period_s": 0.72,
+     "off_share": 0.875,
+     "median_abs_frac": 0.471
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 13,
+     "n_cand": 14,
+     "ref_period_s": 0.728,
+     "cand_period_s": 0.727,
+     "off_share": 0.0,
+     "median_abs_frac": 0.034
+    },
+    "raw": {
+     "hit": 0.0,
+     "n_ref": 13,
+     "n_cand": 0,
+     "ref_period_s": 0.728,
+     "cand_period_s": NaN,
+     "off_share": NaN,
+     "median_abs_frac": NaN
+    }
+   },
+   "kept_windows_lt_half": 22,
+   "kept_windows_lt_half_by_class": {
+    "tracker miss": 6,
+    "half-beat phase shift (tracker)": 4,
+    "fold/clamp loss (other)": 12
+   },
+   "windows_total": 316,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 83.33,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 9,
+   "clamp_filled": 28,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "mix",
+   "slug": "blink182-stay-together",
+   "span": [
+    6.67,
+    244.96
+   ],
+   "raw_worst10": 1.0,
+   "raw_worst_at": 6.67,
+   "kept_worst10": 0.0,
+   "kept_worst_at": 122.67,
+   "kept_worst_class": "wrong parity after fold",
+   "kept_worst_in_switch": true,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.0,
+     "n_ref": 12,
+     "n_cand": 12,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.82,
+     "off_share": 1.0,
+     "median_abs_frac": 0.488
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 12,
+     "n_cand": 24,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.42,
+     "off_share": 0.5,
+     "median_abs_frac": 0.253
+    },
+    "folded": {
+     "hit": 0.0,
+     "n_ref": 12,
+     "n_cand": 12,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.82,
+     "off_share": 1.0,
+     "median_abs_frac": 0.488
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 13,
+     "n_cand": 13,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.82,
+     "off_share": 0.0,
+     "median_abs_frac": 0.007
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 13,
+     "n_cand": 25,
+     "ref_period_s": 0.828,
+     "cand_period_s": 0.42,
+     "off_share": 0.48,
+     "median_abs_frac": 0.024
+    }
+   },
+   "kept_windows_lt_half": 16,
+   "kept_windows_lt_half_by_class": {
+    "fold/clamp loss (other)": 2,
+    "wrong parity after fold": 14
+   },
+   "windows_total": 229,
+   "windows_kept_worse_than_raw_by_>.25": 21,
+   "level_bpm": 73.17,
+   "switches": [
+    [
+     0.0,
+     29.8,
+     2.0
+    ],
+    [
+     59.6,
+     65.4,
+     2.0
+    ],
+    [
+     74.5,
+     82.8,
+     2.0
+    ],
+    [
+     119.2,
+     178.8,
+     2.0
+    ]
+   ],
+   "fold_dropped": 121,
+   "fold_inserted": 0,
+   "clamp_dropped": 0,
+   "clamp_filled": 2,
+   "raw_class": "double"
+  },
+  {
+   "arm": "mix",
+   "slug": "bon-jovi-lay-your-hands",
+   "span": [
+    5.2,
+    355.64
+   ],
+   "raw_worst10": 0.812,
+   "raw_worst_at": 104.2,
+   "kept_worst10": 0.812,
+   "kept_worst_at": 104.2,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.812,
+     "n_ref": 16,
+     "n_cand": 16,
+     "ref_period_s": 0.616,
+     "cand_period_s": 0.62,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    },
+    "raw": {
+     "hit": 0.812,
+     "n_ref": 16,
+     "n_cand": 16,
+     "ref_period_s": 0.616,
+     "cand_period_s": 0.62,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    },
+    "folded": {
+     "hit": 0.812,
+     "n_ref": 16,
+     "n_cand": 16,
+     "ref_period_s": 0.616,
+     "cand_period_s": 0.62,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.812,
+     "n_ref": 16,
+     "n_cand": 16,
+     "ref_period_s": 0.616,
+     "cand_period_s": 0.62,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    },
+    "raw": {
+     "hit": 0.812,
+     "n_ref": 16,
+     "n_cand": 16,
+     "ref_period_s": 0.616,
+     "cand_period_s": 0.62,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 341,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 100.0,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 2,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "mix",
+   "slug": "brmc-weapon-of-choice",
+   "span": [
+    4.84,
+    172.19
+   ],
+   "raw_worst10": 0.88,
+   "raw_worst_at": 122.84,
+   "kept_worst10": 0.88,
+   "kept_worst_at": 122.84,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.88,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.031
+    },
+    "raw": {
+     "hit": 0.88,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.031
+    },
+    "folded": {
+     "hit": 0.88,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.031
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.88,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.031
+    },
+    "raw": {
+     "hit": 0.88,
+     "n_ref": 25,
+     "n_cand": 25,
+     "ref_period_s": 0.405,
+     "cand_period_s": 0.4,
+     "off_share": 0.0,
+     "median_abs_frac": 0.031
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 158,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 150.0,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 0,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "mix",
+   "slug": "direct-johnny",
+   "span": [
+    3.6,
+    161.01
+   ],
+   "raw_worst10": 1.0,
+   "raw_worst_at": 3.6,
+   "kept_worst10": 1.0,
+   "kept_worst_at": 3.6,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.008
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.008
+    },
+    "folded": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.008
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.008
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 22,
+     "n_cand": 23,
+     "ref_period_s": 0.446,
+     "cand_period_s": 0.44,
+     "off_share": 0.0,
+     "median_abs_frac": 0.008
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 148,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 136.36,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 0,
+   "clamp_filled": 1,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "mix",
+   "slug": "doors-when-im-gone",
+   "span": [
+    9.35,
+    252.99
+   ],
+   "raw_worst10": 0.667,
+   "raw_worst_at": 162.35,
+   "kept_worst10": 0.0,
+   "kept_worst_at": 187.35,
+   "kept_worst_class": "wrong parity after fold",
+   "kept_worst_in_switch": true,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.0,
+     "n_ref": 12,
+     "n_cand": 12,
+     "ref_period_s": 0.813,
+     "cand_period_s": 0.82,
+     "off_share": 1.0,
+     "median_abs_frac": 0.492
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 12,
+     "n_cand": 24,
+     "ref_period_s": 0.813,
+     "cand_period_s": 0.4,
+     "off_share": 0.5,
+     "median_abs_frac": 0.246
+    },
+    "folded": {
+     "hit": 0.0,
+     "n_ref": 12,
+     "n_cand": 12,
+     "ref_period_s": 0.813,
+     "cand_period_s": 0.82,
+     "off_share": 1.0,
+     "median_abs_frac": 0.492
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.667,
+     "n_ref": 12,
+     "n_cand": 12,
+     "ref_period_s": 0.811,
+     "cand_period_s": 0.82,
+     "off_share": 0.0,
+     "median_abs_frac": 0.033
+    },
+    "raw": {
+     "hit": 0.667,
+     "n_ref": 12,
+     "n_cand": 12,
+     "ref_period_s": 0.811,
+     "cand_period_s": 0.82,
+     "off_share": 0.0,
+     "median_abs_frac": 0.033
+    }
+   },
+   "kept_windows_lt_half": 18,
+   "kept_windows_lt_half_by_class": {
+    "fold/clamp loss (other)": 3,
+    "wrong parity after fold": 15
+   },
+   "windows_total": 234,
+   "windows_kept_worse_than_raw_by_>.25": 33,
+   "level_bpm": 75.0,
+   "switches": [
+    [
+     177.6,
+     208.4,
+     2.0
+    ]
+   ],
+   "fold_dropped": 34,
+   "fold_inserted": 0,
+   "clamp_dropped": 8,
+   "clamp_filled": 2,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "mix",
+   "slug": "def-leppard-foolin",
+   "span": [
+    4.22,
+    270.39
+   ],
+   "raw_worst10": 0.684,
+   "raw_worst_at": 4.22,
+   "kept_worst10": 0.0,
+   "kept_worst_at": 9.22,
+   "kept_worst_class": "wrong parity after fold",
+   "kept_worst_in_switch": true,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.0,
+     "n_ref": 19,
+     "n_cand": 18,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.52,
+     "off_share": 1.0,
+     "median_abs_frac": 0.485
+    },
+    "raw": {
+     "hit": 0.947,
+     "n_ref": 19,
+     "n_cand": 36,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.26,
+     "off_share": 0.5,
+     "median_abs_frac": 0.252
+    },
+    "folded": {
+     "hit": 0.0,
+     "n_ref": 19,
+     "n_cand": 18,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.52,
+     "off_share": 1.0,
+     "median_abs_frac": 0.485
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "fold/clamp loss (other)",
+    "kept": {
+     "hit": 0.211,
+     "n_ref": 19,
+     "n_cand": 19,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.54,
+     "off_share": 0.526,
+     "median_abs_frac": 0.312
+    },
+    "raw": {
+     "hit": 0.684,
+     "n_ref": 19,
+     "n_cand": 30,
+     "ref_period_s": 0.526,
+     "cand_period_s": 0.26,
+     "off_share": 0.4,
+     "median_abs_frac": 0.126
+    }
+   },
+   "kept_windows_lt_half": 13,
+   "kept_windows_lt_half_by_class": {
+    "fold/clamp loss (other)": 2,
+    "wrong parity after fold": 11
+   },
+   "windows_total": 257,
+   "windows_kept_worse_than_raw_by_>.25": 15,
+   "level_bpm": 115.38,
+   "switches": [
+    [
+     7.9,
+     29.3,
+     2.0
+    ]
+   ],
+   "fold_dropped": 38,
+   "fold_inserted": 0,
+   "clamp_dropped": 6,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "mix",
+   "slug": "kings-and-queens-neversoft",
+   "span": [
+    5.89,
+    331.69
+   ],
+   "raw_worst10": 0.0,
+   "raw_worst_at": 11.89,
+   "kept_worst10": 0.0,
+   "kept_worst_at": 197.89,
+   "kept_worst_class": "half-beat phase shift (tracker)",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.0,
+     "n_ref": 13,
+     "n_cand": 14,
+     "ref_period_s": 0.726,
+     "cand_period_s": 0.72,
+     "off_share": 0.786,
+     "median_abs_frac": 0.46
+    },
+    "raw": {
+     "hit": 0.0,
+     "n_ref": 13,
+     "n_cand": 10,
+     "ref_period_s": 0.726,
+     "cand_period_s": 0.74,
+     "off_share": 0.9,
+     "median_abs_frac": 0.472
+    },
+    "folded": {
+     "hit": 0.0,
+     "n_ref": 13,
+     "n_cand": 10,
+     "ref_period_s": 0.726,
+     "cand_period_s": 0.74,
+     "off_share": 0.9,
+     "median_abs_frac": 0.472
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 13,
+     "n_cand": 14,
+     "ref_period_s": 0.728,
+     "cand_period_s": 0.727,
+     "off_share": 0.0,
+     "median_abs_frac": 0.034
+    },
+    "raw": {
+     "hit": 0.0,
+     "n_ref": 13,
+     "n_cand": 0,
+     "ref_period_s": 0.728,
+     "cand_period_s": NaN,
+     "off_share": NaN,
+     "median_abs_frac": NaN
+    }
+   },
+   "kept_windows_lt_half": 31,
+   "kept_windows_lt_half_by_class": {
+    "tracker miss": 17,
+    "half-beat phase shift (tracker)": 7,
+    "fold/clamp loss (other)": 7
+   },
+   "windows_total": 316,
+   "windows_kept_worse_than_raw_by_>.25": 10,
+   "level_bpm": 83.33,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 13,
+   "clamp_filled": 25,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "t13d",
+   "slug": "wolfmother-back-round",
+   "span": [
+    3.0,
+    230.29
+   ],
+   "raw_worst10": 0.481,
+   "raw_worst_at": 179.0,
+   "kept_worst10": 0.889,
+   "kept_worst_at": 50.0,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.889,
+     "n_ref": 27,
+     "n_cand": 27,
+     "ref_period_s": 0.369,
+     "cand_period_s": 0.36,
+     "off_share": 0.111,
+     "median_abs_frac": 0.018
+    },
+    "raw": {
+     "hit": 1.0,
+     "n_ref": 27,
+     "n_cand": 35,
+     "ref_period_s": 0.369,
+     "cand_period_s": 0.36,
+     "off_share": 0.229,
+     "median_abs_frac": 0.022
+    },
+    "folded": {
+     "hit": 1.0,
+     "n_ref": 27,
+     "n_cand": 35,
+     "ref_period_s": 0.369,
+     "cand_period_s": 0.36,
+     "off_share": 0.229,
+     "median_abs_frac": 0.022
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 1.0,
+     "n_ref": 27,
+     "n_cand": 27,
+     "ref_period_s": 0.363,
+     "cand_period_s": 0.36,
+     "off_share": 0.0,
+     "median_abs_frac": 0.016
+    },
+    "raw": {
+     "hit": 0.481,
+     "n_ref": 27,
+     "n_cand": 13,
+     "ref_period_s": 0.363,
+     "cand_period_s": 0.72,
+     "off_share": 0.0,
+     "median_abs_frac": 0.015
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 218,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 166.67,
+   "switches": [
+    [
+     17.3,
+     27.0,
+     0.5
+    ],
+    [
+     178.2,
+     208.7,
+     0.5
+    ]
+   ],
+   "fold_dropped": 0,
+   "fold_inserted": 57,
+   "clamp_dropped": 12,
+   "clamp_filled": 11,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "t13d",
+   "slug": "garbage-why-do-you-love-me",
+   "span": [
+    4.51,
+    234.76
+   ],
+   "raw_worst10": 0.923,
+   "raw_worst_at": 159.51,
+   "kept_worst10": 0.923,
+   "kept_worst_at": 159.51,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.923,
+     "n_ref": 26,
+     "n_cand": 25,
+     "ref_period_s": 0.375,
+     "cand_period_s": 0.38,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    },
+    "raw": {
+     "hit": 0.923,
+     "n_ref": 26,
+     "n_cand": 25,
+     "ref_period_s": 0.375,
+     "cand_period_s": 0.38,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    },
+    "folded": {
+     "hit": 0.923,
+     "n_ref": 26,
+     "n_cand": 25,
+     "ref_period_s": 0.375,
+     "cand_period_s": 0.38,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.923,
+     "n_ref": 26,
+     "n_cand": 25,
+     "ref_period_s": 0.375,
+     "cand_period_s": 0.38,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    },
+    "raw": {
+     "hit": 0.923,
+     "n_ref": 26,
+     "n_cand": 25,
+     "ref_period_s": 0.375,
+     "cand_period_s": 0.38,
+     "off_share": 0.0,
+     "median_abs_frac": 0.014
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 221,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 157.89,
+   "switches": [],
+   "fold_dropped": 0,
+   "fold_inserted": 0,
+   "clamp_dropped": 0,
+   "clamp_filled": 0,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "t13d",
+   "slug": "no-doubt-bathwater",
+   "span": [
+    14.59,
+    231.06
+   ],
+   "raw_worst10": 0.44,
+   "raw_worst_at": 116.59,
+   "kept_worst10": 0.571,
+   "kept_worst_at": 220.59,
+   "kept_worst_class": "ok",
+   "kept_worst_in_switch": false,
+   "kept_worst_win": {
+    "kept": {
+     "hit": 0.571,
+     "n_ref": 21,
+     "n_cand": 22,
+     "ref_period_s": 0.421,
+     "cand_period_s": 0.42,
+     "off_share": 0.136,
+     "median_abs_frac": 0.055
+    },
+    "raw": {
+     "hit": 0.476,
+     "n_ref": 21,
+     "n_cand": 17,
+     "ref_period_s": 0.421,
+     "cand_period_s": 0.43,
+     "off_share": 0.118,
+     "median_abs_frac": 0.044
+    },
+    "folded": {
+     "hit": 0.476,
+     "n_ref": 21,
+     "n_cand": 17,
+     "ref_period_s": 0.421,
+     "cand_period_s": 0.43,
+     "off_share": 0.118,
+     "median_abs_frac": 0.044
+    }
+   },
+   "raw_worst_win": {
+    "class_if_kept": "ok",
+    "kept": {
+     "hit": 0.76,
+     "n_ref": 25,
+     "n_cand": 26,
+     "ref_period_s": 0.41,
+     "cand_period_s": 0.41,
+     "off_share": 0.038,
+     "median_abs_frac": 0.038
+    },
+    "raw": {
+     "hit": 0.44,
+     "n_ref": 25,
+     "n_cand": 17,
+     "ref_period_s": 0.41,
+     "cand_period_s": 0.63,
+     "off_share": 0.0,
+     "median_abs_frac": 0.057
+    }
+   },
+   "kept_windows_lt_half": 0,
+   "kept_windows_lt_half_by_class": {},
+   "windows_total": 207,
+   "windows_kept_worse_than_raw_by_>.25": 0,
+   "level_bpm": 142.86,
+   "switches": [
+    [
+     14.8,
+     29.6,
+     0.5
+    ],
+    [
+     119.2,
+     148.8,
+     0.5
+    ]
+   ],
+   "fold_dropped": 0,
+   "fold_inserted": 57,
+   "clamp_dropped": 6,
+   "clamp_filled": 10,
+   "raw_class": "ok"
+  },
+  {
+   "arm": "t13d",
+   "slug": "kings-and-queens",
+   "blocked": "no chart folder for this slug (--songs)"
+  }
+ ]
+}
