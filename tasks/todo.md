@@ -69,11 +69,11 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W5 R20 Tempo design (D1/D3, D4 conditional, D6 design + measurement, drum re-snap) · R19 R6 · Opus 5.5 / high · M (DONE 2026-12-03, tasks/findings/R20.md; R21b-R21h rows proposed in §7, awaiting boss ruling before added)
 - [ ] W6 R13 Calibrate gate, freeze dev + locked sets · R11 R12 · Opus 5.5 / high · S
 - [ ] W6 R21 Tempo implementation (+D6 reference tempo, D4 if R20 says) · R20 R21a · Sonnet 5.5 / medium · M (parent: done when R21b-R21h are done)
-- [ ] W6 R21b D1 beat map + D4a level/fold + `tempo_level` flag + `reconcile.check_map` + `detect.tempo` method setting (default strum, stage v2) · R20 R21a · Sonnet 5.5 / medium · M
-- [ ] W6 R21c D3 section refit (`t2.tempo.refit`, drum-stem onset envelope) · R20 (parallel to R21b) · Sonnet 5.5 / medium · S
-- [ ] W6 R21d D6 `--reference-tempo` + `t2 tempo-reference` + `TempoMap.origin_s` (schema version bump; done-when: JSON Schema re-exported and a test that a map with no `origin_s` still loads) · R20 R21a (parallel) · Sonnet 5.5 / medium · M
-- [ ] W6 R21e Drum onsets persisted (`detect.drums` v5: `time` = V14 onset, `strum_time` kept, rule-added share in stats) · R20 R23 (parallel) · Sonnet 5.5 / medium · S
-- [ ] W6 R21f `t2 bench tempo` (port measure_existing.py metrics + §3.5 drum grid fit; reproduce r20-measure.json to 3 dp) · R20 (parallel) · Sonnet 5.5 / medium · M
+- [x] W6 R21b D1 beat map + D4a level/fold + `tempo_level` flag + `reconcile.check_map` + `detect.tempo` method setting (default strum, stage v2) · R20 R21a · Sonnet 5.5 / medium · M (DONE 2026-12-04, merged)
+- [x] W6 R21c D3 section refit (`t2.tempo.refit`, drum-stem onset envelope) · R20 (parallel to R21b) · Sonnet 5.5 / medium · S (DONE 2026-12-04, merged)
+- [x] W6 R21d D6 `--reference-tempo` + `t2 tempo-reference` + `TempoMap.origin_s` (schema version bump; done-when: JSON Schema re-exported and a test that a map with no `origin_s` still loads) · R20 R21a (parallel) · Sonnet 5.5 / medium · M (DONE 2026-12-04, merged)
+- [x] W6 R21e Drum onsets persisted (`detect.drums` v5: `time` = V14 onset, `strum_time` kept, rule-added share in stats) · R20 R23 (parallel) · Sonnet 5.5 / medium · S (DONE 2026-12-04, merged)
+- [x] W6 R21f `t2 bench tempo` (port measure_existing.py metrics + §3.5 drum grid fit; reproduce r20-measure.json to 3 dp) · R20 (parallel) · Sonnet 5.5 / medium · M (DONE 2026-12-04, merged)
 - [ ] W6 R21g GPU backfill: detect.drums v5 on the 10 dev songs (all arms) + STRUM-drums BPM A/B on Blink, Kings and Queens, Garbage, 3 Doors Down · R21e R24 · Haiku 5.5 / low (nightq, ≈20 runs × ≤50 s; queue after the R6 mix-fix and R25 repeats) · S
 - [ ] W6 R21h Dev tempo run: `t2 bench tempo` all methods on dev songs; tune the §4 dev thresholds (dev-tuned only; re-confirm on R13 locked set before R22, report a miss as a finding, no re-tune); findings table · R21b R21c R21d R21f R21g · Haiku 5.5 / low run, Sonnet 5.5 / medium tuning note · S
 - [ ] W6 R20t Aaron taps quarter-note level (+ per-section changes) for dev and R13 tempo songs · R13 · Aaron ≈2 min/song · S
