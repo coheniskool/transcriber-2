@@ -604,6 +604,7 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 #### R22 Tempo run and ADR-010
 - **Needs:** R21, R13 · **Model:** Haiku 5.5 (run) then Opus 5.5 (decision) · **Effort:** low / high · **Size:** S
 - **Build:** measure current STRUM map, D1 and D3 on the locked tempo set; update ADR-010.
+- **R22 inputs from R21i/R21j (boss, 2026-12-04; do not fix before R22):** (1) worst10 is recall-only (a double-rate candidate scores 1.00): add a precision-aware variant to the tempo bench for R22; (2) on Kings and Queens beat-this has a half-beat shift (194-203 s) and is absent in the 6-12 s intro, which the baseline does not correct; (3) `clamp_beats` keeps the earlier beat of each 0.08 s double-fire pair, costing hits there. Also: the baseline emits beats, not tempo events, so R22 decides how to derive events for `detect.tempo`.
 - **Threshold rule (boss, 2026-12-03):** all R20/R21h thresholds are dev-tuned. Re-confirm them on R13's locked set before deciding; report a miss as a finding and do not re-tune on the locked set.
 - **Done when:** ADR-010 states the choice with numbers, and whether R28 is triggered (different methods win on different songs or sections).
 
