@@ -547,6 +547,7 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 #### R12 Rating sheet, then Aaron rates
 - **Needs:** R9 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S, plus Aaron's time
 - **Build:** a blind rating sheet for about 20 songs, drums first, damaged charts mixed in, tier and scores hidden.
+- **Aaron's reply, part B (`tasks/findings/R9-aaron-reply.md`, 2026-12-05):** draw from his **38 kept songs** (25 of the C list, 5 played-and-qualifying, 8 played-artist under 4 min), not the original 30. Regular 4-lane kit (four pads, kick pedal), no cymbal pads, so the kit-mapping anchor must not ask him to judge cymbal-vs-tom lanes. 2x kick off. Daytime only (say so on the sheet; no other time limit). Keep the seeded selection (damaged charts and the repeat) over the 38, fix the code order **before** selecting, ratings blind to the charter. **Selection bias:** 13 of the 38 were chosen by Aaron for familiarity, not random; record this in R12's findings.
 - **Done when:** Aaron's ratings are in `T2_DATA` and summarised in `tasks/findings/R12.md`.
 
 #### R14 Real-release arm
@@ -582,6 +583,7 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 #### R13 Calibrate gate, freeze sets
 - **Needs:** R11, R12 · **Model:** Opus 5.5 · **Effort:** high · **Size:** S
 - **Build:** set thresholds on half of Aaron's ratings, test on the other half; run the gate; score a sample of rejects to size the selection bias; freeze **dev** and **locked** sets per benchmark (drums, guitar, bass, vocals, keys, tempo, reducer), artist-disjoint and with STRUM-train songs excluded from any STRUM comparison.
+- **Selection bias (from R12, 2026-12-05):** 13 of Aaron's 38 rated-pool songs were chosen for familiarity, not drawn at random (familiar songs are likely better charted); record this in R13's findings and account for it when sizing the bias from rejects.
 - **Done when:** `tasks/findings/R13.md` with set manifests (song IDs only) and the gate's agreement with ratings on the held-back half.
 
 #### R21 Tempo implementation
