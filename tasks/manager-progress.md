@@ -216,3 +216,5 @@ Wake 23:40: R18b-null and R14b workers still running.
 R14b merged (1413 pass): 19/24 qualify. Queued nightq 1206-dd69 r14-sepdrums and started nightq run --until 06:45 at 00:09. R18b-null still running. Aaron by-ear: Cancer Bats/Hyperdrive/Redemption; Escape the Day is Rock Band edition, leave out of headline.
 Wake 11:25 Dec 6: sepdrums 1206-dd69 done: rows 1,2,6 still FAIL (different master); recorded in R14.md. R18b-null worker died on usage limit, resumed via SendMessage. R18b-run waits on it.
 R18b-null merged. Dispatching R18b-run (Sonnet; Haiku-level checks inline).
+Wake 11:39 Dec 6: R18b-run (a60cecc6894da73bf) running; R12 awaiting Aaron.
+R18b-run merged. R18b chain complete. Parked decisions (R18b-run.md): silent-lead-in start (rec yes), drop pitchless detector gems in covered spans + pitch->lane task, keep thresholds, single-part files need joint parts, drum coverage conservative. Remaining open: R12 ratings, R14 by-ear (3 rows), CP2 review.
