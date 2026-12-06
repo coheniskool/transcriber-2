@@ -219,3 +219,4 @@ R18b-null merged. Dispatching R18b-run (Sonnet; Haiku-level checks inline).
 Wake 11:39 Dec 6: R18b-run (a60cecc6894da73bf) running; R12 awaiting Aaron.
 R18b-run merged. R18b chain complete. Parked decisions (R18b-run.md): silent-lead-in start (rec yes), drop pitchless detector gems in covered spans + pitch->lane task, keep thresholds, single-part files need joint parts, drum coverage conservative. Remaining open: R12 ratings, R14 by-ear (3 rows), CP2 review.
 Added R18c row (silence-aware start) + boss notes to R18b-run.md and plan.md. Dispatching R18c.
+R18c merged. Regressions to tell boss: BD drum chart -0.028 (still accepted); GP g2 decoy now null-only refusal; GP bass alone flipped to accepted; trim tuned on 1 song.
