@@ -553,6 +553,7 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 #### R14 Real-release arm
 - **Needs:** R5, Aaron's audio files · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** for ≥5 songs Aaron supplies (owned files or YouTube via T14), align each to its chart with the T15 aligner, check alignment by ear on 3, and register them as a real-release test arm. Never commit or upload the audio.
+- **Aaron's reply, part C (`tasks/findings/R9-aaron-reply.md`, 2026-12-05):** "youtube ok all 8". He owns no release files, so pull the official uploads for all 8 rows via the existing YouTube path (T14). YouTube uploads may be a different master or edit, so the length and alignment checks decide which rows count; AC9 still needs at least 5 to pass. The Dire Straits row (row 5) must match the 5:41 chart cut. Official channel uploads only; record each URL and its length in `tasks/findings/R14.md`; keep the audio on F: and never commit it. R14 stays blocked on R13; this only removes the input blocker.
 - **Done when:** the arm is in the index with alignment offsets and a drift check.
 
 #### R18 Real tab/MIDI files

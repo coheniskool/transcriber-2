@@ -1,4 +1,4 @@
-# R9 Aaron's reply (part B recorded 2026-12-05; parts C and D still to come)
+# R9 Aaron's reply (parts B and C recorded 2026-12-05; part D still to come)
 
 Source: relayed by the boss session from Aaron. Replies to `tasks/findings/R9-aaron-request.md`.
 
@@ -57,5 +57,8 @@ All 38 pass the R9 pool filter. The STRUM-training rule was kept, by Aaron's cho
 ## Selection bias (record in R12 and R13)
 13 of the 38 (the 5 + 8 above) were chosen by Aaron for familiarity, not drawn at random. Familiar songs are likely better charted, so this is a selection bias. R12 keeps the seeded selection (damaged charts and the repeat) over the 38, fixes the code order before selecting, and ratings stay blind to the charter.
 
-## Parts C and D
+## Part C
+Aaron's answer: **"youtube ok all 8"**. He owns no release files, so R14 pulls the official uploads for all 8 rows through the existing YouTube path (T14). Constraints (boss, 2026-12-05): YouTube uploads may be a different master or edit, so R14's length and alignment checks decide which rows count (AC9 still needs at least 5 to pass); the Dire Straits row (row 5) must match the 5:41 chart cut; official channel uploads only; note each URL and its length in the findings; keep the audio on F: and never commit it.
+
+## Part D
 Not yet received.
