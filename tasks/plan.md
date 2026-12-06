@@ -1006,3 +1006,9 @@ The nine open Opus tasks became 10 design sub-tasks (T10a, T13a, S2a, S4a, S4d, 
 | STRUM unmaintained since 2026-05 (v4) | Lane accuracy stuck near 0.2; patches needed | Swappable detector interface; decision at Checkpoint 3 (SPEC §10.9) |
 | Aaron's time for ratings, audio and playtests (v4) | Stage 2F and T20d/e stall | One batched request after R9; ratings capped at about 20 songs, playtest at 15 |
 | Onset metric says nothing about feel (v4) | A "passing" chart that plays badly | Blind playtest (T20d) and draft-usefulness trial (T20e) |
+
+### Boss rulings on R12/R13 (2026-12-05)
+- rubric-v1-4pad accepted: pool its four unchanged items with rubric-v1 data; never pool the kit-mapping item.
+- Five-lane charts: split on `five_lane` in R13; report gate agreement with and without the 6 five-lane plays. If Aaron writes `kit` on a play, exclude that play's Playability and Kit-mapping from calibration; Sync and Completeness still count.
+- Selection bias toward Aaron's own picks goes in R13 limitations; no other action.
+- R18b (tempo-following alignment for user tabs): NOT started; waiting on Aaron's answer relayed by boss (now vs at CP2).
