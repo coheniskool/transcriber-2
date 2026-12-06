@@ -1,0 +1,96 @@
+[
+  {
+    "part": "bass",
+    "mode": "replace",
+    "applied": true,
+    "source": "reference.chart",
+    "reason": "",
+    "audio": "stems.bass",
+    "offset_s": 0.00332,
+    "residual_median_s": 0.00815,
+    "window_spread_s": 0.0075,
+    "aligned_within_20ms": true,
+    "f1_vs_reference": 0.6733,
+    "f1_searched": 0.6757,
+    "align": {
+      "offset_s": 0.00332,
+      "xcorr_offset_s": 0.00207,
+      "method_gap_s": 0.00125,
+      "ncc": 0.24108,
+      "peak_ratio": 1.16483,
+      "n_ref": 658,
+      "n_matched": 652,
+      "match_rate": 0.99088,
+      "residual_median_s": 0.00815,
+      "residual_p90_s": 0.02615,
+      "n_audio_onsets": 6408,
+      "windows": [
+        {
+          "start_s": 5.14743564705943,
+          "end_s": 39.51095384320988,
+          "n_hits": 56,
+          "n_matched": 56,
+          "offset_s": 0.007072236489925004
+        },
+        {
+          "start_s": 39.683368627202896,
+          "end_s": 73.9533520673615,
+          "n_hits": 92,
+          "n_matched": 92,
+          "offset_s": 0.005662578924306388
+        },
+        {
+          "start_s": 74.12676347436384,
+          "end_s": 108.32830769479689,
+          "n_hits": 67,
+          "n_matched": 67,
+          "offset_s": 0.006194107008672461
+        },
+        {
+          "start_s": 109.09639126228903,
+          "end_s": 139.28369479949095,
+          "n_hits": 87,
+          "n_matched": 85,
+          "offset_s": 0.002182490461142777
+        },
+        {
+          "start_s": 145.42404567668393,
+          "end_s": 176.51172139797612,
+          "n_hits": 105,
+          "n_matched": 105,
+          "offset_s": 0.0012056553955708867
+        },
+        {
+          "start_s": 177.40680222784226,
+          "end_s": 207.5294523537564,
+          "n_hits": 65,
+          "n_matched": 65,
+          "offset_s": 0.008709236932153147
+        },
+        {
+          "start_s": 220.88557654641932,
+          "end_s": 245.93834429081465,
+          "n_hits": 78,
+          "n_matched": 78,
+          "offset_s": 0.005570899347906505
+        },
+        {
+          "start_s": 246.49816415322337,
+          "end_s": 280.5093405788143,
+          "n_hits": 108,
+          "n_matched": 108,
+          "offset_s": 0.002917568241732454
+        }
+      ],
+      "window_spread_s": 0.0075,
+      "max_lag_s": 1.5,
+      "ok": true,
+      "reason": "",
+      "drift_tested": true,
+      "drift_note": "",
+      "rival_closer": false,
+      "drift_check_weak": false,
+      "accepted_by": "corroborated"
+    }
+  }
+]

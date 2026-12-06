@@ -1,0 +1,592 @@
+{
+ "case": "decoy:Black Dog:5:bass",
+ "seconds": 94.8,
+ "follow_calls": 1,
+ "song_accepted": false,
+ "song_kappa": 0.201,
+ "song_reason": "tab content does not follow this recording (mean kappa 0.201 < 0.30 over parts: bass 0.20)",
+ "song_null": {
+  "real": 0.201,
+  "mean": 0.051,
+  "std": 0.034,
+  "p95": 0.106,
+  "z": 4.491,
+  "excess": 0.095
+ },
+ "parts": {
+  "bass": {
+   "applied": false,
+   "reason": "tab content does not follow this recording (mean kappa 0.201 < 0.30 over parts: bass 0.20) (detector output kept)",
+   "audio": "stems.bass",
+   "kappa": 0.2014450042779732,
+   "null_z": 4.49111951315904,
+   "null": {
+    "k": 21,
+    "real": 0.2014450042779732,
+    "mean": 0.050885128428441936,
+    "std": 0.03352390766008093,
+    "p95": 0.10602805558629334,
+    "z": 4.49111951315904,
+    "excess": 0.09541694869167987,
+    "kind": "shuffle",
+    "by_kind": {
+     "relabel": [
+      0.03568224872121126,
+      0.012802728054842966,
+      0.050573027209963727,
+      7
+     ],
+     "shuffle": [
+      0.050885128428441936,
+      0.03352390766008093,
+      0.10602805558629334,
+      7
+     ],
+     "shift": [
+      0.012278310200817101,
+      0.022331484957892226,
+      0.04559001896181446,
+      7
+     ]
+    }
+   },
+   "placement": 0.976913730255164,
+   "agreement": {
+    "audio": 0.373134328358209,
+    "detector": 0.0
+   },
+   "sequence_agreement": {
+    "audio": 0.3645200486026732,
+    "detector": 0.0
+   },
+   "interval_exact": null,
+   "interval_mod12": null,
+   "interval_pairs": 0,
+   "rhythm_ratio": 0.5812743823146944,
+   "section_coverage": 0.0,
+   "uncovered_sections": [
+    "block 2",
+    "block 3",
+    "block 4",
+    "block 6",
+    "block 7",
+    "block 8",
+    "block 9",
+    "block 10",
+    "block 12",
+    "block 14",
+    "block 17",
+    "block 18",
+    "block 19",
+    "block 20",
+    "block 22",
+    "block 24",
+    "block 25",
+    "block 26",
+    "block 27",
+    "block 28",
+    "block 29",
+    "block 30",
+    "block 31",
+    "block 32",
+    "block 33",
+    "block 34",
+    "block 36",
+    "block 37",
+    "block 38",
+    "block 39",
+    "block 40",
+    "block 41",
+    "block 42",
+    "block 43",
+    "block 44",
+    "block 45",
+    "block 46",
+    "block 47",
+    "block 48"
+   ],
+   "audio_only_spans": [
+    [
+     4.725565759637188,
+     16.979896825396825
+    ],
+    [
+     90.61617800453516,
+     102.22325283446712
+    ],
+    [
+     208.2949081632653,
+     219.03994217687074
+    ]
+   ],
+   "transposition": 0,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.009614512471642911,
+    "local_ratio_min_med_max": [
+     0.6245804988662087,
+     0.9020408163265294,
+     1.119274376417236
+    ],
+    "pinned_share": 0.0
+   },
+   "track": null,
+   "sections": [
+    {
+     "label": "block 2",
+     "audio_s": [
+      15.7,
+      21.2
+     ],
+     "events": 20,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 3",
+     "audio_s": [
+      21.2,
+      27.0
+     ],
+     "events": 5,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 4",
+     "audio_s": [
+      27.0,
+      32.8
+     ],
+     "events": 22,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 6",
+     "audio_s": [
+      38.5,
+      44.5
+     ],
+     "events": 24,
+     "placement": 0.92,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 7",
+     "audio_s": [
+      44.5,
+      50.3
+     ],
+     "events": 22,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 8",
+     "audio_s": [
+      50.3,
+      56.1
+     ],
+     "events": 21,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 9",
+     "audio_s": [
+      56.1,
+      61.9
+     ],
+     "events": 14,
+     "placement": 0.93,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 10",
+     "audio_s": [
+      61.9,
+      67.6
+     ],
+     "events": 13,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 12",
+     "audio_s": [
+      73.7,
+      79.7
+     ],
+     "events": 25,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 14",
+     "audio_s": [
+      85.4,
+      91.4
+     ],
+     "events": 24,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 17",
+     "audio_s": [
+      102.4,
+      109.7
+     ],
+     "events": 15,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 18",
+     "audio_s": [
+      109.7,
+      116.1
+     ],
+     "events": 15,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 19",
+     "audio_s": [
+      116.1,
+      122.2
+     ],
+     "events": 15,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 20",
+     "audio_s": [
+      122.2,
+      128.4
+     ],
+     "events": 15,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 22",
+     "audio_s": [
+      134.2,
+      140.1
+     ],
+     "events": 24,
+     "placement": 0.92,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 24",
+     "audio_s": [
+      145.9,
+      151.9
+     ],
+     "events": 22,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 25",
+     "audio_s": [
+      151.9,
+      157.7
+     ],
+     "events": 5,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 26",
+     "audio_s": [
+      157.7,
+      163.5
+     ],
+     "events": 25,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 27",
+     "audio_s": [
+      163.5,
+      169.4
+     ],
+     "events": 25,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 28",
+     "audio_s": [
+      169.4,
+      175.1
+     ],
+     "events": 16,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 29",
+     "audio_s": [
+      175.1,
+      180.8
+     ],
+     "events": 13,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 30",
+     "audio_s": [
+      180.8,
+      186.6
+     ],
+     "events": 11,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 31",
+     "audio_s": [
+      186.6,
+      192.7
+     ],
+     "events": 7,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 32",
+     "audio_s": [
+      192.7,
+      198.6
+     ],
+     "events": 18,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 33",
+     "audio_s": [
+      198.6,
+      205.0
+     ],
+     "events": 10,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 34",
+     "audio_s": [
+      205.0,
+      211.1
+     ],
+     "events": 17,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 36",
+     "audio_s": [
+      216.8,
+      222.8
+     ],
+     "events": 28,
+     "placement": 0.86,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 37",
+     "audio_s": [
+      222.8,
+      228.3
+     ],
+     "events": 42,
+     "placement": 0.93,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 38",
+     "audio_s": [
+      228.3,
+      233.5
+     ],
+     "events": 42,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 39",
+     "audio_s": [
+      233.5,
+      238.4
+     ],
+     "events": 38,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 40",
+     "audio_s": [
+      238.4,
+      244.0
+     ],
+     "events": 21,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 41",
+     "audio_s": [
+      244.0,
+      248.8
+     ],
+     "events": 17,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 42",
+     "audio_s": [
+      248.8,
+      254.6
+     ],
+     "events": 15,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 43",
+     "audio_s": [
+      254.6,
+      259.9
+     ],
+     "events": 26,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 44",
+     "audio_s": [
+      259.9,
+      265.3
+     ],
+     "events": 32,
+     "placement": 0.97,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 45",
+     "audio_s": [
+      265.3,
+      270.4
+     ],
+     "events": 31,
+     "placement": 0.94,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 46",
+     "audio_s": [
+      270.4,
+      275.1
+     ],
+     "events": 35,
+     "placement": 0.91,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 47",
+     "audio_s": [
+      275.1,
+      279.2
+     ],
+     "events": 33,
+     "placement": 0.97,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 48",
+     "audio_s": [
+      279.2,
+      281.5
+     ],
+     "events": 10,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    }
+   ]
+  }
+ },
+ "warp": {
+  "tab_range_s": [
+   0.0,
+   304.4
+  ],
+  "audio_range_s": [
+   11.5,
+   281.5
+  ],
+  "local_ratio": [
+   0.625,
+   0.902,
+   1.119
+  ]
+ },
+ "review_spans": [
+  {
+   "target": "parts.bass",
+   "start": 0.0,
+   "end": 300.0,
+   "flags": [
+    "override_mismatch"
+   ],
+   "message": "tab content does not follow this recording (mean kappa 0.201 < 0.30 over parts: bass 0.20) (detector output kept)"
+  }
+ ]
+}

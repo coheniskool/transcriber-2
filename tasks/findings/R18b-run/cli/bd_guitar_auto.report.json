@@ -1,0 +1,260 @@
+[
+  {
+    "part": "guitar",
+    "mode": "replace",
+    "applied": true,
+    "source": "override.follow",
+    "reason": "",
+    "audio": "stems.guitar",
+    "kappa": 0.5707806932296728,
+    "song_kappa": 0.5707806932296728,
+    "null": {
+      "k": 21,
+      "real": 0.5707806932296728,
+      "mean": 0.08919197727063341,
+      "std": 0.06541239805880632,
+      "p95": 0.17987437556342595,
+      "z": 7.36234613392536,
+      "excess": 0.3909063176662469,
+      "kind": "relabel",
+      "by_kind": {
+        "relabel": [
+          0.08919197727063341,
+          0.06541239805880632,
+          0.17987437556342595,
+          7
+        ],
+        "shuffle": [
+          0.0879511586996593,
+          0.05495440796089176,
+          0.16141252566069075,
+          7
+        ],
+        "shift": [
+          0.0016043878267524307,
+          0.021705766895533787,
+          0.02802202497771102,
+          7
+        ]
+      }
+    },
+    "null_z": 7.36234613392536,
+    "song_null_z": 7.36234613392536,
+    "placement": 0.9985443959243085,
+    "agreement": {
+      "audio": 0.6909620991253644,
+      "detector": 0.0
+    },
+    "sequence_agreement": {
+      "audio": 0.6899563318777293,
+      "detector": 0.0
+    },
+    "rhythm_ratio": 0.6378299120234604,
+    "section_coverage": 0.0,
+    "uncovered_sections": [
+      "block 2",
+      "block 3",
+      "block 4",
+      "block 6",
+      "block 7",
+      "block 8",
+      "block 9",
+      "block 10",
+      "block 12",
+      "block 14",
+      "block 17",
+      "block 18",
+      "block 19",
+      "block 20",
+      "block 22",
+      "block 24",
+      "block 25",
+      "block 26",
+      "block 27",
+      "block 28",
+      "block 29",
+      "block 30",
+      "block 31",
+      "block 32",
+      "block 33",
+      "block 34",
+      "block 36",
+      "block 37",
+      "block 38",
+      "block 39",
+      "block 40",
+      "block 41",
+      "block 42",
+      "block 43",
+      "block 44",
+      "block 45",
+      "block 46",
+      "block 47",
+      "block 48"
+    ],
+    "audio_only_spans": [
+      [
+        4.310509070294785,
+        16.939261904761903
+      ],
+      [
+        90.61617800453516,
+        103.80511224489797
+      ],
+      [
+        271.97273129251704,
+        290.0581734693878
+      ]
+    ],
+    "transposition": 0,
+    "f1_vs_reference": 0.6406,
+    "align": {
+      "part": "guitar",
+      "events": 687,
+      "placement": 0.9985443959243085,
+      "agreement": {
+        "audio": 0.6909620991253644,
+        "detector": 0.0
+      },
+      "sequence_agreement": {
+        "audio": 0.6899563318777293,
+        "detector": 0.0
+      },
+      "chance": 0.28,
+      "kappa": 0.5707806932296728,
+      "interval_exact": null,
+      "interval_mod12": null,
+      "interval_pairs": 0,
+      "rhythm_ratio": 0.6378299120234604,
+      "section_coverage": 0.0,
+      "audio_only_spans": [
+        [
+          4.310509070294785,
+          16.939261904761903
+        ],
+        [
+          90.61617800453516,
+          103.80511224489797
+        ],
+        [
+          271.97273129251704,
+          290.0581734693878
+        ]
+      ],
+      "diagnostics": {
+        "median_abs_placed_minus_predicted_s": 0.01015873015873936,
+        "local_ratio_min_med_max": [
+          0.5065759637188201,
+          0.90421768707483,
+          0.9941950113378688
+        ],
+        "pinned_share": 0.02666666666666667
+      },
+      "null": {
+        "k": 21,
+        "real": 0.5707806932296728,
+        "mean": 0.08919197727063341,
+        "std": 0.06541239805880632,
+        "p95": 0.17987437556342595,
+        "z": 7.36234613392536,
+        "excess": 0.3909063176662469,
+        "kind": "relabel",
+        "by_kind": {
+          "relabel": [
+            0.08919197727063341,
+            0.06541239805880632,
+            0.17987437556342595,
+            7
+          ],
+          "shuffle": [
+            0.0879511586996593,
+            0.05495440796089176,
+            0.16141252566069075,
+            7
+          ],
+          "shift": [
+            0.0016043878267524307,
+            0.021705766895533787,
+            0.02802202497771102,
+            7
+          ]
+        }
+      },
+      "sections_total": 48,
+      "uncovered_sections": [
+        "block 2",
+        "block 3",
+        "block 4",
+        "block 6",
+        "block 7",
+        "block 8",
+        "block 9",
+        "block 10",
+        "block 12",
+        "block 14",
+        "block 17",
+        "block 18",
+        "block 19",
+        "block 20",
+        "block 22",
+        "block 24",
+        "block 25",
+        "block 26",
+        "block 27",
+        "block 28",
+        "block 29",
+        "block 30",
+        "block 31",
+        "block 32",
+        "block 33",
+        "block 34",
+        "block 36",
+        "block 37",
+        "block 38",
+        "block 39",
+        "block 40",
+        "block 41",
+        "block 42",
+        "block 43",
+        "block 44",
+        "block 45",
+        "block 46",
+        "block 47",
+        "block 48"
+      ],
+      "song_kappa": 0.5707806932296728,
+      "song_null": {
+        "k": 21,
+        "real": 0.5707806932296728,
+        "mean": 0.08919197727063341,
+        "std": 0.06541239805880632,
+        "p95": 0.17987437556342595,
+        "z": 7.36234613392536,
+        "excess": 0.3909063176662469,
+        "kind": "relabel",
+        "by_kind": {
+          "shuffle": [
+            0.0879511586996593,
+            0.05495440796089176,
+            0.16141252566069075,
+            7
+          ],
+          "shift": [
+            0.0016043878267524307,
+            0.021705766895533787,
+            0.02802202497771102,
+            7
+          ],
+          "relabel": [
+            0.08919197727063341,
+            0.06541239805880632,
+            0.17987437556342595,
+            7
+          ]
+        }
+      },
+      "transposition": 0,
+      "tempo_comparison": "not applicable: tab time never enters the quality measures"
+    }
+  }
+]

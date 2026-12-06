@@ -1,0 +1,915 @@
+{
+ "case": "neg:Gallows Pole:viva",
+ "seconds": 112.3,
+ "follow_calls": 1,
+ "song_accepted": false,
+ "song_kappa": 0.063,
+ "song_reason": "tab content does not follow this recording (mean kappa 0.063 < 0.30 over parts: drums 0.19, bass 0.06, guitar -0.06)",
+ "song_null": {
+  "real": 0.063,
+  "mean": 0.024,
+  "std": 0.058,
+  "p95": 0.105,
+  "z": 0.679,
+  "excess": -0.042
+ },
+ "parts": {
+  "drums": {
+   "applied": false,
+   "reason": "tab content does not follow this recording (mean kappa 0.063 < 0.30 over parts: drums 0.19, bass 0.06, guitar -0.06) (detector output kept)",
+   "audio": "stems.drums",
+   "kappa": 0.1909385113268609,
+   "null_z": 1.0258020294835215,
+   "null": {
+    "k": 21,
+    "real": 0.1909385113268609,
+    "mean": 0.04651429120558738,
+    "std": 0.14079151334296866,
+    "p95": 0.2305344260061521,
+    "z": 1.0258020294835215,
+    "excess": -0.03959591467929119,
+    "kind": "relabel",
+    "by_kind": {
+     "relabel": [
+      0.04651429120558738,
+      0.14079151334296866,
+      0.2305344260061521,
+      7
+     ],
+     "shuffle": [
+      0.14818405046536864,
+      0.04709880861556102,
+      0.21772253644210332,
+      7
+     ],
+     "shift": [
+      0.017288063412677187,
+      0.07138189583490605,
+      0.10965066918639906,
+      7
+     ]
+    }
+   },
+   "placement": 0.29386590584878747,
+   "agreement": {
+    "audio": 0.441747572815534
+   },
+   "sequence_agreement": {
+    "audio": 0.12981455064194009
+   },
+   "interval_exact": null,
+   "interval_mod12": null,
+   "interval_pairs": 0,
+   "rhythm_ratio": 0.5,
+   "section_coverage": 0.0,
+   "uncovered_sections": [
+    "block 13",
+    "block 14",
+    "block 15",
+    "block 16",
+    "block 17",
+    "block 18",
+    "block 19",
+    "block 20",
+    "block 21",
+    "block 22",
+    "block 23",
+    "block 24"
+   ],
+   "audio_only_spans": [
+    [
+     19.136450113378682,
+     86.52946598639456
+    ],
+    [
+     172.1849761904762,
+     220.90334353741497
+    ]
+   ],
+   "transposition": 0,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.010710980725626484,
+    "local_ratio_min_med_max": [
+     0.5007709750566892,
+     0.6588662131519278,
+     0.8490702947845836
+    ],
+    "pinned_share": 0.03076923076923077
+   },
+   "track": null,
+   "sections": [
+    {
+     "label": "block 13",
+     "audio_s": [
+      84.3,
+      92.8
+     ],
+     "events": 46,
+     "placement": 0.37,
+     "agreement": 0.13,
+     "covered": false
+    },
+    {
+     "label": "block 14",
+     "audio_s": [
+      92.8,
+      101.7
+     ],
+     "events": 61,
+     "placement": 0.33,
+     "agreement": 0.15,
+     "covered": false
+    },
+    {
+     "label": "block 15",
+     "audio_s": [
+      101.7,
+      109.7
+     ],
+     "events": 66,
+     "placement": 0.29,
+     "agreement": 0.11,
+     "covered": false
+    },
+    {
+     "label": "block 16",
+     "audio_s": [
+      109.7,
+      117.6
+     ],
+     "events": 62,
+     "placement": 0.29,
+     "agreement": 0.18,
+     "covered": false
+    },
+    {
+     "label": "block 17",
+     "audio_s": [
+      117.6,
+      125.6
+     ],
+     "events": 64,
+     "placement": 0.28,
+     "agreement": 0.14,
+     "covered": false
+    },
+    {
+     "label": "block 18",
+     "audio_s": [
+      125.6,
+      133.7
+     ],
+     "events": 61,
+     "placement": 0.31,
+     "agreement": 0.18,
+     "covered": false
+    },
+    {
+     "label": "block 19",
+     "audio_s": [
+      133.7,
+      142.0
+     ],
+     "events": 61,
+     "placement": 0.31,
+     "agreement": 0.2,
+     "covered": false
+    },
+    {
+     "label": "block 20",
+     "audio_s": [
+      142.0,
+      150.3
+     ],
+     "events": 64,
+     "placement": 0.36,
+     "agreement": 0.05,
+     "covered": false
+    },
+    {
+     "label": "block 21",
+     "audio_s": [
+      150.3,
+      158.9
+     ],
+     "events": 64,
+     "placement": 0.34,
+     "agreement": 0.11,
+     "covered": false
+    },
+    {
+     "label": "block 22",
+     "audio_s": [
+      158.9,
+      166.7
+     ],
+     "events": 64,
+     "placement": 0.28,
+     "agreement": 0.14,
+     "covered": false
+    },
+    {
+     "label": "block 23",
+     "audio_s": [
+      166.7,
+      175.1
+     ],
+     "events": 64,
+     "placement": 0.2,
+     "agreement": 0.11,
+     "covered": false
+    },
+    {
+     "label": "block 24",
+     "audio_s": [
+      175.1,
+      177.8
+     ],
+     "events": 24,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    }
+   ]
+  },
+  "bass": {
+   "applied": false,
+   "reason": "tab content does not follow this recording (mean kappa 0.063 < 0.30 over parts: drums 0.19, bass 0.06, guitar -0.06) (detector output kept)",
+   "audio": "stems.bass",
+   "kappa": 0.05780623846475441,
+   "null_z": 2.420346460267202,
+   "null": {
+    "k": 21,
+    "real": 0.05780623846475441,
+    "mean": -0.002649074309649608,
+    "std": 0.02497795822492696,
+    "p95": 0.033028517842623784,
+    "z": 2.420346460267202,
+    "excess": 0.024777720622130628,
+    "kind": "shuffle",
+    "by_kind": {
+     "relabel": [
+      0.008102495206641273,
+      0.023347599579420033,
+      0.02682528464211648,
+      7
+     ],
+     "shuffle": [
+      -0.002649074309649608,
+      0.02497795822492696,
+      0.033028517842623784,
+      7
+     ],
+     "shift": [
+      -0.010479229187512517,
+      0.030469193576799256,
+      0.030992568846387313,
+      7
+     ]
+    }
+   },
+   "placement": 0.530188679245283,
+   "agreement": {
+    "audio": 0.17793594306049823
+   },
+   "sequence_agreement": {
+    "audio": 0.09433962264150944
+   },
+   "interval_exact": null,
+   "interval_mod12": null,
+   "interval_pairs": 0,
+   "rhythm_ratio": 0.5648854961832062,
+   "section_coverage": 0.0,
+   "uncovered_sections": [
+    "block 8",
+    "block 9",
+    "block 10",
+    "block 11",
+    "block 12",
+    "block 13",
+    "block 14",
+    "block 15",
+    "block 16",
+    "block 17",
+    "block 18",
+    "block 19",
+    "block 20",
+    "block 21",
+    "block 22",
+    "block 23",
+    "block 24"
+   ],
+   "audio_only_spans": [
+    [
+     102.60057709750568,
+     130.4616201814059
+    ],
+    [
+     172.76547505668933,
+     221.31840022675738
+    ]
+   ],
+   "transposition": -1,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.009970917233545151,
+    "local_ratio_min_med_max": [
+     0.5007709750566892,
+     0.6588662131519278,
+     0.8490702947845836
+    ],
+    "pinned_share": 0.03076923076923077
+   },
+   "track": null,
+   "sections": [
+    {
+     "label": "block 8",
+     "audio_s": [
+      46.8,
+      53.7
+     ],
+     "events": 16,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 9",
+     "audio_s": [
+      53.7,
+      60.9
+     ],
+     "events": 30,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 10",
+     "audio_s": [
+      60.9,
+      68.1
+     ],
+     "events": 30,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 11",
+     "audio_s": [
+      68.1,
+      75.7
+     ],
+     "events": 28,
+     "placement": 0.07,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 12",
+     "audio_s": [
+      75.7,
+      84.3
+     ],
+     "events": 31,
+     "placement": 1.0,
+     "agreement": 0.19,
+     "covered": false
+    },
+    {
+     "label": "block 13",
+     "audio_s": [
+      84.3,
+      92.8
+     ],
+     "events": 32,
+     "placement": 1.0,
+     "agreement": 0.16,
+     "covered": false
+    },
+    {
+     "label": "block 14",
+     "audio_s": [
+      92.8,
+      101.7
+     ],
+     "events": 30,
+     "placement": 1.0,
+     "agreement": 0.27,
+     "covered": false
+    },
+    {
+     "label": "block 15",
+     "audio_s": [
+      101.7,
+      109.7
+     ],
+     "events": 32,
+     "placement": 0.12,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 16",
+     "audio_s": [
+      109.7,
+      117.6
+     ],
+     "events": 31,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 17",
+     "audio_s": [
+      117.6,
+      125.6
+     ],
+     "events": 32,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 18",
+     "audio_s": [
+      125.6,
+      133.7
+     ],
+     "events": 30,
+     "placement": 0.37,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 19",
+     "audio_s": [
+      133.7,
+      142.0
+     ],
+     "events": 30,
+     "placement": 0.97,
+     "agreement": 0.3,
+     "covered": false
+    },
+    {
+     "label": "block 20",
+     "audio_s": [
+      142.0,
+      150.3
+     ],
+     "events": 30,
+     "placement": 1.0,
+     "agreement": 0.23,
+     "covered": false
+    },
+    {
+     "label": "block 21",
+     "audio_s": [
+      150.3,
+      158.9
+     ],
+     "events": 45,
+     "placement": 0.96,
+     "agreement": 0.16,
+     "covered": false
+    },
+    {
+     "label": "block 22",
+     "audio_s": [
+      158.9,
+      166.7
+     ],
+     "events": 44,
+     "placement": 0.91,
+     "agreement": 0.07,
+     "covered": false
+    },
+    {
+     "label": "block 23",
+     "audio_s": [
+      166.7,
+      175.1
+     ],
+     "events": 44,
+     "placement": 0.66,
+     "agreement": 0.11,
+     "covered": false
+    },
+    {
+     "label": "block 24",
+     "audio_s": [
+      175.1,
+      177.8
+     ],
+     "events": 15,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    }
+   ]
+  },
+  "guitar": {
+   "applied": false,
+   "reason": "tab content does not follow this recording (mean kappa 0.063 < 0.30 over parts: drums 0.19, bass 0.06, guitar -0.06) (detector output kept)",
+   "audio": "stems.guitar",
+   "kappa": -0.06002699509045332,
+   "null_z": -2.5719135560294384,
+   "null": {
+    "k": 21,
+    "real": -0.06002699509045332,
+    "mean": 0.03754934426067929,
+    "std": 0.03793919866489313,
+    "p95": 0.09093974614174394,
+    "z": -2.5719135560294384,
+    "excess": -0.15096674123219725,
+    "kind": "shift",
+    "by_kind": {
+     "relabel": [
+      0.016064199705989848,
+      0.04337932261832788,
+      0.07195435977510804,
+      7
+     ],
+     "shuffle": [
+      -0.013101248561185944,
+      0.03704773331457127,
+      0.04452978603292053,
+      7
+     ],
+     "shift": [
+      0.03754934426067929,
+      0.03793919866489313,
+      0.09093974614174394,
+      7
+     ]
+    }
+   },
+   "placement": 0.8793296089385475,
+   "agreement": {
+    "audio": 0.3189326556543837
+   },
+   "sequence_agreement": {
+    "audio": 0.28044692737430166
+   },
+   "interval_exact": null,
+   "interval_mod12": null,
+   "interval_pairs": 0,
+   "rhythm_ratio": 0.41960183767228176,
+   "section_coverage": 0.041666666666666664,
+   "uncovered_sections": [
+    "block 1",
+    "block 2",
+    "block 3",
+    "block 4",
+    "block 5",
+    "block 6",
+    "block 7",
+    "block 8",
+    "block 9",
+    "block 11",
+    "block 12",
+    "block 13",
+    "block 14",
+    "block 15",
+    "block 16",
+    "block 17",
+    "block 18",
+    "block 19",
+    "block 20",
+    "block 21",
+    "block 22",
+    "block 23",
+    "block 24"
+   ],
+   "audio_only_spans": [
+    [
+     177.6416655328798,
+     248.22452267573695
+    ]
+   ],
+   "transposition": -1,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.016750462585036985,
+    "local_ratio_min_med_max": [
+     0.5007709750566892,
+     0.6588662131519278,
+     0.8490702947845836
+    ],
+    "pinned_share": 0.03076923076923077
+   },
+   "track": null,
+   "sections": [
+    {
+     "label": "block 1",
+     "audio_s": [
+      0.0,
+      5.7
+     ],
+     "events": 34,
+     "placement": 0.09,
+     "agreement": 0.03,
+     "covered": false
+    },
+    {
+     "label": "block 2",
+     "audio_s": [
+      5.7,
+      11.8
+     ],
+     "events": 44,
+     "placement": 0.8,
+     "agreement": 0.16,
+     "covered": false
+    },
+    {
+     "label": "block 3",
+     "audio_s": [
+      11.8,
+      18.0
+     ],
+     "events": 45,
+     "placement": 0.82,
+     "agreement": 0.24,
+     "covered": false
+    },
+    {
+     "label": "block 4",
+     "audio_s": [
+      18.0,
+      25.0
+     ],
+     "events": 42,
+     "placement": 0.69,
+     "agreement": 0.21,
+     "covered": false
+    },
+    {
+     "label": "block 5",
+     "audio_s": [
+      25.0,
+      32.4
+     ],
+     "events": 43,
+     "placement": 0.72,
+     "agreement": 0.23,
+     "covered": false
+    },
+    {
+     "label": "block 6",
+     "audio_s": [
+      32.4,
+      39.6
+     ],
+     "events": 45,
+     "placement": 0.89,
+     "agreement": 0.27,
+     "covered": false
+    },
+    {
+     "label": "block 7",
+     "audio_s": [
+      39.6,
+      46.8
+     ],
+     "events": 45,
+     "placement": 0.96,
+     "agreement": 0.33,
+     "covered": false
+    },
+    {
+     "label": "block 8",
+     "audio_s": [
+      46.8,
+      53.7
+     ],
+     "events": 42,
+     "placement": 0.93,
+     "agreement": 0.29,
+     "covered": false
+    },
+    {
+     "label": "block 9",
+     "audio_s": [
+      53.7,
+      60.9
+     ],
+     "events": 36,
+     "placement": 0.86,
+     "agreement": 0.25,
+     "covered": false
+    },
+    {
+     "label": "block 10",
+     "audio_s": [
+      60.9,
+      68.1
+     ],
+     "events": 38,
+     "placement": 0.97,
+     "agreement": 0.5,
+     "covered": true
+    },
+    {
+     "label": "block 11",
+     "audio_s": [
+      68.1,
+      75.7
+     ],
+     "events": 39,
+     "placement": 0.87,
+     "agreement": 0.21,
+     "covered": false
+    },
+    {
+     "label": "block 12",
+     "audio_s": [
+      75.7,
+      84.3
+     ],
+     "events": 46,
+     "placement": 0.96,
+     "agreement": 0.41,
+     "covered": false
+    },
+    {
+     "label": "block 13",
+     "audio_s": [
+      84.3,
+      92.8
+     ],
+     "events": 43,
+     "placement": 0.95,
+     "agreement": 0.33,
+     "covered": false
+    },
+    {
+     "label": "block 14",
+     "audio_s": [
+      92.8,
+      101.7
+     ],
+     "events": 41,
+     "placement": 0.95,
+     "agreement": 0.46,
+     "covered": false
+    },
+    {
+     "label": "block 15",
+     "audio_s": [
+      101.7,
+      109.7
+     ],
+     "events": 42,
+     "placement": 0.98,
+     "agreement": 0.12,
+     "covered": false
+    },
+    {
+     "label": "block 16",
+     "audio_s": [
+      109.7,
+      117.6
+     ],
+     "events": 44,
+     "placement": 1.0,
+     "agreement": 0.36,
+     "covered": false
+    },
+    {
+     "label": "block 17",
+     "audio_s": [
+      117.6,
+      125.6
+     ],
+     "events": 40,
+     "placement": 0.93,
+     "agreement": 0.35,
+     "covered": false
+    },
+    {
+     "label": "block 18",
+     "audio_s": [
+      125.6,
+      133.7
+     ],
+     "events": 36,
+     "placement": 0.94,
+     "agreement": 0.14,
+     "covered": false
+    },
+    {
+     "label": "block 19",
+     "audio_s": [
+      133.7,
+      142.0
+     ],
+     "events": 38,
+     "placement": 0.95,
+     "agreement": 0.37,
+     "covered": false
+    },
+    {
+     "label": "block 20",
+     "audio_s": [
+      142.0,
+      150.3
+     ],
+     "events": 30,
+     "placement": 1.0,
+     "agreement": 0.4,
+     "covered": false
+    },
+    {
+     "label": "block 21",
+     "audio_s": [
+      150.3,
+      158.9
+     ],
+     "events": 24,
+     "placement": 1.0,
+     "agreement": 0.25,
+     "covered": false
+    },
+    {
+     "label": "block 22",
+     "audio_s": [
+      158.9,
+      166.7
+     ],
+     "events": 24,
+     "placement": 1.0,
+     "agreement": 0.25,
+     "covered": false
+    },
+    {
+     "label": "block 23",
+     "audio_s": [
+      166.7,
+      175.1
+     ],
+     "events": 24,
+     "placement": 1.0,
+     "agreement": 0.25,
+     "covered": false
+    },
+    {
+     "label": "block 24",
+     "audio_s": [
+      175.1,
+      177.8
+     ],
+     "events": 10,
+     "placement": 1.0,
+     "agreement": 0.2,
+     "covered": false
+    }
+   ]
+  }
+ },
+ "warp": {
+  "tab_range_s": [
+   0.0,
+   267.0
+  ],
+  "audio_range_s": [
+   0.0,
+   177.8
+  ],
+  "local_ratio": [
+   0.501,
+   0.659,
+   0.849
+  ]
+ },
+ "review_spans": [
+  {
+   "target": "parts.drums",
+   "start": 0.0,
+   "end": 300.0,
+   "flags": [
+    "override_mismatch"
+   ],
+   "message": "tab content does not follow this recording (mean kappa 0.063 < 0.30 over parts: drums 0.19, bass 0.06, guitar -0.06) (detector output kept)"
+  },
+  {
+   "target": "parts.bass",
+   "start": 0.0,
+   "end": 300.0,
+   "flags": [
+    "override_mismatch"
+   ],
+   "message": "tab content does not follow this recording (mean kappa 0.063 < 0.30 over parts: drums 0.19, bass 0.06, guitar -0.06) (detector output kept)"
+  },
+  {
+   "target": "parts.guitar",
+   "start": 0.0,
+   "end": 300.0,
+   "flags": [
+    "override_mismatch"
+   ],
+   "message": "tab content does not follow this recording (mean kappa 0.063 < 0.30 over parts: drums 0.19, bass 0.06, guitar -0.06) (detector output kept)"
+  }
+ ]
+}

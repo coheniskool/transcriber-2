@@ -1,0 +1,214 @@
+[
+  {
+    "part": "guitar",
+    "mode": "replace",
+    "applied": true,
+    "source": "override.follow",
+    "reason": "",
+    "audio": "stems.guitar",
+    "kappa": 0.5334079880552445,
+    "song_kappa": 0.5334079880552445,
+    "null": {
+      "k": 21,
+      "real": 0.5334079880552445,
+      "mean": 0.21974133593016582,
+      "std": 0.13294871062992034,
+      "p95": 0.4301367783371819,
+      "z": 2.3593057099907475,
+      "excess": 0.10327120971806258,
+      "kind": "relabel",
+      "by_kind": {
+        "relabel": [
+          0.21974133593016582,
+          0.13294871062992034,
+          0.4301367783371819,
+          7
+        ],
+        "shuffle": [
+          0.05599301321157745,
+          0.05312821469888729,
+          0.12528281916609796,
+          7
+        ],
+        "shift": [
+          -0.05267753565465218,
+          0.04351587640724096,
+          -0.004331153858041535,
+          7
+        ]
+      }
+    },
+    "null_z": 2.3593057099907475,
+    "song_null_z": 2.3593057099907475,
+    "placement": 0.9977653631284916,
+    "agreement": {
+      "audio": 0.7200447928331467,
+      "detector": 0.0
+    },
+    "sequence_agreement": {
+      "audio": 0.7184357541899441,
+      "detector": 0.0
+    },
+    "rhythm_ratio": 0.6640360766629086,
+    "section_coverage": 0.0,
+    "uncovered_sections": [
+      "block 1",
+      "block 2",
+      "block 3",
+      "block 4",
+      "block 5",
+      "block 6",
+      "block 7",
+      "block 8",
+      "block 9",
+      "block 10",
+      "block 11",
+      "block 12",
+      "block 13",
+      "block 14",
+      "block 15",
+      "block 16",
+      "block 17",
+      "block 18",
+      "block 19",
+      "block 20",
+      "block 21",
+      "block 22",
+      "block 23",
+      "block 24"
+    ],
+    "audio_only_spans": [
+      [
+        227.039216553288,
+        305.86806009070295
+      ]
+    ],
+    "transposition": 0,
+    "f1_vs_reference": 0.6298,
+    "align": {
+      "part": "guitar",
+      "events": 895,
+      "placement": 0.9977653631284916,
+      "agreement": {
+        "audio": 0.7200447928331467,
+        "detector": 0.0
+      },
+      "sequence_agreement": {
+        "audio": 0.7184357541899441,
+        "detector": 0.0
+      },
+      "chance": 0.4,
+      "kappa": 0.5334079880552445,
+      "interval_exact": null,
+      "interval_mod12": null,
+      "interval_pairs": 0,
+      "rhythm_ratio": 0.6640360766629086,
+      "section_coverage": 0.0,
+      "audio_only_spans": [
+        [
+          227.039216553288,
+          305.86806009070295
+        ]
+      ],
+      "diagnostics": {
+        "median_abs_placed_minus_predicted_s": 0.015567038548766732,
+        "local_ratio_min_med_max": [
+          0.7662585034013603,
+          0.823628117913831,
+          1.0429478458049886
+        ],
+        "pinned_share": 0.0
+      },
+      "null": {
+        "k": 21,
+        "real": 0.5334079880552445,
+        "mean": 0.21974133593016582,
+        "std": 0.13294871062992034,
+        "p95": 0.4301367783371819,
+        "z": 2.3593057099907475,
+        "excess": 0.10327120971806258,
+        "kind": "relabel",
+        "by_kind": {
+          "relabel": [
+            0.21974133593016582,
+            0.13294871062992034,
+            0.4301367783371819,
+            7
+          ],
+          "shuffle": [
+            0.05599301321157745,
+            0.05312821469888729,
+            0.12528281916609796,
+            7
+          ],
+          "shift": [
+            -0.05267753565465218,
+            0.04351587640724096,
+            -0.004331153858041535,
+            7
+          ]
+        }
+      },
+      "sections_total": 24,
+      "uncovered_sections": [
+        "block 1",
+        "block 2",
+        "block 3",
+        "block 4",
+        "block 5",
+        "block 6",
+        "block 7",
+        "block 8",
+        "block 9",
+        "block 10",
+        "block 11",
+        "block 12",
+        "block 13",
+        "block 14",
+        "block 15",
+        "block 16",
+        "block 17",
+        "block 18",
+        "block 19",
+        "block 20",
+        "block 21",
+        "block 22",
+        "block 23",
+        "block 24"
+      ],
+      "song_kappa": 0.5334079880552445,
+      "song_null": {
+        "k": 21,
+        "real": 0.5334079880552445,
+        "mean": 0.21974133593016582,
+        "std": 0.13294871062992034,
+        "p95": 0.4301367783371819,
+        "z": 2.3593057099907475,
+        "excess": 0.10327120971806258,
+        "kind": "relabel",
+        "by_kind": {
+          "shuffle": [
+            0.05599301321157745,
+            0.05312821469888729,
+            0.12528281916609796,
+            7
+          ],
+          "relabel": [
+            0.21974133593016582,
+            0.13294871062992034,
+            0.4301367783371819,
+            7
+          ],
+          "shift": [
+            -0.05267753565465218,
+            0.04351587640724096,
+            -0.004331153858041535,
+            7
+          ]
+        }
+      },
+      "transposition": 0,
+      "tempo_comparison": "not applicable: tab time never enters the quality measures"
+    }
+  }
+]
