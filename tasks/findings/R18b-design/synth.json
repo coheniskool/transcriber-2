@@ -1,0 +1,116 @@
+[
+ {
+  "events": 713,
+  "placement": 0.954,
+  "lane_agreement_matched_hits": 0.884,
+  "sequence_agreement_hits": 0.855,
+  "band_agreement_matched": 0.735,
+  "content_agreement_matched": 0.869,
+  "sequence_agreement": 0.829,
+  "rhythm_ratio_agreement": 0.773,
+  "sections": 41,
+  "section_coverage": 1.0,
+  "diag_local_ratio_min_med_max": [
+   0.845,
+   0.922,
+   1.079
+  ],
+  "diag_on_chart_onset_35ms": 0.872,
+  "chance_band": 0.318,
+  "kappa_band": 0.612,
+  "seconds": 1.7,
+  "diag_placed_within_35ms_of_truth": 0.869,
+  "case": "S1a rubato +-12% swing, x1.06"
+ },
+ {
+  "events": 713,
+  "placement": 0.877,
+  "lane_agreement_matched_hits": 0.817,
+  "sequence_agreement_hits": 0.731,
+  "band_agreement_matched": 0.693,
+  "content_agreement_matched": 0.794,
+  "sequence_agreement": 0.696,
+  "rhythm_ratio_agreement": 0.759,
+  "sections": 35,
+  "section_coverage": 0.857,
+  "diag_local_ratio_min_med_max": [
+   0.498,
+   1.108,
+   1.128
+  ],
+  "diag_on_chart_onset_35ms": 0.846,
+  "chance_band": 0.318,
+  "kappa_band": 0.55,
+  "seconds": 1.4,
+  "diag_placed_within_35ms_of_truth": 0.646,
+  "case": "S1b stretch x0.90 only"
+ },
+ {
+  "events": 713,
+  "placement": 0.902,
+  "lane_agreement_matched_hits": 0.838,
+  "sequence_agreement_hits": 0.771,
+  "band_agreement_matched": 0.722,
+  "content_agreement_matched": 0.818,
+  "sequence_agreement": 0.738,
+  "rhythm_ratio_agreement": 0.741,
+  "sections": 39,
+  "section_coverage": 0.923,
+  "diag_local_ratio_min_med_max": [
+   0.497,
+   0.92,
+   1.374
+  ],
+  "diag_on_chart_onset_35ms": 0.846,
+  "chance_band": 0.318,
+  "kappa_band": 0.593,
+  "seconds": 1.6,
+  "diag_placed_within_35ms_of_truth": 0.602,
+  "case": "S1c rubato +-25% swing, x1.00"
+ },
+ {
+  "events": 300,
+  "placement": 0.983,
+  "bass_pc_agreement_matched": 0.868,
+  "content_agreement_matched": 0.851,
+  "sequence_agreement": 0.837,
+  "interval_agreement_exact": 0.786,
+  "interval_agreement_mod12": 0.786,
+  "interval_pairs": 290,
+  "rhythm_ratio_agreement": 0.979,
+  "sections": 10,
+  "section_coverage": 1.0,
+  "diag_local_ratio_min_med_max": [
+   0.741,
+   0.92,
+   1.111
+  ],
+  "seconds": 0.3,
+  "diag_placed_within_35ms_of_truth": 0.983,
+  "case": "S2 synthetic bass, rubato +-20%, x0.9, 1.2 s fermata",
+  "chance": 0.09,
+  "kappa": 0.836
+ },
+ {
+  "events": 300,
+  "placement": 0.717,
+  "bass_pc_agreement_matched": 0.158,
+  "content_agreement_matched": 0.163,
+  "sequence_agreement": 0.117,
+  "interval_agreement_exact": 0.087,
+  "interval_agreement_mod12": 0.161,
+  "interval_pairs": 161,
+  "rhythm_ratio_agreement": 0.459,
+  "sections": 13,
+  "section_coverage": 0.0,
+  "diag_local_ratio_min_med_max": [
+   0.596,
+   0.697,
+   0.958
+  ],
+  "seconds": 0.4,
+  "case": "S3 different synthetic line vs S2 audio",
+  "chance": 0.093,
+  "kappa": 0.077
+ }
+]
