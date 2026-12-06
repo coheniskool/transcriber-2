@@ -40,7 +40,8 @@ def add_run_args(p: argparse.ArgumentParser) -> None:
         action="append",
         default=[],
         metavar="PART=INDEX|NAME",
-        help="which track of a --tab file feeds PART when the file has several candidates; repeatable",
+        help="which track of a --tab file feeds PART when the file has several candidates; repeatable. "
+        "PART=auto-follow lets the audio choose between tied tracks (best follow kappa, by >= 0.10)",
     )
     p.add_argument("--override-mode", choices=["replace", "check"], default="replace")
     add_follow_args(p)
@@ -221,7 +222,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     a.add_argument(
         "--track",
         default=None,
-        help="tab track index or name; required when several tracks could fit",
+        help="tab track index or name; required when several tracks could fit "
+        "(auto-follow: let the audio choose between tied tracks)",
     )
     a.add_argument("--mode", choices=["replace", "check"], default="replace")
     a.add_argument("--max-lag-ms", type=float, default=1500.0)

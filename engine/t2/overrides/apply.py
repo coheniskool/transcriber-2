@@ -36,7 +36,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from t2.bench.onset_f1 import onset_f1, search_offset
 from t2.overrides import align as align_mod
 from t2.overrides.chart_ref import ChartRef, UnsupportedPart, read_chart_part
-from t2.overrides.tab import TabRef, UnsupportedTab, read_tab
+from t2.overrides.tab import AUTO_FOLLOW, TabRef, UnsupportedTab, choose_by_audio, read_tab
 from t2.schema.analysis import AnalysisFile, Check, Detected, Provenance, ReviewSpan
 from t2.schema.events import Part, Track
 
@@ -304,9 +304,15 @@ def _apply_tab_group(
     names: dict[str, str] = {}
     detected: dict[str, Track | None] = {}
     live: list[OverrideSpec] = []
-    for sp in specs:
+    for sp in list(specs):
         rep = reports[id(sp)]
         try:
+            if sp.track == AUTO_FOLLOW:  # `--track PART=auto-follow`: the audio picks between tied tracks
+                resolved = dataclasses.replace(
+                    sp, track=_resolve_auto_follow(af, song_dir, sp, claims)
+                )
+                reports[id(resolved)] = reports.pop(id(sp))
+                specs[specs.index(sp)] = sp = resolved
             refs[sp.part] = _read_claimed(sp, claims)
         except (UnsupportedPart, UnsupportedTab, FileNotFoundError) as e:
             rep.reason = f"cannot read the reference: {e}"
@@ -394,6 +400,44 @@ def _apply_tab_group(
         af.parts[sp.part] = field_
         rep.applied = True
     return [reports[id(sp)] for sp in specs]
+
+
+def _resolve_auto_follow(
+    af: AnalysisFile,
+    song_dir: Path,
+    spec: OverrideSpec,
+    claims: dict[tuple[Path, int], str],
+) -> int | None:
+    """The track index for `--track PART=auto-follow`. A file with one obvious track is read as without the
+    flag. When the choice is a tie (`UnsupportedTab.candidates`) every tied track is followed alone against
+    the part's stem and `choose_by_audio` takes the best kappa if it clears the next by 0.10; otherwise the
+    refusal names every kappa. Single-part follows have no joint help from other parts, so these kappas are
+    the harsher ones."""
+    from t2.overrides.follow.api import follow_tab
+    from t2.overrides.follow.settings import FollowSettings
+
+    plain = dataclasses.replace(spec, track=None)
+    try:
+        read_tab(plain.path, plain.part, None)
+        return None  # no tie: the normal choice stands
+    except UnsupportedTab as e:
+        cands = e.candidates
+        if not cands:
+            raise
+    audio, _ = _audio_for(af, song_dir, spec.part)
+    if audio is None:
+        raise UnsupportedTab("auto-follow needs the part's stem or the source audio; there is none")
+    prior = af.parts.get(spec.part)
+    det = prior.value if prior is not None and prior.status == "ok" else None
+    cfg = spec.follow or FollowSettings()
+
+    def kappa(index: int) -> float:
+        ref = read_tab(spec.path, spec.part, index)
+        res = follow_tab({spec.part: ref}, {spec.part: audio}, {spec.part: det}, cfg)
+        pf = res.parts[spec.part]
+        return pf.metrics.kappa if pf.metrics is not None else -1.0
+
+    return choose_by_audio(cands, kappa).index
 
 
 def _metrics_dict(m: Any, song_kappa: float, transposition: int) -> dict[str, Any]:
