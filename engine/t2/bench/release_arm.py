@@ -244,6 +244,7 @@ def align_release(
     channel: str,
     strict_length: bool = False,
     chart_audio_len_s: float | None = None,
+    waveform_audio: Sequence[Path] | None = None,
 ) -> ReleaseResult:
     """Align one chart's Expert drums to `release` and run the waveform cross-check."""
     from t2.overrides.chart_ref import _chart_file, read_chart_part
@@ -251,7 +252,9 @@ def align_release(
     chart_dir = Path(chart_dir)
     times = read_chart_part(chart_dir, "drums", raw_sustains=True).times
     chart_audio = chart_audio_files(chart_dir)
-    wf0 = waveform_check(Path(release), chart_audio)
+    # `waveform_audio` swaps the envelope reference (R14b: a separated drum stem against the chart's drum stems)
+    wf_audio = list(waveform_audio) if waveform_audio else chart_audio
+    wf0 = waveform_check(Path(release), wf_audio)
     # The aligner searches +-1.5 s; the recording can start seconds away from the chart audio, so the waveform
     # envelope lag seeds it (rounded to 0.1 s) and the T15 aligner does the fine work around that seed.
     seed = round(wf0.global_lag_s or 0.0, 1) if (wf0.min_corr or 0) >= 0.15 else 0.0
@@ -265,9 +268,7 @@ def align_release(
     own_signals = [SignalSpec("drums_stems", times, stems)] if stems else []
     own_signals.append(SignalSpec("chart_mix", times, chart_audio))
     own = estimate_independent(own_signals)
-    wf = waveform_check(
-        Path(release), chart_audio, chart_drum_offset_s=own.a, aligner_offset_s=rec.a
-    )
+    wf = waveform_check(Path(release), wf_audio, chart_drum_offset_s=own.a, aligner_offset_s=rec.a)
     chart_len = chart_audio_len_s or max(duration_s(p) for p in chart_audio)
     rel_len = duration_s(Path(release))
     diff = rel_len - chart_len
