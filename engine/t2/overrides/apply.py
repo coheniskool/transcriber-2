@@ -307,7 +307,9 @@ def _apply_tab_group(
     for sp in list(specs):
         rep = reports[id(sp)]
         try:
-            if sp.track == AUTO_FOLLOW:  # `--track PART=auto-follow`: the audio picks between tied tracks
+            if (
+                sp.track == AUTO_FOLLOW
+            ):  # `--track PART=auto-follow`: the audio picks between tied tracks
                 resolved = dataclasses.replace(
                     sp, track=_resolve_auto_follow(af, song_dir, sp, claims)
                 )
@@ -342,7 +344,7 @@ def _apply_tab_group(
         ref = refs[sp.part]
         rep.source = DETECTOR
         if pf.metrics is not None:
-            rep.align = _metrics_dict(pf.metrics, res.song_kappa, pf.transposition)
+            rep.align = _metrics_dict(pf.metrics, res.song_kappa, pf.transposition, res.song_null)
         if not res.accepted or not pf.accepted:
             rep.reason = (res.reason if not res.accepted else pf.reason) + " (detector output kept)"
             _flag(af, sp, rep.reason, detector=DETECTOR)
@@ -440,13 +442,16 @@ def _resolve_auto_follow(
     return choose_by_audio(cands, kappa).index
 
 
-def _metrics_dict(m: Any, song_kappa: float, transposition: int) -> dict[str, Any]:
+def _metrics_dict(
+    m: Any, song_kappa: float, transposition: int, song_null: Any = None
+) -> dict[str, Any]:
     """The part's metrics for the report: everything but the per-section table, which is summarised."""
     d = dataclasses.asdict(m)
     secs = d.pop("sections")
     d["sections_total"] = len(secs)
     d["uncovered_sections"] = [s["label"] for s in secs if not s["covered"] and s["events"] >= 4]
     d["song_kappa"] = song_kappa
+    d["song_null"] = dataclasses.asdict(song_null) if song_null is not None else None
     d["transposition"] = transposition
     d["tempo_comparison"] = "not applicable: tab time never enters the quality measures"
     return d

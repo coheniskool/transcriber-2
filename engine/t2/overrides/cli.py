@@ -128,6 +128,9 @@ def report_line(r: OverrideReport) -> dict:
             "audio": r.audio,
             "kappa": a.get("kappa"),
             "song_kappa": a.get("song_kappa"),
+            "null": a.get("null"),  # k, null mean / p95, z-score and excess over p95 (R18b-null)
+            "null_z": (a.get("null") or {}).get("z"),
+            "song_null_z": (a.get("song_null") or {}).get("z"),
             "placement": a.get("placement"),
             "agreement": a.get("agreement"),
             "sequence_agreement": a.get("sequence_agreement"),
