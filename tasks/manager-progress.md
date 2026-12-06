@@ -212,3 +212,5 @@ build-c merged (1389 pass). Dispatched build-d + fix-3b (one worker, two commits
 Wake 22:39 Dec 5/6: build-d+fix-3b worker (a47a67e4e85303acd) still running; R12 awaiting Aaron.
 build-d + fix-3b merged (1410 pass). KAPPA CAVEAT: audio-only kappa accepts lane-permuted/noise tabs (0.57-0.59); xfail test records it; R18b-run must test selection-aware baseline or detector-agreement gate. Next: R18b-run (Haiku run, Sonnet report).
 Boss: R18b refusal rule is a blocker -> stopped R18b-run (a92b0a223fc0db2fc, worktree stuck Permission denied, branch deleted); dispatched R18b-null (a5171e2c9dbab86a3) and R14b (a95a92237f230bb78). After R14b merge: nightq add r14_sepdrums with absolute interpreter, then nightq run --until 06:45. After R18b-null merge: R18b-run (Haiku run, Sonnet report).
+Wake 23:40: R18b-null and R14b workers still running.
+R14b merged (1413 pass): 19/24 qualify. Queued nightq 1206-dd69 r14-sepdrums and started nightq run --until 06:45 at 00:09. R18b-null still running. Aaron by-ear: Cancer Bats/Hyperdrive/Redemption; Escape the Day is Rock Band edition, leave out of headline.
