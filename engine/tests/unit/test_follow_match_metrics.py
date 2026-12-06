@@ -330,3 +330,16 @@ def test_empty_part():
     ev = _pitched_evidence([], 2)
     pm = part_metrics([], [], [], ev, "bass", S)
     assert pm.events == 0 and pm.placement == 0.0 and pm.kappa == 0.0 and pm.sections == []
+
+
+def test_a_pitchless_detector_is_not_a_content_source():
+    """5-fret gems carry no pitch: a detector made of them says nothing, so it must not read as 0% agreement
+    (which made every section of a pitched part uncovered, R18b-run)."""
+    times, pitch, ev = _fixture_pitched()
+    gems = Track(part="bass", notes=[Note(onset=t, offset=t + 0.2, lane=1) for t in times])
+    placed = {i: times[i] for i in range(10)}
+    pm = part_metrics(
+        _tab(times, pitch), _audio(times), _matches(10, placed), ev, "bass", S, detector=gems
+    )
+    assert "detector" not in pm.agreement and "detector" not in pm.sequence_agreement
+    assert pm.interval_pairs == 0 and pm.interval_exact is None

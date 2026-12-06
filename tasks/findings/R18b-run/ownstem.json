@@ -1,0 +1,1780 @@
+{
+ "Led Zeppelin - Stairway To Heaven": {
+  "song": "Led Zeppelin - Stairway To Heaven",
+  "dur_s": 483.6,
+  "chart_hits": 1210,
+  "chart_range_s": [
+   264.7,
+   470.6
+  ],
+  "bins10s": [
+   [
+    0,
+    0,
+    0.0001
+   ],
+   [
+    10,
+    0,
+    0.0
+   ],
+   [
+    20,
+    0,
+    0.0
+   ],
+   [
+    30,
+    0,
+    0.0001
+   ],
+   [
+    40,
+    0,
+    0.0001
+   ],
+   [
+    50,
+    0,
+    0.0001
+   ],
+   [
+    60,
+    0,
+    0.0001
+   ],
+   [
+    70,
+    0,
+    0.0001
+   ],
+   [
+    80,
+    0,
+    0.0001
+   ],
+   [
+    90,
+    0,
+    0.0001
+   ],
+   [
+    100,
+    0,
+    0.0001
+   ],
+   [
+    110,
+    0,
+    0.0001
+   ],
+   [
+    120,
+    0,
+    0.0001
+   ],
+   [
+    130,
+    0,
+    0.0001
+   ],
+   [
+    140,
+    0,
+    0.0002
+   ],
+   [
+    150,
+    0,
+    0.0002
+   ],
+   [
+    160,
+    0,
+    0.0001
+   ],
+   [
+    170,
+    0,
+    0.0002
+   ],
+   [
+    180,
+    0,
+    0.0004
+   ],
+   [
+    190,
+    0,
+    0.0002
+   ],
+   [
+    200,
+    0,
+    0.0002
+   ],
+   [
+    210,
+    0,
+    0.0002
+   ],
+   [
+    220,
+    0,
+    0.0001
+   ],
+   [
+    230,
+    0,
+    0.0001
+   ],
+   [
+    240,
+    0,
+    0.0002
+   ],
+   [
+    250,
+    0,
+    0.0201
+   ],
+   [
+    260,
+    23,
+    0.03
+   ],
+   [
+    270,
+    52,
+    0.027
+   ],
+   [
+    280,
+    51,
+    0.025
+   ],
+   [
+    290,
+    61,
+    0.0252
+   ],
+   [
+    300,
+    59,
+    0.0326
+   ],
+   [
+    310,
+    49,
+    0.0301
+   ],
+   [
+    320,
+    53,
+    0.0344
+   ],
+   [
+    330,
+    49,
+    0.0329
+   ],
+   [
+    340,
+    13,
+    0.0367
+   ],
+   [
+    350,
+    28,
+    0.057
+   ],
+   [
+    360,
+    63,
+    0.0486
+   ],
+   [
+    370,
+    69,
+    0.0563
+   ],
+   [
+    380,
+    69,
+    0.0932
+   ],
+   [
+    390,
+    70,
+    0.0532
+   ],
+   [
+    400,
+    73,
+    0.0661
+   ],
+   [
+    410,
+    78,
+    0.049
+   ],
+   [
+    420,
+    79,
+    0.0451
+   ],
+   [
+    430,
+    79,
+    0.0769
+   ],
+   [
+    440,
+    70,
+    0.0808
+   ],
+   [
+    450,
+    56,
+    0.0501
+   ],
+   [
+    460,
+    62,
+    0.0345
+   ],
+   [
+    470,
+    4,
+    0.0001
+   ],
+   [
+    480,
+    0,
+    0.0
+   ]
+  ],
+  "follow": {
+   "kappa": 0.239,
+   "placement": 0.424,
+   "agreement": {
+    "audio": 0.518
+   },
+   "chance": 0.367,
+   "section_coverage": 0.038,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.008338648519497838,
+    "local_ratio_min_med_max": [
+     0.49922902494331056,
+     0.5842176870748301,
+     1.3682086167800414
+    ],
+    "pinned_share": 0.11206896551724138
+   },
+   "sections": [
+    {
+     "label": "block 34",
+     "score_s": [
+      264,
+      272
+     ],
+     "audio_s": [
+      152,
+      160
+     ],
+     "events": 22,
+     "placement": 0.05,
+     "agreement": 0.05
+    },
+    {
+     "label": "block 35",
+     "score_s": [
+      272,
+      280
+     ],
+     "audio_s": [
+      160,
+      169
+     ],
+     "events": 27,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 36",
+     "score_s": [
+      280,
+      288
+     ],
+     "audio_s": [
+      169,
+      180
+     ],
+     "events": 28,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 37",
+     "score_s": [
+      288,
+      296
+     ],
+     "audio_s": [
+      180,
+      187
+     ],
+     "events": 33,
+     "placement": 0.06,
+     "agreement": 0.03
+    },
+    {
+     "label": "block 38",
+     "score_s": [
+      296,
+      304
+     ],
+     "audio_s": [
+      187,
+      196
+     ],
+     "events": 33,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 39",
+     "score_s": [
+      304,
+      312
+     ],
+     "audio_s": [
+      196,
+      205
+     ],
+     "events": 32,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 40",
+     "score_s": [
+      312,
+      320
+     ],
+     "audio_s": [
+      205,
+      215
+     ],
+     "events": 27,
+     "placement": 0.04,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 41",
+     "score_s": [
+      320,
+      328
+     ],
+     "audio_s": [
+      215,
+      225
+     ],
+     "events": 28,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 42",
+     "score_s": [
+      328,
+      336
+     ],
+     "audio_s": [
+      225,
+      235
+     ],
+     "events": 29,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 43",
+     "score_s": [
+      336,
+      344
+     ],
+     "audio_s": [
+      235,
+      245
+     ],
+     "events": 17,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 44",
+     "score_s": [
+      344,
+      352
+     ],
+     "audio_s": [
+      245,
+      252
+     ],
+     "events": 6,
+     "placement": 0.33,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 45",
+     "score_s": [
+      352,
+      360
+     ],
+     "audio_s": [
+      252,
+      261
+     ],
+     "events": 21,
+     "placement": 0.38,
+     "agreement": 0.14
+    },
+    {
+     "label": "block 46",
+     "score_s": [
+      360,
+      368
+     ],
+     "audio_s": [
+      261,
+      268
+     ],
+     "events": 34,
+     "placement": 0.71,
+     "agreement": 0.35
+    },
+    {
+     "label": "block 47",
+     "score_s": [
+      368,
+      376
+     ],
+     "audio_s": [
+      268,
+      275
+     ],
+     "events": 36,
+     "placement": 0.67,
+     "agreement": 0.33
+    },
+    {
+     "label": "block 48",
+     "score_s": [
+      376,
+      384
+     ],
+     "audio_s": [
+      275,
+      283
+     ],
+     "events": 37,
+     "placement": 0.76,
+     "agreement": 0.54
+    },
+    {
+     "label": "block 49",
+     "score_s": [
+      384,
+      392
+     ],
+     "audio_s": [
+      283,
+      289
+     ],
+     "events": 47,
+     "placement": 0.57,
+     "agreement": 0.26
+    },
+    {
+     "label": "block 50",
+     "score_s": [
+      392,
+      400
+     ],
+     "audio_s": [
+      289,
+      296
+     ],
+     "events": 36,
+     "placement": 0.78,
+     "agreement": 0.39
+    },
+    {
+     "label": "block 51",
+     "score_s": [
+      400,
+      408
+     ],
+     "audio_s": [
+      296,
+      302
+     ],
+     "events": 37,
+     "placement": 0.73,
+     "agreement": 0.24
+    },
+    {
+     "label": "block 52",
+     "score_s": [
+      408,
+      416
+     ],
+     "audio_s": [
+      302,
+      309
+     ],
+     "events": 45,
+     "placement": 0.67,
+     "agreement": 0.47
+    },
+    {
+     "label": "block 53",
+     "score_s": [
+      416,
+      424
+     ],
+     "audio_s": [
+      309,
+      316
+     ],
+     "events": 41,
+     "placement": 0.71,
+     "agreement": 0.34
+    },
+    {
+     "label": "block 54",
+     "score_s": [
+      424,
+      432
+     ],
+     "audio_s": [
+      316,
+      322
+     ],
+     "events": 42,
+     "placement": 0.62,
+     "agreement": 0.43
+    },
+    {
+     "label": "block 55",
+     "score_s": [
+      432,
+      440
+     ],
+     "audio_s": [
+      322,
+      329
+     ],
+     "events": 44,
+     "placement": 0.61,
+     "agreement": 0.32
+    },
+    {
+     "label": "block 56",
+     "score_s": [
+      440,
+      448
+     ],
+     "audio_s": [
+      329,
+      336
+     ],
+     "events": 41,
+     "placement": 0.66,
+     "agreement": 0.29
+    },
+    {
+     "label": "block 57",
+     "score_s": [
+      448,
+      456
+     ],
+     "audio_s": [
+      336,
+      341
+     ],
+     "events": 30,
+     "placement": 0.67,
+     "agreement": 0.37
+    },
+    {
+     "label": "block 58",
+     "score_s": [
+      456,
+      464
+     ],
+     "audio_s": [
+      341,
+      346
+     ],
+     "events": 35,
+     "placement": 0.23,
+     "agreement": 0.09
+    },
+    {
+     "label": "block 59",
+     "score_s": [
+      464,
+      471
+     ],
+     "audio_s": [
+      346,
+      350
+     ],
+     "events": 25,
+     "placement": 0.56,
+     "agreement": 0.24
+    }
+   ]
+  },
+  "offset_aligner": "error: float() argument must be a string or a real number, not 'Track'"
+ },
+ "Coldplay - Viva la Vida": {
+  "song": "Coldplay - Viva la Vida",
+  "dur_s": 249.2,
+  "chart_hits": 562,
+  "chart_range_s": [
+   19.1,
+   220.9
+  ],
+  "bins10s": [
+   [
+    0,
+    0,
+    0.0001
+   ],
+   [
+    10,
+    2,
+    0.0258
+   ],
+   [
+    20,
+    24,
+    0.088
+   ],
+   [
+    30,
+    22,
+    0.0855
+   ],
+   [
+    40,
+    24,
+    0.082
+   ],
+   [
+    50,
+    23,
+    0.0837
+   ],
+   [
+    60,
+    23,
+    0.0765
+   ],
+   [
+    70,
+    32,
+    0.0818
+   ],
+   [
+    80,
+    41,
+    0.0812
+   ],
+   [
+    90,
+    34,
+    0.0778
+   ],
+   [
+    100,
+    25,
+    0.0773
+   ],
+   [
+    110,
+    23,
+    0.0781
+   ],
+   [
+    120,
+    23,
+    0.0785
+   ],
+   [
+    130,
+    23,
+    0.0662
+   ],
+   [
+    140,
+    37,
+    0.0755
+   ],
+   [
+    150,
+    40,
+    0.0807
+   ],
+   [
+    160,
+    35,
+    0.077
+   ],
+   [
+    170,
+    7,
+    0.0397
+   ],
+   [
+    180,
+    10,
+    0.0421
+   ],
+   [
+    190,
+    32,
+    0.0666
+   ],
+   [
+    200,
+    36,
+    0.0684
+   ],
+   [
+    210,
+    37,
+    0.0681
+   ],
+   [
+    220,
+    9,
+    0.0278
+   ],
+   [
+    230,
+    0,
+    0.0001
+   ],
+   [
+    240,
+    0,
+    0.0001
+   ]
+  ],
+  "follow": {
+   "kappa": 0.215,
+   "placement": 0.571,
+   "agreement": {
+    "audio": 0.561
+   },
+   "chance": 0.44,
+   "section_coverage": 0.36,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.011302086210790208,
+    "local_ratio_min_med_max": [
+     0.4992290249433111,
+     0.8364852607709761,
+     1.0029024943310674
+    ],
+    "pinned_share": 0.2962962962962963
+   },
+   "sections": [
+    {
+     "label": "block 3",
+     "score_s": [
+      16,
+      24
+     ],
+     "audio_s": [
+      95,
+      101
+     ],
+     "events": 12,
+     "placement": 0.83,
+     "agreement": 0.5
+    },
+    {
+     "label": "block 4",
+     "score_s": [
+      24,
+      32
+     ],
+     "audio_s": [
+      101,
+      107
+     ],
+     "events": 18,
+     "placement": 0.83,
+     "agreement": 0.56
+    },
+    {
+     "label": "block 5",
+     "score_s": [
+      32,
+      40
+     ],
+     "audio_s": [
+      107,
+      115
+     ],
+     "events": 18,
+     "placement": 0.94,
+     "agreement": 0.61
+    },
+    {
+     "label": "block 6",
+     "score_s": [
+      40,
+      48
+     ],
+     "audio_s": [
+      115,
+      122
+     ],
+     "events": 19,
+     "placement": 0.89,
+     "agreement": 0.53
+    },
+    {
+     "label": "block 7",
+     "score_s": [
+      48,
+      56
+     ],
+     "audio_s": [
+      122,
+      129
+     ],
+     "events": 18,
+     "placement": 0.89,
+     "agreement": 0.44
+    },
+    {
+     "label": "block 8",
+     "score_s": [
+      56,
+      64
+     ],
+     "audio_s": [
+      129,
+      136
+     ],
+     "events": 19,
+     "placement": 0.89,
+     "agreement": 0.53
+    },
+    {
+     "label": "block 9",
+     "score_s": [
+      64,
+      72
+     ],
+     "audio_s": [
+      136,
+      143
+     ],
+     "events": 18,
+     "placement": 0.83,
+     "agreement": 0.61
+    },
+    {
+     "label": "block 10",
+     "score_s": [
+      72,
+      80
+     ],
+     "audio_s": [
+      143,
+      150
+     ],
+     "events": 21,
+     "placement": 0.86,
+     "agreement": 0.38
+    },
+    {
+     "label": "block 11",
+     "score_s": [
+      80,
+      88
+     ],
+     "audio_s": [
+      150,
+      158
+     ],
+     "events": 20,
+     "placement": 1.0,
+     "agreement": 0.4
+    },
+    {
+     "label": "block 12",
+     "score_s": [
+      88,
+      96
+     ],
+     "audio_s": [
+      158,
+      166
+     ],
+     "events": 20,
+     "placement": 1.0,
+     "agreement": 0.6
+    },
+    {
+     "label": "block 13",
+     "score_s": [
+      96,
+      104
+     ],
+     "audio_s": [
+      166,
+      173
+     ],
+     "events": 19,
+     "placement": 0.84,
+     "agreement": 0.53
+    },
+    {
+     "label": "block 14",
+     "score_s": [
+      104,
+      112
+     ],
+     "audio_s": [
+      173,
+      177
+     ],
+     "events": 18,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 15",
+     "score_s": [
+      112,
+      120
+     ],
+     "audio_s": [
+      177,
+      181
+     ],
+     "events": 19,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 16",
+     "score_s": [
+      120,
+      128
+     ],
+     "audio_s": [
+      181,
+      185
+     ],
+     "events": 18,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 17",
+     "score_s": [
+      128,
+      136
+     ],
+     "audio_s": [
+      185,
+      192
+     ],
+     "events": 18,
+     "placement": 0.78,
+     "agreement": 0.39
+    },
+    {
+     "label": "block 18",
+     "score_s": [
+      136,
+      144
+     ],
+     "audio_s": [
+      192,
+      199
+     ],
+     "events": 21,
+     "placement": 0.86,
+     "agreement": 0.43
+    },
+    {
+     "label": "block 19",
+     "score_s": [
+      144,
+      152
+     ],
+     "audio_s": [
+      199,
+      207
+     ],
+     "events": 23,
+     "placement": 0.78,
+     "agreement": 0.39
+    },
+    {
+     "label": "block 20",
+     "score_s": [
+      152,
+      160
+     ],
+     "audio_s": [
+      207,
+      215
+     ],
+     "events": 21,
+     "placement": 0.9,
+     "agreement": 0.57
+    },
+    {
+     "label": "block 21",
+     "score_s": [
+      160,
+      168
+     ],
+     "audio_s": [
+      215,
+      222
+     ],
+     "events": 18,
+     "placement": 0.78,
+     "agreement": 0.39
+    },
+    {
+     "label": "block 22",
+     "score_s": [
+      168,
+      176
+     ],
+     "audio_s": [
+      222,
+      227
+     ],
+     "events": 10,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 24",
+     "score_s": [
+      184,
+      192
+     ],
+     "audio_s": [
+      231,
+      235
+     ],
+     "events": 14,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 25",
+     "score_s": [
+      192,
+      200
+     ],
+     "audio_s": [
+      235,
+      239
+     ],
+     "events": 25,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 26",
+     "score_s": [
+      200,
+      208
+     ],
+     "audio_s": [
+      239,
+      243
+     ],
+     "events": 18,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 27",
+     "score_s": [
+      208,
+      216
+     ],
+     "audio_s": [
+      243,
+      247
+     ],
+     "events": 20,
+     "placement": 0.0,
+     "agreement": 0.0
+    },
+    {
+     "label": "block 28",
+     "score_s": [
+      216,
+      221
+     ],
+     "audio_s": [
+      247,
+      249
+     ],
+     "events": 17,
+     "placement": 0.0,
+     "agreement": 0.0
+    }
+   ]
+  },
+  "offset_aligner": "error: float() argument must be a string or a real number, not 'Track'"
+ },
+ "Led Zeppelin - Black Dog": {
+  "song": "Led Zeppelin - Black Dog",
+  "dur_s": 291.5,
+  "chart_hits": 994,
+  "chart_range_s": [
+   16.9,
+   280.5
+  ],
+  "bins10s": [
+   [
+    0,
+    0,
+    0.0015
+   ],
+   [
+    10,
+    15,
+    0.0382
+   ],
+   [
+    20,
+    26,
+    0.0538
+   ],
+   [
+    30,
+    21,
+    0.046
+   ],
+   [
+    40,
+    55,
+    0.0654
+   ],
+   [
+    50,
+    50,
+    0.0609
+   ],
+   [
+    60,
+    50,
+    0.0665
+   ],
+   [
+    70,
+    30,
+    0.0525
+   ],
+   [
+    80,
+    26,
+    0.0491
+   ],
+   [
+    90,
+    5,
+    0.0277
+   ],
+   [
+    100,
+    41,
+    0.0747
+   ],
+   [
+    110,
+    51,
+    0.0658
+   ],
+   [
+    120,
+    36,
+    0.0621
+   ],
+   [
+    130,
+    30,
+    0.0529
+   ],
+   [
+    140,
+    26,
+    0.0491
+   ],
+   [
+    150,
+    22,
+    0.0509
+   ],
+   [
+    160,
+    49,
+    0.0693
+   ],
+   [
+    170,
+    56,
+    0.0695
+   ],
+   [
+    180,
+    32,
+    0.0488
+   ],
+   [
+    190,
+    33,
+    0.0577
+   ],
+   [
+    200,
+    28,
+    0.0527
+   ],
+   [
+    210,
+    4,
+    0.0354
+   ],
+   [
+    220,
+    49,
+    0.0628
+   ],
+   [
+    230,
+    48,
+    0.0616
+   ],
+   [
+    240,
+    49,
+    0.0622
+   ],
+   [
+    250,
+    51,
+    0.0601
+   ],
+   [
+    260,
+    55,
+    0.0635
+   ],
+   [
+    270,
+    53,
+    0.0533
+   ],
+   [
+    280,
+    3,
+    0.0274
+   ],
+   [
+    290,
+    0,
+    0.0
+   ]
+  ],
+  "follow": {
+   "kappa": 0.625,
+   "placement": 0.959,
+   "agreement": {
+    "audio": 0.734
+   },
+   "chance": 0.29,
+   "section_coverage": 0.938,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.008254298938574323,
+    "local_ratio_min_med_max": [
+     0.4994104308390024,
+     1.0,
+     1.015691609977324
+    ],
+    "pinned_share": 0.028985507246376812
+   },
+   "sections": [
+    {
+     "label": "block 3",
+     "score_s": [
+      16,
+      24
+     ],
+     "audio_s": [
+      16,
+      24
+     ],
+     "events": 23,
+     "placement": 0.96,
+     "agreement": 0.48
+    },
+    {
+     "label": "block 4",
+     "score_s": [
+      24,
+      32
+     ],
+     "audio_s": [
+      24,
+      32
+     ],
+     "events": 13,
+     "placement": 1.0,
+     "agreement": 0.54
+    },
+    {
+     "label": "block 5",
+     "score_s": [
+      32,
+      40
+     ],
+     "audio_s": [
+      32,
+      40
+     ],
+     "events": 10,
+     "placement": 1.0,
+     "agreement": 0.7
+    },
+    {
+     "label": "block 6",
+     "score_s": [
+      40,
+      48
+     ],
+     "audio_s": [
+      40,
+      48
+     ],
+     "events": 31,
+     "placement": 0.84,
+     "agreement": 0.52
+    },
+    {
+     "label": "block 7",
+     "score_s": [
+      48,
+      56
+     ],
+     "audio_s": [
+      48,
+      56
+     ],
+     "events": 27,
+     "placement": 0.96,
+     "agreement": 0.78
+    },
+    {
+     "label": "block 8",
+     "score_s": [
+      56,
+      64
+     ],
+     "audio_s": [
+      56,
+      64
+     ],
+     "events": 34,
+     "placement": 1.0,
+     "agreement": 0.79
+    },
+    {
+     "label": "block 9",
+     "score_s": [
+      64,
+      72
+     ],
+     "audio_s": [
+      64,
+      72
+     ],
+     "events": 19,
+     "placement": 1.0,
+     "agreement": 0.68
+    },
+    {
+     "label": "block 10",
+     "score_s": [
+      72,
+      80
+     ],
+     "audio_s": [
+      72,
+      80
+     ],
+     "events": 22,
+     "placement": 0.91,
+     "agreement": 0.59
+    },
+    {
+     "label": "block 11",
+     "score_s": [
+      80,
+      88
+     ],
+     "audio_s": [
+      80,
+      88
+     ],
+     "events": 13,
+     "placement": 1.0,
+     "agreement": 0.38
+    },
+    {
+     "label": "block 12",
+     "score_s": [
+      88,
+      96
+     ],
+     "audio_s": [
+      88,
+      96
+     ],
+     "events": 9,
+     "placement": 1.0,
+     "agreement": 0.78
+    },
+    {
+     "label": "block 13",
+     "score_s": [
+      96,
+      104
+     ],
+     "audio_s": [
+      96,
+      104
+     ],
+     "events": 12,
+     "placement": 0.92,
+     "agreement": 0.5
+    },
+    {
+     "label": "block 14",
+     "score_s": [
+      104,
+      112
+     ],
+     "audio_s": [
+      104,
+      112
+     ],
+     "events": 26,
+     "placement": 0.96,
+     "agreement": 0.81
+    },
+    {
+     "label": "block 15",
+     "score_s": [
+      112,
+      120
+     ],
+     "audio_s": [
+      112,
+      120
+     ],
+     "events": 27,
+     "placement": 0.96,
+     "agreement": 0.7
+    },
+    {
+     "label": "block 16",
+     "score_s": [
+      120,
+      128
+     ],
+     "audio_s": [
+      120,
+      128
+     ],
+     "events": 24,
+     "placement": 0.96,
+     "agreement": 0.79
+    },
+    {
+     "label": "block 17",
+     "score_s": [
+      128,
+      136
+     ],
+     "audio_s": [
+      128,
+      136
+     ],
+     "events": 9,
+     "placement": 1.0,
+     "agreement": 0.56
+    },
+    {
+     "label": "block 18",
+     "score_s": [
+      136,
+      144
+     ],
+     "audio_s": [
+      136,
+      144
+     ],
+     "events": 13,
+     "placement": 0.85,
+     "agreement": 0.69
+    },
+    {
+     "label": "block 19",
+     "score_s": [
+      144,
+      152
+     ],
+     "audio_s": [
+      144,
+      152
+     ],
+     "events": 24,
+     "placement": 1.0,
+     "agreement": 0.58
+    },
+    {
+     "label": "block 20",
+     "score_s": [
+      152,
+      160
+     ],
+     "audio_s": [
+      152,
+      160
+     ],
+     "events": 12,
+     "placement": 1.0,
+     "agreement": 0.75
+    },
+    {
+     "label": "block 21",
+     "score_s": [
+      160,
+      168
+     ],
+     "audio_s": [
+      160,
+      168
+     ],
+     "events": 27,
+     "placement": 1.0,
+     "agreement": 0.78
+    },
+    {
+     "label": "block 22",
+     "score_s": [
+      168,
+      176
+     ],
+     "audio_s": [
+      168,
+      176
+     ],
+     "events": 28,
+     "placement": 0.93,
+     "agreement": 0.64
+    },
+    {
+     "label": "block 23",
+     "score_s": [
+      176,
+      184
+     ],
+     "audio_s": [
+      176,
+      184
+     ],
+     "events": 36,
+     "placement": 1.0,
+     "agreement": 0.83
+    },
+    {
+     "label": "block 24",
+     "score_s": [
+      184,
+      192
+     ],
+     "audio_s": [
+      184,
+      192
+     ],
+     "events": 12,
+     "placement": 1.0,
+     "agreement": 0.58
+    },
+    {
+     "label": "block 25",
+     "score_s": [
+      192,
+      200
+     ],
+     "audio_s": [
+      192,
+      200
+     ],
+     "events": 19,
+     "placement": 0.89,
+     "agreement": 0.84
+    },
+    {
+     "label": "block 26",
+     "score_s": [
+      200,
+      208
+     ],
+     "audio_s": [
+      200,
+      208
+     ],
+     "events": 20,
+     "placement": 1.0,
+     "agreement": 0.6
+    },
+    {
+     "label": "block 28",
+     "score_s": [
+      216,
+      224
+     ],
+     "audio_s": [
+      216,
+      224
+     ],
+     "events": 18,
+     "placement": 0.94,
+     "agreement": 0.72
+    },
+    {
+     "label": "block 29",
+     "score_s": [
+      224,
+      232
+     ],
+     "audio_s": [
+      224,
+      232
+     ],
+     "events": 27,
+     "placement": 0.93,
+     "agreement": 0.85
+    },
+    {
+     "label": "block 30",
+     "score_s": [
+      232,
+      240
+     ],
+     "audio_s": [
+      232,
+      240
+     ],
+     "events": 27,
+     "placement": 0.93,
+     "agreement": 0.7
+    },
+    {
+     "label": "block 31",
+     "score_s": [
+      240,
+      248
+     ],
+     "audio_s": [
+      240,
+      248
+     ],
+     "events": 27,
+     "placement": 1.0,
+     "agreement": 0.74
+    },
+    {
+     "label": "block 32",
+     "score_s": [
+      248,
+      256
+     ],
+     "audio_s": [
+      248,
+      256
+     ],
+     "events": 29,
+     "placement": 1.0,
+     "agreement": 0.86
+    },
+    {
+     "label": "block 33",
+     "score_s": [
+      256,
+      264
+     ],
+     "audio_s": [
+      256,
+      264
+     ],
+     "events": 31,
+     "placement": 0.9,
+     "agreement": 0.61
+    },
+    {
+     "label": "block 34",
+     "score_s": [
+      264,
+      272
+     ],
+     "audio_s": [
+      264,
+      272
+     ],
+     "events": 32,
+     "placement": 0.94,
+     "agreement": 0.72
+    },
+    {
+     "label": "block 35",
+     "score_s": [
+      272,
+      280
+     ],
+     "audio_s": [
+      272,
+      280
+     ],
+     "events": 31,
+     "placement": 1.0,
+     "agreement": 0.84
+    }
+   ]
+  },
+  "offset_aligner": "error: float() argument must be a string or a real number, not 'Track'"
+ }
+}

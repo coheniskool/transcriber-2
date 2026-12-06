@@ -1,0 +1,25 @@
+[
+  {
+    "part": "guitar",
+    "mode": "replace",
+    "applied": false,
+    "source": "override.follow",
+    "reason": "cannot read the reference: 2 tracks in Led Zeppelin - Gallows Pole.mid could be guitar and neither name nor MIDI program settles it: [7] '12 string' (pitched, program 25, 2845 notes); [8] 'g2' (pitched, program 25, 2324 notes). Pass --track guitar=INDEX|NAME to choose.",
+    "audio": "",
+    "kappa": null,
+    "song_kappa": null,
+    "null": null,
+    "null_z": null,
+    "song_null_z": null,
+    "placement": null,
+    "agreement": null,
+    "sequence_agreement": null,
+    "rhythm_ratio": null,
+    "section_coverage": null,
+    "uncovered_sections": null,
+    "audio_only_spans": null,
+    "transposition": null,
+    "f1_vs_reference": null,
+    "align": {}
+  }
+]

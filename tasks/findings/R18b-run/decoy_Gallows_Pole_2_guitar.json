@@ -1,0 +1,149 @@
+{
+ "case": "decoy:Gallows Pole:2:guitar",
+ "seconds": 65.0,
+ "follow_calls": 1,
+ "song_accepted": false,
+ "song_kappa": 0.0,
+ "song_reason": "no part has 32 events to judge",
+ "song_null": null,
+ "parts": {
+  "guitar": {
+   "applied": false,
+   "reason": "no part has 32 events to judge (detector output kept)",
+   "audio": "stems.guitar",
+   "kappa": 0.17408697896502776,
+   "null_z": -2.501593110964119,
+   "null": {
+    "k": 21,
+    "real": 0.17408697896502776,
+    "mean": 0.3690987690023874,
+    "std": 0.07795503960362352,
+    "p95": 0.4997077732320279,
+    "z": -2.501593110964119,
+    "excess": -0.3256207942670002,
+    "kind": "shuffle",
+    "by_kind": {
+     "relabel": [
+      0.11430677899814978,
+      0.10100584515371207,
+      0.25138842345554885,
+      7
+     ],
+     "shuffle": [
+      0.3690987690023874,
+      0.07795503960362352,
+      0.4997077732320279,
+      7
+     ],
+     "shift": [
+      0.038207126701901704,
+      0.2013062442698329,
+      0.20342014570518688,
+      7
+     ]
+    }
+   },
+   "placement": 1.0,
+   "agreement": {
+    "audio": 0.4074074074074074,
+    "detector": 0.0
+   },
+   "sequence_agreement": {
+    "audio": 0.4074074074074074,
+    "detector": 0.0
+   },
+   "interval_exact": null,
+   "interval_mod12": null,
+   "interval_pairs": 0,
+   "rhythm_ratio": 0.72,
+   "section_coverage": 0.0,
+   "uncovered_sections": [
+    "block 22",
+    "block 23",
+    "block 24"
+   ],
+   "audio_only_spans": [
+    [
+     3.1872437641723357,
+     158.48230045351474
+    ],
+    [
+     175.91758390022676,
+     305.86806009070295
+    ]
+   ],
+   "transposition": 0,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.01576387301585669,
+    "local_ratio_min_med_max": [
+     0.5239909297052153,
+     0.6617687074829952,
+     0.7358730158730182
+    ],
+    "pinned_share": 0.0
+   },
+   "track": null,
+   "sections": [
+    {
+     "label": "block 22",
+     "audio_s": [
+      157.2,
+      165.4
+     ],
+     "events": 10,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 23",
+     "audio_s": [
+      165.4,
+      173.7
+     ],
+     "events": 12,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 24",
+     "audio_s": [
+      173.7,
+      176.1
+     ],
+     "events": 5,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    }
+   ]
+  }
+ },
+ "warp": {
+  "tab_range_s": [
+   0.0,
+   266.5
+  ],
+  "audio_range_s": [
+   0.0,
+   176.2
+  ],
+  "local_ratio": [
+   0.524,
+   0.662,
+   0.736
+  ]
+ },
+ "review_spans": [
+  {
+   "target": "parts.guitar",
+   "start": 0.0,
+   "end": 306.1,
+   "flags": [
+    "override_mismatch"
+   ],
+   "message": "no part has 32 events to judge (detector output kept)"
+  }
+ ]
+}

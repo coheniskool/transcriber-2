@@ -1,0 +1,25 @@
+[
+  {
+    "part": "guitar",
+    "mode": "replace",
+    "applied": false,
+    "source": "override.follow",
+    "reason": "cannot read the reference: 2 tracks in Led Zeppelin - Black Dog.mid could be guitar and neither name nor MIDI program settles it: [4] 'Guitar 1' (pitched, program 29, 1112 notes); [5] 'Guitar 2' (pitched, program 29, 959 notes). Pass --track guitar=INDEX|NAME to choose.",
+    "audio": "",
+    "kappa": null,
+    "song_kappa": null,
+    "null": null,
+    "null_z": null,
+    "song_null_z": null,
+    "placement": null,
+    "agreement": null,
+    "sequence_agreement": null,
+    "rhythm_ratio": null,
+    "section_coverage": null,
+    "uncovered_sections": null,
+    "audio_only_spans": null,
+    "transposition": null,
+    "f1_vs_reference": null,
+    "align": {}
+  }
+]

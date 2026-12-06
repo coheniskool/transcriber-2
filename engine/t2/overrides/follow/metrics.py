@@ -240,7 +240,12 @@ def part_metrics(
         audio_ok[i] = _audio_agrees(tab[i], profiles[j], part)
     ok_by: dict[str, np.ndarray] = {"audio": audio_ok}
     for name, src in (("detector", detector), ("chart", reference)):
-        if src is not None:
+        # a source that carries no content for this part (5-fret gems have no pitch) is not a content
+        # source: counting it would read as 0% agreement and make every section uncovered (R18b-run)
+        speaks = src is not None and (
+            bool(src.hits) if is_drums(part) else any(n_.pitch is not None for n_ in src.notes)
+        )
+        if speaks:
             ok_by[name] = np.array(
                 [
                     bool(m[i]) and _source_agrees(tab[i], float(placed[i]), src, part)

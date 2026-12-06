@@ -1,0 +1,328 @@
+{
+ "case": "gp-bass-alone",
+ "seconds": 86.6,
+ "follow_calls": 1,
+ "song_accepted": false,
+ "song_kappa": 0.257,
+ "song_reason": "tab content does not follow this recording (mean kappa 0.257 < 0.30 over parts: bass 0.26)",
+ "song_null": {
+  "real": 0.257,
+  "mean": 0.186,
+  "std": 0.026,
+  "p95": 0.215,
+  "z": 2.734,
+  "excess": 0.043
+ },
+ "parts": {
+  "bass": {
+   "applied": false,
+   "reason": "tab content does not follow this recording (mean kappa 0.257 < 0.30 over parts: bass 0.26) (detector output kept)",
+   "audio": "stems.bass",
+   "kappa": 0.25723399407609937,
+   "null_z": 2.7343820508483834,
+   "null": {
+    "k": 21,
+    "real": 0.25723399407609937,
+    "mean": 0.18644646265160608,
+    "std": 0.025887944737835882,
+    "p95": 0.21466050596679787,
+    "z": 2.7343820508483834,
+    "excess": 0.042573488109301505,
+    "kind": "shuffle",
+    "by_kind": {
+     "relabel": [
+      0.08345569259321048,
+      0.08204699979713445,
+      0.19834762142454446,
+      7
+     ],
+     "shuffle": [
+      0.18644646265160608,
+      0.025887944737835882,
+      0.21466050596679787,
+      7
+     ],
+     "shift": [
+      -0.03100769647970669,
+      0.09425484176784193,
+      0.10358766281096368,
+      7
+     ]
+    }
+   },
+   "placement": 0.6226415094339622,
+   "agreement": {
+    "audio": 0.5060606060606061,
+    "detector": 0.0
+   },
+   "sequence_agreement": {
+    "audio": 0.3150943396226415,
+    "detector": 0.0
+   },
+   "interval_exact": null,
+   "interval_mod12": null,
+   "interval_pairs": 0,
+   "rhythm_ratio": 0.717391304347826,
+   "section_coverage": 0.0,
+   "uncovered_sections": [
+    "block 8",
+    "block 9",
+    "block 10",
+    "block 11",
+    "block 12",
+    "block 13",
+    "block 14",
+    "block 15",
+    "block 16",
+    "block 17",
+    "block 18",
+    "block 19",
+    "block 20",
+    "block 21",
+    "block 22",
+    "block 23",
+    "block 24"
+   ],
+   "audio_only_spans": [
+    [
+     21.51939795918367,
+     54.18406916099774
+    ],
+    [
+     55.069329931972796,
+     68.47304875283447
+    ],
+    [
+     164.50497619047619,
+     304.3094206349207
+    ]
+   ],
+   "transposition": 0,
+   "diagnostics": {
+    "median_abs_placed_minus_predicted_s": 0.007631619047629101,
+    "local_ratio_min_med_max": [
+     0.49922902494331023,
+     0.5239909297052163,
+     0.8345578231292503
+    ],
+    "pinned_share": 0.46153846153846156
+   },
+   "track": null,
+   "sections": [
+    {
+     "label": "block 8",
+     "audio_s": [
+      40.5,
+      46.3
+     ],
+     "events": 16,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 9",
+     "audio_s": [
+      46.3,
+      52.2
+     ],
+     "events": 30,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 10",
+     "audio_s": [
+      52.2,
+      58.2
+     ],
+     "events": 30,
+     "placement": 0.07,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 11",
+     "audio_s": [
+      58.2,
+      64.3
+     ],
+     "events": 28,
+     "placement": 0.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 12",
+     "audio_s": [
+      64.3,
+      70.1
+     ],
+     "events": 31,
+     "placement": 0.06,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 13",
+     "audio_s": [
+      70.1,
+      75.9
+     ],
+     "events": 32,
+     "placement": 0.25,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 14",
+     "audio_s": [
+      75.9,
+      81.7
+     ],
+     "events": 30,
+     "placement": 0.17,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 15",
+     "audio_s": [
+      81.7,
+      90.9
+     ],
+     "events": 32,
+     "placement": 0.91,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 16",
+     "audio_s": [
+      90.9,
+      99.5
+     ],
+     "events": 31,
+     "placement": 0.94,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 17",
+     "audio_s": [
+      99.5,
+      108.4
+     ],
+     "events": 32,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 18",
+     "audio_s": [
+      108.4,
+      117.0
+     ],
+     "events": 30,
+     "placement": 0.9,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 19",
+     "audio_s": [
+      117.0,
+      126.6
+     ],
+     "events": 30,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 20",
+     "audio_s": [
+      126.6,
+      135.6
+     ],
+     "events": 30,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 21",
+     "audio_s": [
+      135.6,
+      144.5
+     ],
+     "events": 45,
+     "placement": 0.93,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 22",
+     "audio_s": [
+      144.5,
+      152.7
+     ],
+     "events": 44,
+     "placement": 0.82,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 23",
+     "audio_s": [
+      152.7,
+      161.5
+     ],
+     "events": 44,
+     "placement": 0.98,
+     "agreement": 0.0,
+     "covered": false
+    },
+    {
+     "label": "block 24",
+     "audio_s": [
+      161.5,
+      164.6
+     ],
+     "events": 15,
+     "placement": 1.0,
+     "agreement": 0.0,
+     "covered": false
+    }
+   ]
+  }
+ },
+ "warp": {
+  "tab_range_s": [
+   0.0,
+   267.0
+  ],
+  "audio_range_s": [
+   0.0,
+   164.7
+  ],
+  "local_ratio": [
+   0.499,
+   0.524,
+   0.835
+  ]
+ },
+ "review_spans": [
+  {
+   "target": "parts.bass",
+   "start": 0.0,
+   "end": 306.1,
+   "flags": [
+    "override_mismatch"
+   ],
+   "message": "tab content does not follow this recording (mean kappa 0.257 < 0.30 over parts: bass 0.26) (detector output kept)"
+  }
+ ]
+}

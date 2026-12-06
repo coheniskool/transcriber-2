@@ -1,0 +1,142 @@
+{
+ "Led Zeppelin - Stairway To Heaven": {
+  "profile": {
+   "events_in_covered_sections": 0,
+   "lanes": {}
+  },
+  "trim": {
+   "cut_s": 262.7,
+   "kappa": 0.556,
+   "placement": 0.929,
+   "agreement": {
+    "audio": 0.674
+   },
+   "chance": 0.268,
+   "section_coverage": 0.769
+  }
+ },
+ "Coldplay - Viva la Vida": {
+  "profile": {
+   "events_in_covered_sections": 244,
+   "lanes": {
+    "0": {
+     "n": 160,
+     "expected_band": "low",
+     "mean_profile_low_mid_high": [
+      0.66,
+      0.53,
+      0.49
+     ],
+     "argmax_is_expected": 0.66
+    },
+    "0+2": {
+     "n": 40,
+     "expected_band": "low",
+     "mean_profile_low_mid_high": [
+      0.6,
+      0.39,
+      0.69
+     ],
+     "argmax_is_expected": 0.2
+    },
+    "3": {
+     "n": 6,
+     "expected_band": "high",
+     "mean_profile_low_mid_high": [
+      0.34,
+      0.39,
+      0.61
+     ],
+     "argmax_is_expected": 0.67
+    },
+    "0+3": {
+     "n": 2,
+     "expected_band": "low",
+     "mean_profile_low_mid_high": [
+      0.19,
+      0.55,
+      0.5
+     ],
+     "argmax_is_expected": 0.0
+    },
+    "0+4": {
+     "n": 2,
+     "expected_band": "low",
+     "mean_profile_low_mid_high": [
+      0.6,
+      0.31,
+      0.66
+     ],
+     "argmax_is_expected": 0.5
+    }
+   }
+  }
+ },
+ "Led Zeppelin - Black Dog": {
+  "profile": {
+   "events_in_covered_sections": 712,
+   "lanes": {
+    "2": {
+     "n": 155,
+     "expected_band": "high",
+     "mean_profile_low_mid_high": [
+      0.21,
+      0.22,
+      0.82
+     ],
+     "argmax_is_expected": 0.76
+    },
+    "1": {
+     "n": 113,
+     "expected_band": "mid",
+     "mean_profile_low_mid_high": [
+      0.52,
+      0.57,
+      0.54
+     ],
+     "argmax_is_expected": 0.42
+    },
+    "1+2": {
+     "n": 98,
+     "expected_band": "mid",
+     "mean_profile_low_mid_high": [
+      0.38,
+      0.69,
+      0.56
+     ],
+     "argmax_is_expected": 0.71
+    },
+    "0": {
+     "n": 97,
+     "expected_band": "low",
+     "mean_profile_low_mid_high": [
+      0.8,
+      0.49,
+      0.07
+     ],
+     "argmax_is_expected": 0.82
+    },
+    "0+2": {
+     "n": 84,
+     "expected_band": "low",
+     "mean_profile_low_mid_high": [
+      0.65,
+      0.56,
+      0.46
+     ],
+     "argmax_is_expected": 0.83
+    },
+    "0+4": {
+     "n": 41,
+     "expected_band": "low",
+     "mean_profile_low_mid_high": [
+      0.64,
+      0.56,
+      0.51
+     ],
+     "argmax_is_expected": 0.88
+    }
+   }
+  }
+ }
+}
