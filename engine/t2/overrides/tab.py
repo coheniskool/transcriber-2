@@ -44,7 +44,14 @@ MIDI_EXT = (".mid", ".midi")
 
 
 class UnsupportedTab(ValueError):
-    """The file type, or a requested track, cannot be read."""
+    """The file type, or a requested track, cannot be read.
+
+    `candidates` lists the tracks a refusal could not choose between (empty when not a track tie), so a
+    caller (e.g. an audio-based tiebreak) can act on them without parsing the message."""
+
+    def __init__(self, message: str = "", candidates: list[Candidate] | None = None):
+        super().__init__(message)
+        self.candidates: list[Candidate] = list(candidates or [])
 
 
 @dataclass(slots=True)
@@ -82,6 +89,13 @@ PROGRAM_HINTS: dict[str, range] = {
 }
 
 
+# A track whose name says it is another instrument is not that part, even when its program fits
+# (a "Mandolin" track on program 24 is not the guitar). Applied before the name/program narrowing.
+_PLUCKED_OTHERS = ("mandolin", "banjo", "ukulele", "uke", "sitar", "violin", "fiddle", "voice",
+                   "vocal", "bagpipe")  # fmt: skip
+NAME_EXCLUDES: dict[str, tuple[str, ...]] = {"guitar": _PLUCKED_OTHERS, "rhythm": _PLUCKED_OTHERS}
+
+
 @dataclass(slots=True)
 class Candidate:
     index: int
@@ -105,11 +119,18 @@ def _name_matches(part: str, name: str) -> bool:
     return any(h in n for h in NAME_HINTS.get(part, ()))
 
 
-def _program_matches(part: str, program: int | None) -> bool:
+def _name_excluded(part: str, name: str) -> bool:
+    n = name.lower()
+    return any(x in n for x in NAME_EXCLUDES.get(part, ()))
+
+
+def _program_matches(part: str, program: int | None, *, strong: bool = True) -> bool:
+    """Does the General MIDI `program` fit `part`? The synth lead/pad range 80-95 counts for keys only
+    as weak evidence (`strong=False`): a synth or voice pad alone must not choose the keys track."""
     if program is None:
         return False
     if part == "keys" and 80 <= program <= 95:  # synth lead / pad
-        return True
+        return not strong
     return program in PROGRAM_HINTS.get(part, range(0))
 
 
@@ -144,9 +165,12 @@ def choose_track(
     if not pool:
         raise UnsupportedTab(f"no {'drum' if part == 'drums' else 'pitched'} track with notes")
     if len(pool) > 1:
+        kept = [c for c in pool if not _name_excluded(part, c.name)]
+        pool = kept or pool  # never exclude down to nothing
+    if len(pool) > 1:
         for keep in (
             lambda c: _name_matches(part, c.name),
-            lambda c: _program_matches(part, c.program),
+            lambda c: _program_matches(part, c.program),  # strong program evidence only
         ):
             sub = [c for c in pool if keep(c)]
             if sub:
@@ -158,7 +182,8 @@ def choose_track(
             f"{len(pool)} tracks in {path.name} could be {part} and neither name nor MIDI program "
             "settles it: "
             + "; ".join(c.describe() for c in pool)
-            + f". Pass --track {part}=INDEX|NAME to choose."
+            + f". Pass --track {part}=INDEX|NAME to choose.",
+            candidates=pool,
         )
     return pool[0]
 

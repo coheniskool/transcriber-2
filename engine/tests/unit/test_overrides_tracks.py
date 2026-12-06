@@ -141,3 +141,52 @@ def test_cli_track_flag_feeds_the_matching_tab():
     for bad in (["keys"], ["nope=1"], ["guitar=1"]):  # malformed, unknown part, no such --tab
         with pytest.raises(SystemExit):
             override_cli.specs_from_run_args(_ns([["keys", "k.mid"]], bad))
+
+
+# ── R18b-fix items 1, 2 and the `candidates` field of 3 ─────────────────────────
+
+
+def test_synth_pad_program_alone_does_not_choose_keys(tmp_path):
+    p = write_midi(
+        tmp_path / "gp.mid",
+        [("Track 2", 0, 95, [60, 62]), ("Track 3", 1, 30, [64, 65]), ("Track 4", 2, 33, [40, 41])],
+    )
+    with pytest.raises(UnsupportedTab) as e:
+        read_tab(p, "keys")
+    assert [c.index for c in e.value.candidates] == [1, 2, 3]
+    assert "[1]" in str(e.value)
+
+
+def test_synth_pad_chosen_when_its_name_says_so(tmp_path):
+    p = write_midi(
+        tmp_path / "pad.mid", [("Synth Pad", 0, 90, [60, 62]), ("Track 3", 1, 30, [64, 65])]
+    )
+    assert read_tab(p, "keys").track_name == "Synth Pad"
+
+
+def test_a_real_keys_program_still_beats_a_pad(tmp_path):
+    p = write_midi(tmp_path / "k.mid", [("Track 2", 0, 95, [60, 62]), ("Track 3", 1, 0, [64, 65])])
+    assert read_tab(p, "keys").track_index == 2
+
+
+def test_mandolin_and_banjo_are_not_guitar(tmp_path):
+    p = write_midi(
+        tmp_path / "m.mid",
+        [("Mandolin", 0, 24, [60, 62]), ("Banjo", 1, 24, [64, 65]), ("Track 4", 2, 25, [52, 54])],
+    )
+    assert read_tab(p, "guitar").track_index == 3
+
+
+def test_excluded_names_still_leave_a_tie_refused_with_candidates(tmp_path):
+    p = write_midi(
+        tmp_path / "t.mid",
+        [("Mandolin", 0, 24, [60]), ("Guitar 1", 1, 25, [64, 65]), ("Guitar 2", 2, 25, [52, 54])],
+    )
+    with pytest.raises(UnsupportedTab) as e:
+        read_tab(p, "guitar")
+    assert [c.index for c in e.value.candidates] == [2, 3]
+
+
+def test_a_lone_mandolin_is_not_excluded_to_nothing(tmp_path):
+    p = write_midi(tmp_path / "l.mid", [("Mandolin", 0, 24, [60, 62])])
+    assert read_tab(p, "guitar").track_name == "Mandolin"
