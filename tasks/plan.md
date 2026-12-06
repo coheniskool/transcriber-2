@@ -1022,3 +1022,6 @@ Aaron's constraint (verbatim): "keep in mind, the midi or sheet music as written
 - Refusal rule only for a genuinely different song/arrangement (design decides).
 - Test on Black Dog, Gallows Pole + synthetic rubato/stretch. Dev data only. Stops at CP2.
 - Split: R18b-design (Opus high), R18b-build + R18b-fix (Sonnet medium, parallel after design), R18b-run (Haiku run).
+
+### R13 limitations additions from R18b (boss 2026-12-06)
+Tab interval agreement unmeasured (needs pitched source, CP2); part-level accept/refuse gap thin (0.008 excess, 0.07 kappa), single-part files risky, re-confirm on more songs; Gallows Pole tail and late drum entry on Aaron's optional by-ear list.

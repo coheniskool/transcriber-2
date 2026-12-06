@@ -218,3 +218,4 @@ Wake 11:25 Dec 6: sepdrums 1206-dd69 done: rows 1,2,6 still FAIL (different mast
 R18b-null merged. Dispatching R18b-run (Sonnet; Haiku-level checks inline).
 Wake 11:39 Dec 6: R18b-run (a60cecc6894da73bf) running; R12 awaiting Aaron.
 R18b-run merged. R18b chain complete. Parked decisions (R18b-run.md): silent-lead-in start (rec yes), drop pitchless detector gems in covered spans + pitch->lane task, keep thresholds, single-part files need joint parts, drum coverage conservative. Remaining open: R12 ratings, R14 by-ear (3 rows), CP2 review.
+Added R18c row (silence-aware start) + boss notes to R18b-run.md and plan.md. Dispatching R18c.

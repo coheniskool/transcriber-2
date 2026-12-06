@@ -95,3 +95,8 @@ Thresholds stay dev-tuned. This adds about 20 negatives on 2 right songs; the ac
 ## Checks run
 
 `pytest tests/unit -q -p no:cacheprovider`: 1434 passed, 3 skipped, 1 deselected. `ruff check .` (engine/): clean.
+
+## Boss notes (2026-12-06), also carried into R13 limitations
+1. Interval agreement (Aaron's main measure for tabs) is NOT yet measured: detectors give pitchless fret gems. It needs a pitched source (basic-pitch or a stem-level pitch tracker) and is a CP2 item.
+2. The part-level accept/refuse gap is thin: 0.008 in excess, 0.07 in kappa. Single-part tab files are the risky case. Re-confirm on more songs before any default ships.
+3. By-ear list for Aaron (optional): Gallows Pole 227-306 s tail and its late drum entry.
