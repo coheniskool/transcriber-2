@@ -211,3 +211,4 @@ build-a, build-b merged (1371 pass, ruff clean). Dispatching build-c.
 build-c merged (1389 pass). Dispatched build-d + fix-3b (one worker, two commits).
 Wake 22:39 Dec 5/6: build-d+fix-3b worker (a47a67e4e85303acd) still running; R12 awaiting Aaron.
 build-d + fix-3b merged (1410 pass). KAPPA CAVEAT: audio-only kappa accepts lane-permuted/noise tabs (0.57-0.59); xfail test records it; R18b-run must test selection-aware baseline or detector-agreement gate. Next: R18b-run (Haiku run, Sonnet report).
+Boss: R18b refusal rule is a blocker -> stopped R18b-run (a92b0a223fc0db2fc, worktree stuck Permission denied, branch deleted); dispatched R18b-null (a5171e2c9dbab86a3) and R14b (a95a92237f230bb78). After R14b merge: nightq add r14_sepdrums with absolute interpreter, then nightq run --until 06:45. After R18b-null merge: R18b-run (Haiku run, Sonnet report).
