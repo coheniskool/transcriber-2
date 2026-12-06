@@ -11,6 +11,11 @@ An override either **replaces** a part's detector output or **checks** it (`mode
 - check: the detector output stays; a `Check` (`onset_f1_100ms`) is added to its field and every 10 s window
   where the detector disagrees with the aligned reference gets a `review` span flagged `override_mismatch`.
 
+Tabs (`kind="tab"`) do not use that aligner: a tab is score time, so it is followed to the audio's own tempo
+(`t2.overrides.follow`, R18b). The tab supplies which notes and lanes, the audio supplies when; the parts of one
+file are followed together; a file or part whose content does not agree with the recording (audio kappa) is
+refused and the detector output stays. The offset aligner below is for reference charts, which are recording time.
+
 Nothing is replaced when the alignment is not trustworthy (no clear correlation peak, too few matches) or
 the reference cannot be read: the detector output stays, a review span says why, and the report says
 `applied=False`. A tab is score time, not recording time, so its alignment is judged the same way and a tab
@@ -26,14 +31,17 @@ import dataclasses
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from t2.bench.onset_f1 import onset_f1, search_offset
 from t2.overrides import align as align_mod
 from t2.overrides.chart_ref import ChartRef, UnsupportedPart, read_chart_part
-from t2.overrides.tab import TabRef, UnsupportedTab, read_tab
+from t2.overrides.tab import AUTO_FOLLOW, TabRef, UnsupportedTab, choose_by_audio, read_tab
 from t2.schema.analysis import AnalysisFile, Check, Detected, Provenance, ReviewSpan
 from t2.schema.events import Part, Track
+
+if TYPE_CHECKING:
+    from t2.overrides.follow.settings import FollowSettings
 
 Mode = Literal["replace", "check"]
 Kind = Literal["chart", "tab"]
@@ -57,6 +65,7 @@ class OverrideSpec:
     mode: Mode = "replace"
     track: int | str | None = None  # tab track index or name
     max_lag_s: float = 1.5
+    follow: FollowSettings | None = None  # tabs only: the tempo-following aligner's settings
 
 
 @dataclass(slots=True)
@@ -88,23 +97,45 @@ def apply_overrides(
     """Apply `specs` in order to `af` in place; returns one report per spec. `estimate` replaces the
     audio aligner (tests)."""
     claims: dict[tuple[Path, int], str] = {}  # (tab file, track) -> the part that took it
-    return [
-        _apply_one(af, Path(song_dir), s, version, estimate or align_mod.estimate_offset, claims)
-        for s in specs
-    ]
+    est = estimate or align_mod.estimate_offset
+    reports: list[OverrideReport | None] = [None] * len(specs)
+    done: set[int] = set()
+    for i, spec in enumerate(specs):
+        if i in done:
+            continue
+        if spec.kind != "tab":
+            reports[i] = _apply_one(af, Path(song_dir), spec, version, est, claims)
+            continue
+        # tabs follow the audio's tempo (R18b): the parts that share a file are followed together,
+        # because every track of a file shares one clock
+        group = [i]
+        parts = {spec.part}
+        for j in range(i + 1, len(specs)):
+            o = specs[j]
+            if o.kind == "tab" and o.part not in parts and _same_file(o.path, spec.path):
+                group.append(j)
+                parts.add(o.part)
+        done.update(group)
+        for j, rep in zip(
+            group,
+            _apply_tab_group(af, Path(song_dir), [specs[k] for k in group], version, claims),
+            strict=True,
+        ):
+            reports[j] = rep
+    return [r for r in reports if r is not None]
+
+
+def _same_file(a: Path, b: Path) -> bool:
+    try:
+        return Path(a).resolve() == Path(b).resolve()
+    except OSError:
+        return Path(a) == Path(b)
 
 
 # ── One override ────────────────────────────────────────────────────────────────
 
 
-def _load(
-    spec: OverrideSpec, claims: dict[tuple[Path, int], str] | None = None
-) -> tuple[Track, list[float], str, str, dict[str, Any]]:
-    """(chart-time track, its times, detector name, source kind, settings about the reference)"""
-    if spec.kind == "chart":
-        ref: ChartRef = read_chart_part(spec.path, spec.part)
-        info = {"fmt": ref.fmt, "delay_ms": ref.delay_ms, **ref.meta}
-        return ref.track, ref.times, "reference.chart", "reference", info
+def _read_claimed(spec: OverrideSpec, claims: dict[tuple[Path, int], str] | None) -> TabRef:
     tab: TabRef = read_tab(spec.path, spec.part, spec.track)
     if claims is not None and tab.track_index is not None:
         key = (Path(spec.path).resolve(), tab.track_index)
@@ -117,6 +148,18 @@ def _load(
                 "(or the same index explicitly if one track really should feed both)"
             )
         claims.setdefault(key, spec.part)
+    return tab
+
+
+def _load(
+    spec: OverrideSpec, claims: dict[tuple[Path, int], str] | None = None
+) -> tuple[Track, list[float], str, str, dict[str, Any]]:
+    """(chart-time track, its times, detector name, source kind, settings about the reference)"""
+    if spec.kind == "chart":
+        ref: ChartRef = read_chart_part(spec.path, spec.part)
+        info = {"fmt": ref.fmt, "delay_ms": ref.delay_ms, **ref.meta}
+        return ref.track, ref.times, "reference.chart", "reference", info
+    tab = _read_claimed(spec, claims)
     det = "override.gp" if tab.kind == "guitarpro" else "override.midi"
     info = {
         "format": tab.kind,
@@ -234,6 +277,205 @@ def _apply_one(
     af.parts[spec.part] = field_
     rep.applied = True
     return rep
+
+
+# ── Tabs: the tempo-following aligner (R18b) ────────────────────────────────────
+
+
+def _apply_tab_group(
+    af: AnalysisFile,
+    song_dir: Path,
+    specs: list[OverrideSpec],
+    version: str,
+    claims: dict[tuple[Path, int], str],
+) -> list[OverrideReport]:
+    """The tab specs of one file (distinct parts), followed together; one report per spec.
+
+    A tab is score time. It supplies which notes and lanes; the audio supplies when (`t2.overrides.follow`).
+    The global-offset aligner is not used: it refuses every real tab, by design. A refused file or part
+    leaves the detector output as it was and says why in a review span and the report."""
+    from t2.overrides.follow.api import follow_tab
+    from t2.overrides.follow.merge import DETECTOR
+    from t2.overrides.follow.settings import FOLLOW_VERSION, FollowSettings
+
+    reports = {id(sp): OverrideReport(sp.part, sp.mode, False, source=DETECTOR) for sp in specs}
+    refs: dict[str, TabRef] = {}
+    stems: dict[str, Path] = {}
+    names: dict[str, str] = {}
+    detected: dict[str, Track | None] = {}
+    live: list[OverrideSpec] = []
+    for sp in list(specs):
+        rep = reports[id(sp)]
+        try:
+            if sp.track == AUTO_FOLLOW:  # `--track PART=auto-follow`: the audio picks between tied tracks
+                resolved = dataclasses.replace(
+                    sp, track=_resolve_auto_follow(af, song_dir, sp, claims)
+                )
+                reports[id(resolved)] = reports.pop(id(sp))
+                specs[specs.index(sp)] = sp = resolved
+            refs[sp.part] = _read_claimed(sp, claims)
+        except (UnsupportedPart, UnsupportedTab, FileNotFoundError) as e:
+            rep.reason = f"cannot read the reference: {e}"
+            _flag(af, sp, f"override_mismatch: {rep.reason}", detector=f"override.{sp.kind}")
+            continue
+        audio, name = _audio_for(af, song_dir, sp.part)
+        if audio is None:
+            rep.reason = "no audio to align to (no stem and no source file)"
+            _flag(af, sp, rep.reason, detector=DETECTOR)
+            continue
+        rep.audio = name
+        stems[sp.part], names[sp.part] = audio, name
+        prior = af.parts.get(sp.part)
+        detected[sp.part] = prior.value if prior is not None and prior.status == "ok" else None
+        live.append(sp)
+    if not live:
+        return [reports[id(sp)] for sp in specs]
+    cfg = next((sp.follow for sp in live if sp.follow is not None), None) or FollowSettings()
+    res = follow_tab(
+        {sp.part: refs[sp.part] for sp in live},
+        {sp.part: stems[sp.part] for sp in live},
+        {sp.part: detected[sp.part] for sp in live},
+        cfg,
+    )
+    for sp in live:
+        rep, pf = reports[id(sp)], res.parts[sp.part]
+        ref = refs[sp.part]
+        rep.source = DETECTOR
+        if pf.metrics is not None:
+            rep.align = _metrics_dict(pf.metrics, res.song_kappa, pf.transposition)
+        if not res.accepted or not pf.accepted:
+            rep.reason = (res.reason if not res.accepted else pf.reason) + " (detector output kept)"
+            _flag(af, sp, rep.reason, detector=DETECTOR)
+            continue
+        assert pf.merge is not None and pf.metrics is not None
+        det_name = "override.gp" if ref.kind == "guitarpro" else "override.midi"
+        prior = af.parts.get(sp.part)
+        prior_track = detected[sp.part]
+        by = Provenance(
+            detector=DETECTOR,
+            version=version,
+            source="override",
+            settings={
+                "path": str(sp.path),
+                "mode": sp.mode,
+                "audio": names[sp.part],
+                "follow_version": FOLLOW_VERSION,
+                "tab_format": det_name,
+                "tab_track": ref.track_name,
+                "song_kappa": round(res.song_kappa, 4),
+                "transposition": pf.transposition,
+                "counts": {
+                    "matched": pf.merge.matched,
+                    "tab_only": pf.merge.tab_only,
+                    "audio_only_kept": pf.merge.audio_only_kept,
+                    "audio_only_dropped": pf.merge.audio_only_dropped,
+                },
+                "tab_only_setting": cfg.tab_only,
+                "audio_only_setting": cfg.audio_only,
+                "metrics": rep.align,
+                **({"replaces": prior.by.detector} if prior is not None else {}),
+            },
+            inputs=(names[sp.part],),
+        )
+        if sp.mode == "check":
+            if prior is None or prior_track is None:
+                rep.reason = "no detector output to check (part not ok)"
+                continue
+            prior.checks.append(
+                Check(by=by, metric="follow_kappa", value=pf.metrics.kappa, details=rep.align)
+            )
+            af.review.extend(_uncovered_spans(sp.part, pf.metrics, res.warp))
+            rep.applied = True
+            continue
+        field_ = Detected(by=by, status="ok", value=pf.merge.track)
+        check = _compare(prior_track, pf.merge.track, sp.part)
+        if check and prior is not None:
+            field_.checks.append(_check(prior.by, "prior_detector_onset_f1_100ms", check))
+            rep.f1, rep.f1_searched, rep.f1_offset_s = (
+                check["f1"],
+                check["f1_searched"],
+                check["offset"],
+            )
+        af.review.extend(pf.merge.spans)
+        af.parts[sp.part] = field_
+        rep.applied = True
+    return [reports[id(sp)] for sp in specs]
+
+
+def _resolve_auto_follow(
+    af: AnalysisFile,
+    song_dir: Path,
+    spec: OverrideSpec,
+    claims: dict[tuple[Path, int], str],
+) -> int | None:
+    """The track index for `--track PART=auto-follow`. A file with one obvious track is read as without the
+    flag. When the choice is a tie (`UnsupportedTab.candidates`) every tied track is followed alone against
+    the part's stem and `choose_by_audio` takes the best kappa if it clears the next by 0.10; otherwise the
+    refusal names every kappa. Single-part follows have no joint help from other parts, so these kappas are
+    the harsher ones."""
+    from t2.overrides.follow.api import follow_tab
+    from t2.overrides.follow.settings import FollowSettings
+
+    plain = dataclasses.replace(spec, track=None)
+    try:
+        read_tab(plain.path, plain.part, None)
+        return None  # no tie: the normal choice stands
+    except UnsupportedTab as e:
+        cands = e.candidates
+        if not cands:
+            raise
+    audio, _ = _audio_for(af, song_dir, spec.part)
+    if audio is None:
+        raise UnsupportedTab("auto-follow needs the part's stem or the source audio; there is none")
+    prior = af.parts.get(spec.part)
+    det = prior.value if prior is not None and prior.status == "ok" else None
+    cfg = spec.follow or FollowSettings()
+
+    def kappa(index: int) -> float:
+        ref = read_tab(spec.path, spec.part, index)
+        res = follow_tab({spec.part: ref}, {spec.part: audio}, {spec.part: det}, cfg)
+        pf = res.parts[spec.part]
+        return pf.metrics.kappa if pf.metrics is not None else -1.0
+
+    return choose_by_audio(cands, kappa).index
+
+
+def _metrics_dict(m: Any, song_kappa: float, transposition: int) -> dict[str, Any]:
+    """The part's metrics for the report: everything but the per-section table, which is summarised."""
+    d = dataclasses.asdict(m)
+    secs = d.pop("sections")
+    d["sections_total"] = len(secs)
+    d["uncovered_sections"] = [s["label"] for s in secs if not s["covered"] and s["events"] >= 4]
+    d["song_kappa"] = song_kappa
+    d["transposition"] = transposition
+    d["tempo_comparison"] = "not applicable: tab time never enters the quality measures"
+    return d
+
+
+def _uncovered_spans(part: str, m: Any, warp: Any) -> list[ReviewSpan]:
+    """Check mode: a `tab_disagrees` span per section the tab does not cover, on the audio clock."""
+    import numpy as np
+
+    out = []
+    for sec in m.sections:
+        if sec.covered or sec.events < 4:
+            continue
+        a, b = (float(x) for x in warp(np.array([sec.score_start_s, sec.score_end_s])))
+        out.append(
+            ReviewSpan(
+                target=f"parts.{part}",
+                start=a,
+                end=max(b, a),
+                detector="override.follow",
+                score=round(sec.placement * sec.agreement, 3),
+                flags=("tab_disagrees",),
+                message=(
+                    f"tab section {sec.label!r} not followed here "
+                    f"(placed {sec.placement:.0%}, content agrees {sec.agreement:.0%})"
+                ),
+            )
+        )
+    return out
 
 
 def _why_not_tight(res: align_mod.AlignResult) -> str:

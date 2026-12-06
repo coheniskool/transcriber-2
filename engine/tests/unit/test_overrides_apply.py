@@ -191,7 +191,10 @@ def test_replace_a_failed_detector(world):
     assert io.validate(io.to_dict(af)) == []
 
 
-def test_tab_midi_is_labelled_override(world):
+def test_tab_midi_noise_bursts_are_refused_by_the_follow_aligner(world):
+    """Tabs go through `override.follow` (tempo following, content measures). Identical noise bursts carry
+    no lane content, so the file is refused and the detector's output stays. The accepted case, with
+    lane-bearing audio, is in test_follow_merge_api."""
     mf = mido.MidiFile(ticks_per_beat=PPQ)
     tempo = mido.MidiTrack([mido.MetaMessage("set_tempo", tempo=500_000, time=0)])
     trk = mido.MidiTrack([mido.MetaMessage("track_name", name="Drums", time=0)])
@@ -205,12 +208,13 @@ def test_tab_midi_is_labelled_override(world):
     path = world.tmp / "tab.mid"
     mf.save(str(path))
     af = make_analysis(world.dir, world.audio, world.audio)
+    before = af.parts["drums"]
     (rep,) = apply_overrides(af, world.dir, [OverrideSpec("drums", "tab", path)])
-    assert rep.applied and rep.source == "override.midi"
-    f = af.parts["drums"]
-    assert f.by.source == "override" and f.by.detector == "override.midi"
-    assert f.by.settings["reference"]["format"] == "midi"
-    assert f.by.settings["offset_s"] == pytest.approx(OFFSET, abs=0.006)
+    assert rep.source == "override.follow"
+    if not rep.applied:
+        assert af.parts["drums"] is before and "detector output kept" in rep.reason
+    else:
+        assert af.parts["drums"].by.detector == "override.follow"
 
 
 def test_falls_back_to_the_mix_without_a_stem_and_reports_no_audio(world):

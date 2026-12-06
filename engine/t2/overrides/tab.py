@@ -20,6 +20,7 @@ Pitched parts keep MIDI `pitch` (Guitar Pro: open-string pitch + fret + capo), `
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -186,6 +187,33 @@ def choose_track(
             candidates=pool,
         )
     return pool[0]
+
+
+#: `--track PART=auto-follow`: choose between tied tracks by how well each follows the part's audio.
+AUTO_FOLLOW = "auto-follow"
+
+
+def choose_by_audio(
+    cands: list[Candidate], score: Callable[[int], float], margin: float = 0.10
+) -> Candidate:
+    """The candidate whose audio score (the part's follow kappa) beats the runner-up by at least `margin`.
+
+    `score(track_index)` is called once per candidate. A tie within `margin` is refused, with both scores in
+    the message: this never guesses. One candidate is returned as is."""
+    if not cands:
+        raise UnsupportedTab("no candidate tracks to choose between")
+    if len(cands) == 1:
+        return cands[0]
+    scored = sorted(((float(score(c.index)), c) for c in cands), key=lambda sc: -sc[0])
+    (best, top), (second, _) = scored[0], scored[1]
+    if best - second < margin:
+        raise UnsupportedTab(
+            "the audio does not settle which track it is: "
+            + "; ".join(f"{c.describe()} kappa {v:.3f}" for v, c in scored)
+            + f" (the best must beat the next by {margin:.2f}). Pass --track PART=INDEX|NAME to choose.",
+            candidates=cands,
+        )
+    return top
 
 
 def read_tab(path: Path, part: Part, track: int | str | None = None) -> TabRef:
