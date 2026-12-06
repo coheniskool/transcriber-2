@@ -205,3 +205,5 @@ Boss rulings on R12/R13 recorded in plan.md. R18b not started pending boss relay
 R14 merged (1325 pass): 1/8 rows qualify, AC9 not met (Aaron decision: choose charts with official-release audio). R18b approved; rows added; dispatching R18b-design (Opus high).
 Wake 22:01 Dec 5: R18b-design worker died on 5h usage limit; resumed via SendMessage (a9c247865ab27bdbd). Boss session shows state failed (not running); nothing pending from it. R12 awaiting Aaron ratings.
 R18b-design merged (1325 pass). Build-a/b/fix parallel; c, d, run follow. Open Qs for Aaron parked (see design doc).
+Dispatched R18b-build-a (a497f1c76506e94a3), build-b (acce70f517ec059b4), R18b-fix (a2940af85b2628352), all Sonnet medium, parallel. Next: build-c after a+b; build-d after c; fix-3b + run after d. Parked for Aaron/boss: design open Qs (new aligner for tabs default yes; drop detector notes in covered sections recommended; pitch->fret-lane mapping own task?; repeat handling; 0.30 kappa dev-tuned).
+R18b-fix merged (1339 pass). fix-3b pending build-d.
