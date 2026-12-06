@@ -40,7 +40,7 @@ def test_settings_defaults_match_design():
     assert (S.min_kappa_song, S.min_kappa_part, S.min_part_events) == (0.30, 0.30, 32)
     assert S.transpositions == (0, -1, 1, -2, 2)
     assert S.tab_only == "drop" and S.audio_only == "drop" and S.warp_parts is None
-    assert FOLLOW_VERSION == "r18b-2"
+    assert FOLLOW_VERSION == "r18c-1"
     assert S.fps == pytest.approx(43.066, abs=1e-3)
 
 

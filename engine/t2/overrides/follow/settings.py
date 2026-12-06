@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-FOLLOW_VERSION = "r18b-2"
+FOLLOW_VERSION = "r18c-1"
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +46,14 @@ class FollowSettings:
     # floor of the null spread in the z-score, so a tiny spread cannot blow up z
     null_min_std: float = 0.02
     null_coarse_only: bool = True  # altered-tab nulls re-warp on the coarse pass only
+    # Silence-aware start (R18c): before the DTW, the stem's leading/trailing silence (frame RMS below
+    # `silence_rms_frac` of the stem's own 95th percentile) and the tab's leading time with no events are
+    # cut, each only when at least `silence_min_s` long, keeping `silence_margin_s` of lead. All times are
+    # mapped back to the original timelines. DEV-TUNED on one song (Stairway To Heaven, 264 s lead-in).
+    trim_silence: bool = True
+    silence_rms_frac: float = 0.02
+    silence_min_s: float = 10.0
+    silence_margin_s: float = 2.0
     # DEV-TUNED: spike definition of a covered section.
     section_min_placement: float = 0.5
     section_min_agreement: float = 0.5
@@ -63,6 +71,14 @@ class FollowSettings:
             raise ValueError("sigma_min_s must not exceed sigma_max_s")
         if self.null_k < 0 or self.null_margin < 0 or self.null_min_std <= 0:
             raise ValueError("null_k and null_margin must be >= 0 and null_min_std > 0")
+        if (
+            not 0.0 <= self.silence_rms_frac < 1.0
+            or self.silence_min_s < 0
+            or self.silence_margin_s < 0
+        ):
+            raise ValueError(
+                "silence_rms_frac must be in [0, 1); silence_min_s, silence_margin_s >= 0"
+            )
         if self.cluster_s < 0:
             raise ValueError("cluster_s must be >= 0")
 

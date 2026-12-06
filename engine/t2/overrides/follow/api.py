@@ -31,7 +31,13 @@ from t2.overrides.follow.events import (
     tab_events,
     tab_sections,
 )
-from t2.overrides.follow.features import Layer, audio_features_with_evidence, tab_features
+from t2.overrides.follow.features import (
+    Layer,
+    audible_window,
+    audio_features_with_evidence,
+    tab_features,
+    tab_lead_in,
+)
 from t2.overrides.follow.match import Match, match_events
 from t2.overrides.follow.merge import MergeResult, merge_part
 from t2.overrides.follow.metrics import (
@@ -178,19 +184,25 @@ def _stem_onsets(y: np.ndarray, sr: int) -> np.ndarray:
 
 
 def _attach_nulls(
-    usable, rated, events, aud, feats, shifted, warp, warp_parts, n_tab, metrics, s
+    usable, rated, events, aud, feats, shifted, warp, warp_parts, n_tab, metrics, s, trim
 ) -> NullStats | None:
     """Run the null alignments, set `metrics[p].null` for every part, return the song-level NullStats
     (real mean kappa over `rated` parts against the null's per-replicate means). The null reuses the
     cached audio features and events; only the tab side and the matching are redone per replicate."""
 
     def rewarp(perm):
+        shift_tab, fa, fb, untrim = trim
         layers = [
-            Layer(p, tab_features(perm[p], p, n_tab, s), feats[p][0], feats[p][1])
+            Layer(
+                p,
+                tab_features(shift_tab(perm[p]), p, n_tab, s),
+                feats[p][0][:, fa:fb],
+                feats[p][1][fa:fb],
+            )
             for p in warp_parts
         ]
         try:
-            return joint_warp(layers, s, coarse_only=s.null_coarse_only)
+            return untrim(joint_warp(layers, s, coarse_only=s.null_coarse_only))
         except ValueError:
             return None
 
@@ -249,20 +261,48 @@ def follow_tab(
             "nothing to follow: " + "; ".join(f"{p}: {v.reason}" for p, v in parts.items()),
         )
 
-    # features: both sides on the hop-512 grid; every part shares the tab clock, so one tab length
-    n_tab = int(np.ceil(max(e.end_s for p in usable for e in events[p]) * s.fps)) + 2
+    # features: both sides on the hop-512 grid. The silence-aware start (R18c) cuts the stems' leading and
+    # trailing silence and the tab's leading gap before the DTW: `t0` score seconds off the tab front,
+    # fine frames [fa, fb) of the audio kept. The warp is fitted on the trimmed grids and mapped back, so
+    # every later step (matching, nulls, merge) works on original times only.
     feats: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
     onsets: dict[str, np.ndarray] = {}
+    wins: list[tuple[int, int]] = []
     for p in usable:
         y = _load_stem(stems[p], s)
         feats[p] = audio_features_with_evidence(y, p, s)
         onsets[p] = _stem_onsets(y, s.sr)
+        wins.append(audible_window(y, s))
+    n_aud = min(f[0].shape[1] for f in feats.values())
+    fa = min(a for a, _ in wins)  # union over the stems: one audio clock
+    fb = min(max(b for _, b in wins), n_aud)
+    if fb - fa < 2 * s.coarse:
+        fa, fb = 0, n_aud
+    t0 = tab_lead_in([e for p in usable for e in events[p]], s)
+    n_tab = int(np.ceil((max(e.end_s for p in usable for e in events[p]) - t0) * s.fps)) + 2
+
+    def shifted_by_t0(evs: list[TabEvent]) -> list[TabEvent]:
+        if t0 == 0.0:
+            return evs
+        return [dataclasses.replace(e, score_s=e.score_s - t0, end_s=e.end_s - t0) for e in evs]
+
+    def untrim(w: Warp) -> Warp:
+        if t0 == 0.0 and fa == 0:
+            return w
+        return Warp(w.tab_s + t0, w.audio_s + fa / s.fps, w.transposition)
+
     warp_parts = [p for p in usable if s.warp_parts is None or p in s.warp_parts] or usable
     layers = [
-        Layer(p, tab_features(events[p], p, n_tab, s), feats[p][0], feats[p][1]) for p in warp_parts
+        Layer(
+            p,
+            tab_features(shifted_by_t0(events[p]), p, n_tab, s),
+            feats[p][0][:, fa:fb],
+            feats[p][1][fa:fb],
+        )
+        for p in warp_parts
     ]
     try:
-        warp = joint_warp(layers, s)
+        warp = untrim(joint_warp(layers, s))
     except ValueError as e:  # too short / no feasible path
         why = f"cannot follow: {e}"
         for p in usable:
@@ -293,8 +333,9 @@ def follow_tab(
     if s.null_k > 0:
         rated = [p for p in usable if metrics[p].events >= s.min_part_events]
         song_null = _attach_nulls(
-            usable, rated, events, aud, feats, shifted, warp, warp_parts, n_tab, metrics, s
-        )
+            usable, rated, events, aud, feats, shifted, warp, warp_parts, n_tab, metrics, s,
+            (shifted_by_t0, fa, fb, untrim),
+        )  # fmt: skip
     ok, reason, per, mean = decide(
         {p: metrics[p].kappa for p in usable},
         {p: metrics[p].events for p in usable},

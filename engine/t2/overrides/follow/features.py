@@ -215,3 +215,36 @@ def onset_evidence(
     v = y_feats[:, a:b].mean(axis=1) if 0 <= a and b <= n else y_feats[:, -1]
     ch = v.reshape(-1, 12).sum(axis=0)
     return ch / (np.linalg.norm(ch) + 1e-9)
+
+
+def audible_window(y: np.ndarray, s: FollowSettings) -> tuple[int, int]:
+    """(first, last+1) fine frame of the audible part of a stem, for the silence-aware start (R18c).
+
+    A frame is silent when its RMS is below `silence_rms_frac` of the stem's 95th percentile. Leading and
+    trailing silences shorter than `silence_min_s` are kept whole; longer ones are cut down to
+    `silence_margin_s` before the first (after the last) audible frame. A stem with no audible frame
+    returns the whole range."""
+    import librosa
+
+    rms = librosa.feature.rms(y=y, hop_length=s.hop)[0]
+    n = int(rms.shape[0])
+    if n == 0 or not s.trim_silence:
+        return 0, n
+    floor = s.silence_rms_frac * float(np.percentile(rms, 95))
+    loud = np.flatnonzero(rms > max(floor, 1e-8))
+    if loud.size == 0:
+        return 0, n
+    first, last = int(loud[0]), int(loud[-1]) + 1
+    min_f, margin = int(s.silence_min_s * s.fps), int(s.silence_margin_s * s.fps)
+    a = max(0, first - margin) if first >= min_f else 0
+    b = min(n, last + margin) if n - last >= min_f else n
+    return a, b
+
+
+def tab_lead_in(events: list[TabEvent], s: FollowSettings) -> float:
+    """Score seconds to cut from the front of a tab (R18c): the time before the first event when that
+    is at least `silence_min_s`, less `silence_margin_s`; else 0."""
+    if not s.trim_silence or not events:
+        return 0.0
+    first = min(e.score_s for e in events)
+    return max(0.0, first - s.silence_margin_s) if first >= s.silence_min_s else 0.0
