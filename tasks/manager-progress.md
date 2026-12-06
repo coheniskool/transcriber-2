@@ -215,3 +215,4 @@ Boss: R18b refusal rule is a blocker -> stopped R18b-run (a92b0a223fc0db2fc, wor
 Wake 23:40: R18b-null and R14b workers still running.
 R14b merged (1413 pass): 19/24 qualify. Queued nightq 1206-dd69 r14-sepdrums and started nightq run --until 06:45 at 00:09. R18b-null still running. Aaron by-ear: Cancer Bats/Hyperdrive/Redemption; Escape the Day is Rock Band edition, leave out of headline.
 Wake 11:25 Dec 6: sepdrums 1206-dd69 done: rows 1,2,6 still FAIL (different master); recorded in R14.md. R18b-null worker died on usage limit, resumed via SendMessage. R18b-run waits on it.
+R18b-null merged. Dispatching R18b-run (Sonnet; Haiku-level checks inline).
