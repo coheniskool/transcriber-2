@@ -203,3 +203,5 @@ Wake 17:58 Dec 5: R18 merged+ticked (docs only, no code change). MISTAKE: sent R
 R12 merged (1316 pass, ruff clean). Awaiting Aaron ratings (daytime). Boss calls: rubric-v1-4pad label, 5-lane charts confound, bias.
 Boss rulings on R12/R13 recorded in plan.md. R18b not started pending boss relay.
 R14 merged (1325 pass): 1/8 rows qualify, AC9 not met (Aaron decision: choose charts with official-release audio). R18b approved; rows added; dispatching R18b-design (Opus high).
+Wake 22:01 Dec 5: R18b-design worker died on 5h usage limit; resumed via SendMessage (a9c247865ab27bdbd). Boss session shows state failed (not running); nothing pending from it. R12 awaiting Aaron ratings.
+R18b-design merged (1325 pass). Build-a/b/fix parallel; c, d, run follow. Open Qs for Aaron parked (see design doc).
