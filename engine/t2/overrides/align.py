@@ -24,11 +24,12 @@ from __future__ import annotations
 import itertools
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 
-#: Bumped when the aligner's decisions change; keys the bench's offset cache (R4 section 1). 2 = R16b.
-ALIGNER_VERSION = "t15-r16b-2"
+#: Bumped when the aligner's decisions change; keys the bench's offset cache (R4 section 1). 2 = R16b, 3 = R18b grey zone.
+ALIGNER_VERSION = "t15-r18b-3"
 SR = 22050
 HOP = 64  # 2.9 ms
 N_FFT = 512
@@ -45,6 +46,12 @@ MID_HITS = 4 * MIN_WINDOW_HITS  # 48: four equal-count windows below DENSE_HITS
 MIN_DRIFT_HITS = 16  # below this drift cannot be tested (R16b)
 TIE_RATIO = 0.95  # a rival peak within 5% of the best counts as a tie
 AMBIGUOUS_MIN_RATE = 0.80
+# grey-zone accept rule (R18b, dev-tuned from Black Dog bass; Track00019 fails on peak ratio)
+GREY_MIN_RATIO = 1.10
+GREY_MIN_RATE = 0.95
+GREY_MAX_GAP_S = 0.005
+GREY_MAX_SPREAD_S = 0.010
+GREY_MAX_RESIDUAL_S = 0.012
 
 
 @dataclass(slots=True)
@@ -81,6 +88,9 @@ class AlignResult:
     rival_closer: bool = False  # a near-tied xcorr peak (beat multiple) lies nearer zero offset
     #: sparse part (< DENSE_HITS hits): the 10 ms spread check is judged on ~12-hit windows, so it is weak
     drift_check_weak: bool = False
+    #: "ncc" = passed the normal ncc gate; "corroborated" = ncc in the grey zone [grey_ncc, min_ncc) but
+    #: every independent check passed (R18b); "" = not accepted
+    accepted_by: Literal["ncc", "corroborated", ""] = ""
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -235,12 +245,17 @@ def estimate_offset(
     min_ratio: float = 1.05,
     max_spread_s: float = 0.020,
     env: np.ndarray | None = None,
+    grey_ncc: float = 0.20,
 ) -> AlignResult:
     """Find the global offset of `ref_times` (seconds) in `audio` (a path) or in samples `y`.
 
     `ok` needs: enough reference hits, a clear xcorr peak (`ncc >= min_ncc` and `peak_ratio >= min_ratio`),
     and at least 40% of the hits matched. The 20 ms criterion is not in `ok`; read `residual_median_s`,
     `method_gap_s` and `window_spread_s` (all three are reported, `aligned_within` combines them).
+
+    Grey zone (R18b, dev-tuned on one case, Black Dog bass): `grey_ncc <= ncc < min_ncc` is still accepted
+    (`accepted_by == "corroborated"`) when every independent check is tight: peak ratio >= 1.10, match rate
+    >= 0.95, peaks/xcorr gap <= 5 ms, window spread <= 10 ms and median residual <= 12 ms.
     """
     ref = np.sort(np.asarray(ref_times, dtype=np.float64))
     if env is None:  # a caller that already has the envelope (the chart gate, R11) passes it in
@@ -304,7 +319,23 @@ def estimate_offset(
         rival_closer=closer,
         drift_check_weak=len(ref) < DENSE_HITS,
     )
+    if not reason:
+        res.accepted_by = "ncc"
+    elif grey_ncc <= ncc < min_ncc and _corroborated(res):
+        res.ok, res.reason, res.accepted_by = True, "", "corroborated"
     return res
+
+
+def _corroborated(r: AlignResult) -> bool:
+    """The grey-zone accept rule: every independent test must be tight (a missing spread fails)."""
+    return (
+        r.peak_ratio >= GREY_MIN_RATIO
+        and r.match_rate >= GREY_MIN_RATE
+        and r.method_gap_s <= GREY_MAX_GAP_S
+        and r.window_spread_s is not None
+        and r.window_spread_s <= GREY_MAX_SPREAD_S
+        and r.residual_median_s <= GREY_MAX_RESIDUAL_S
+    )
 
 
 def _windows(ref: np.ndarray, onsets: np.ndarray, offset: float) -> list[WindowOffset]:

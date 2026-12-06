@@ -102,3 +102,55 @@ def test_tempo_mismatch_hint_when_ncc_is_near_zero_on_a_long_part(pattern):
     res = align.estimate_offset(pattern * 1.05, audio, max_lag_s=1.0)
     assert not res.ok
     assert "tab and recording differ in tempo" in res.reason
+
+
+# ── R18b-fix item 4: grey-zone accept rule ──────────────────────────────────────
+
+
+def _grey(monkeypatch, ncc, ratio, pattern, shift=0.1):
+    """A clean, well-aligned part whose xcorr statistics are forced into the grey zone."""
+    orig = align.xcorr_offset_ex
+
+    def fake(ref, env, lag):
+        xc, _, _, closer = orig(ref, env, lag)
+        return xc, ncc, ratio, closer
+
+    monkeypatch.setattr(align, "xcorr_offset_ex", fake)
+    ref = pattern[:150]
+    audio = bursts(ref + shift, ref[-1] + 1)
+    return align.estimate_offset(ref, audio, max_lag_s=1.0)
+
+
+def test_grey_zone_with_every_check_tight_is_accepted_as_corroborated(monkeypatch, pattern):
+    res = _grey(monkeypatch, 0.22, 1.5, pattern)
+    assert res.ok and res.accepted_by == "corroborated" and res.reason == ""
+
+
+def test_normal_acceptance_is_labelled_ncc(pattern):
+    ref = pattern[:150]
+    res = align.estimate_offset(ref, bursts(ref + 0.1, ref[-1] + 1), max_lag_s=1.0)
+    assert res.ok and res.accepted_by == "ncc"
+
+
+def test_grey_zone_below_the_floor_stays_refused(monkeypatch, pattern):
+    res = _grey(monkeypatch, 0.18, 1.5, pattern)
+    assert not res.ok and res.accepted_by == ""
+
+
+def test_grey_zone_with_a_weak_peak_ratio_stays_refused(monkeypatch, pattern):
+    """The Track00019 signature: grey ncc but no clear peak."""
+    res = _grey(monkeypatch, 0.22, 1.08, pattern)
+    assert not res.ok and res.accepted_by == ""
+
+
+@pytest.mark.parametrize(
+    "field", ["method_gap_s", "window_spread_s", "residual_median_s", "match_rate"]
+)
+def test_grey_zone_needs_each_independent_check(field):
+    good = {"peak_ratio": 1.2, "match_rate": 0.99, "method_gap_s": 0.001,
+            "window_spread_s": 0.004, "residual_median_s": 0.005}  # fmt: skip
+    assert align._corroborated(_result(**good))
+    bad = {"method_gap_s": 0.006, "window_spread_s": 0.011, "residual_median_s": 0.013,
+           "match_rate": 0.94}  # fmt: skip
+    assert not align._corroborated(_result(**{**good, field: bad[field]}))
+    assert not align._corroborated(_result(**{**good, "window_spread_s": None}))
