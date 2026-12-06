@@ -214,3 +214,4 @@ build-d + fix-3b merged (1410 pass). KAPPA CAVEAT: audio-only kappa accepts lane
 Boss: R18b refusal rule is a blocker -> stopped R18b-run (a92b0a223fc0db2fc, worktree stuck Permission denied, branch deleted); dispatched R18b-null (a5171e2c9dbab86a3) and R14b (a95a92237f230bb78). After R14b merge: nightq add r14_sepdrums with absolute interpreter, then nightq run --until 06:45. After R18b-null merge: R18b-run (Haiku run, Sonnet report).
 Wake 23:40: R18b-null and R14b workers still running.
 R14b merged (1413 pass): 19/24 qualify. Queued nightq 1206-dd69 r14-sepdrums and started nightq run --until 06:45 at 00:09. R18b-null still running. Aaron by-ear: Cancer Bats/Hyperdrive/Redemption; Escape the Day is Rock Band edition, leave out of headline.
+Wake 11:25 Dec 6: sepdrums 1206-dd69 done: rows 1,2,6 still FAIL (different master); recorded in R14.md. R18b-null worker died on usage limit, resumed via SendMessage. R18b-run waits on it.
