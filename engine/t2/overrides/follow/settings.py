@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-FOLLOW_VERSION = "r18b-1"
+FOLLOW_VERSION = "r18b-2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +35,17 @@ class FollowSettings:
     min_kappa_song: float = 0.30
     min_kappa_part: float = 0.30
     min_part_events: int = 32
+    # Null test (R18b-null): a part is accepted only when its real kappa beats the 95th percentile of the
+    # null alignments (relabelled, shuffled, audio shifted; `null_k` replicates cycled over the three
+    # kinds) by `null_margin` (kappa units). K and seed make the verdict deterministic. DEV-TUNED margin,
+    # set on synthetic controls and library material only (tasks/findings/R18b-null.md).
+    # null_k = 0 turns the null off (the old, selection-biased rule); never do that for real use.
+    null_k: int = 21
+    null_seed: int = 0
+    null_margin: float = 0.05
+    # floor of the null spread in the z-score, so a tiny spread cannot blow up z
+    null_min_std: float = 0.02
+    null_coarse_only: bool = True  # altered-tab nulls re-warp on the coarse pass only
     # DEV-TUNED: spike definition of a covered section.
     section_min_placement: float = 0.5
     section_min_agreement: float = 0.5
@@ -50,6 +61,8 @@ class FollowSettings:
             raise ValueError("pitched_chroma_weight must be in [0, 1]")
         if self.sigma_min_s > self.sigma_max_s:
             raise ValueError("sigma_min_s must not exceed sigma_max_s")
+        if self.null_k < 0 or self.null_margin < 0 or self.null_min_std <= 0:
+            raise ValueError("null_k and null_margin must be >= 0 and null_min_std > 0")
         if self.cluster_s < 0:
             raise ValueError("cluster_s must be >= 0")
 

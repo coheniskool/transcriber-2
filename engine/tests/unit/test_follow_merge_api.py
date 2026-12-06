@@ -275,13 +275,6 @@ def test_tab_that_does_not_follow_the_recording_is_refused_and_detector_kept(tmp
     )
 
 
-@pytest.mark.xfail(
-    strict=False,
-    reason="KNOWN LIMIT (R18b-build-d): audio-only kappa is selection-biased. The matcher picks the onsets "
-    "whose bands agree with the tab, so dense, content-poor audio (3 drum bands here) passes; the "
-    "random-pair chance baseline does not correct for that. The detector agreement is the signal "
-    "(0.16 here). Real wrong-song stems gave 0.11 to 0.18 in the spike; R18b-run must re-measure.",
-)
 def test_tab_with_the_wrong_lanes_is_refused(tmp_path):
     _, lanes, _ = _world()
     af, song, mid = _refusal_case(tmp_path, (lanes + 1) % 3)  # every kick is a snare, and so on

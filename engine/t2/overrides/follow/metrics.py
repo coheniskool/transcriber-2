@@ -12,7 +12,7 @@ detector or chart hit); it is not a test of the tab's timing.
 from __future__ import annotations
 
 import itertools
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -46,6 +46,42 @@ class SectionMetrics:
 
 
 @dataclass(slots=True)
+class NullStats:
+    """The real audio kappa against `k` null alignments of three kinds (`null.KINDS`).
+
+    The binding null is the kind with the highest 95th percentile: `mean`, `std`, `p95`, `kind` describe
+    it, `z` uses its spread floored at `null_min_std`, and `excess` (real minus that p95) is what the
+    accept rule compares with `null_margin`. `by_kind` lists every kind as (mean, std, p95, n)."""
+
+    k: int
+    real: float
+    mean: float
+    std: float
+    p95: float
+    z: float
+    excess: float
+    kind: str = ""
+    by_kind: dict[str, tuple[float, float, float, int]] = field(default_factory=dict)
+
+
+def null_stats(
+    real: float, nulls: dict[str, np.ndarray] | np.ndarray, s: FollowSettings
+) -> NullStats:
+    if not isinstance(nulls, dict):
+        nulls = {"null": np.asarray(nulls, dtype=float)}
+    by = {
+        k: (float(v.mean()), float(v.std()), float(np.percentile(v, 95)), len(v))
+        for k, v in nulls.items()
+        if len(v)
+    }
+    kind = max(by, key=lambda k: by[k][2])
+    mean, std, p95, _ = by[kind]
+    z = (real - mean) / max(std, s.null_min_std)
+    k = sum(v[3] for v in by.values())
+    return NullStats(k, float(real), mean, std, p95, float(z), float(real - p95), kind, by)
+
+
+@dataclass(slots=True)
 class PartMetrics:
     part: str
     events: int
@@ -62,6 +98,7 @@ class PartMetrics:
     sections: list[SectionMetrics]
     audio_only_spans: list[tuple[float, float]]
     diagnostics: dict[str, Any]
+    null: NullStats | None = None
 
 
 def _audio_agrees(event: TabEvent, profile: np.ndarray, part: str) -> bool:
@@ -107,6 +144,31 @@ def _chance(
             profiles[int(j)] = onset_evidence(evidence, audio[int(j)].time_s, part, s.fps)
         ok += _audio_agrees(tab[int(i)], profiles[int(j)], part)
     return ok / _CHANCE_PAIRS
+
+
+def audio_kappa(
+    tab: list[TabEvent],
+    audio: list[AudioEvent],
+    matches: list[Match],
+    evidence: np.ndarray,
+    part: str,
+    s: FollowSettings,
+) -> float:
+    """Just the audio kappa of `part_metrics` (content agreement of the matched events against the
+    random-pair chance), without the rest. The null alignments score with this; same formula."""
+    profiles: dict[int, np.ndarray] = {}
+    ok = n_m = 0
+    for i, mt in enumerate(matches):
+        j = mt.audio_index
+        if j is None:
+            continue
+        if j not in profiles:
+            profiles[j] = onset_evidence(evidence, audio[j].time_s, part, s.fps)
+        n_m += 1
+        ok += _audio_agrees(tab[i], profiles[j], part)
+    agreement = ok / n_m if n_m else 0.0
+    chance = _chance(tab, audio, profiles, evidence, part, s)
+    return float((agreement - chance) / (1.0 - chance)) if chance < 1.0 else 0.0
 
 
 def _sections_of(

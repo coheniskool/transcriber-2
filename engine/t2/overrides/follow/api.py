@@ -3,12 +3,15 @@
 One warp per file (every part at once), then per part: event matching, content metrics, the accept /
 refuse rule and, for accepted parts, the merge into the detector's output.
 
-Refusal rule (audio-only kappa, DEV-TUNED on two songs, see `FollowSettings`):
+Refusal rule (audio-only kappa, DEV-TUNED, see `FollowSettings`; null test added in R18b-null):
 - the song is refused when the mean part kappa (over parts with >= `min_part_events` events) is below
-  `min_kappa_song`;
-- inside an accepted song a part is refused when its own kappa is below `min_kappa_part`, or it has fewer
-  than `min_part_events` events (kappa is not meaningful on so few).
-Tempo is never a reason to refuse.
+  `min_kappa_song`, or does not beat the 95th percentile of the null song means by `null_margin`;
+- inside an accepted song a part is refused when its own kappa is below `min_kappa_part`, does not beat
+  its own null by `null_margin`, or it has fewer than `min_part_events` events (kappa is not meaningful
+  on so few).
+The null (`null.py`): `null_k` seeded alignments of permuted-content tabs and of circularly shifted audio,
+scored by the same pipeline. Audio-only kappa alone is selection-biased and accepts wrong-lane tabs and
+noise. Tempo is never a reason to refuse.
 """
 
 from __future__ import annotations
@@ -31,7 +34,14 @@ from t2.overrides.follow.events import (
 from t2.overrides.follow.features import Layer, audio_features_with_evidence, tab_features
 from t2.overrides.follow.match import Match, match_events
 from t2.overrides.follow.merge import MergeResult, merge_part
-from t2.overrides.follow.metrics import PartMetrics, part_metrics
+from t2.overrides.follow.metrics import (
+    NullStats,
+    PartMetrics,
+    audio_kappa,
+    null_stats,
+    part_metrics,
+)
+from t2.overrides.follow.null import null_kappas
 from t2.overrides.follow.settings import FollowSettings
 from t2.overrides.tab import TabRef
 from t2.schema.events import Track
@@ -60,13 +70,20 @@ class FollowResult:
     song_kappa: float
     accepted: bool
     reason: str
+    song_null: NullStats | None = None
 
 
 def decide(
-    kappas: dict[str, float], events: dict[str, int], s: FollowSettings
+    kappas: dict[str, float],
+    events: dict[str, int],
+    s: FollowSettings,
+    nulls: dict[str, NullStats] | None = None,
+    song_null: NullStats | None = None,
 ) -> tuple[bool, str, dict[str, tuple[bool, str]], float]:
     """(song accepted, reason, per-part (accepted, reason), song mean kappa) from each part's audio kappa
-    and event count. The rule only; no audio needed."""
+    and event count, and, when given, each part's and the song's `NullStats`. The rule only; no audio
+    needed. `nulls=None` is the old kappa-only rule."""
+    nulls = nulls or {}
     rated = [p for p in kappas if events[p] >= s.min_part_events]
     mean = float(np.mean([kappas[p] for p in rated])) if rated else 0.0
     per = {p: f"kappa {kappas[p]:.3f}" for p in kappas}
@@ -80,6 +97,12 @@ def decide(
             f"{s.min_kappa_song:.2f} over parts: {detail})"
         )
         return False, why, {p: (False, why) for p in kappas}, mean
+    if song_null is not None and song_null.excess < s.null_margin:
+        why = (
+            f"tab content does not beat chance alignments of this recording (mean kappa {mean:.3f}; "
+            f"null p95 {song_null.p95:.3f}, z {song_null.z:.1f}; needs +{s.null_margin:.2f} over p95)"
+        )
+        return False, why, {p: (False, why) for p in kappas}, mean
     out: dict[str, tuple[bool, str]] = {}
     for p, kp in kappas.items():
         if events[p] < s.min_part_events:
@@ -89,9 +112,20 @@ def decide(
                 False,
                 f"{per[p]} < {s.min_kappa_part:.2f}: this part does not follow the audio",
             )
+        elif p in nulls and nulls[p].excess < s.null_margin:
+            ns = nulls[p]
+            out[p] = (
+                False,
+                (
+                    f"{per[p]} does not beat its null (p95 {ns.p95:.3f}, z {ns.z:.1f}; needs "
+                    f"+{s.null_margin:.2f} over p95): this part does not follow the audio"
+                ),
+            )
         else:
-            out[p] = (True, per[p])
-    return True, f"mean kappa {mean:.3f} over {len(rated)} part(s)", out, mean
+            z = f", z {nulls[p].z:.1f}" if p in nulls else ""
+            out[p] = (True, per[p] + z)
+    z = f", song z {song_null.z:.1f}" if song_null is not None else ""
+    return True, f"mean kappa {mean:.3f} over {len(rated)} part(s){z}", out, mean
 
 
 def match_chunked(
@@ -141,6 +175,46 @@ def _stem_onsets(y: np.ndarray, sr: int) -> np.ndarray:
     from t2.overrides import align as align_mod
 
     return align_mod.audio_onsets(align_mod.onset_envelope(y, sr))
+
+
+def _attach_nulls(
+    usable, rated, events, aud, feats, shifted, warp, warp_parts, n_tab, metrics, s
+) -> NullStats | None:
+    """Run the null alignments, set `metrics[p].null` for every part, return the song-level NullStats
+    (real mean kappa over `rated` parts against the null's per-replicate means). The null reuses the
+    cached audio features and events; only the tab side and the matching are redone per replicate."""
+
+    def rewarp(perm):
+        layers = [
+            Layer(p, tab_features(perm[p], p, n_tab, s), feats[p][0], feats[p][1])
+            for p in warp_parts
+        ]
+        try:
+            return joint_warp(layers, s, coarse_only=s.null_coarse_only)
+        except ValueError:
+            return None
+
+    got = null_kappas(
+        usable,
+        events,
+        aud,
+        {p: feats[p][2] for p in usable},
+        warp,
+        rewarp,
+        lambda tab, a, w, ev, p: match_chunked(tab, a, w, ev, p, s),
+        lambda tab, a, m, ev, p: audio_kappa(tab, a, m, ev, p, s),
+        s,
+    )
+    for p in usable:
+        if got[p]:
+            metrics[p].null = null_stats(metrics[p].kappa, got[p], s)
+    if not rated or any(not got[p] for p in rated):
+        return None
+    real = float(np.mean([metrics[p].kappa for p in rated]))
+    kinds = set.intersection(*(set(got[p]) for p in rated))
+    # per kind, the mean over parts of each replicate (all parts share the replicates of a kind)
+    song = {k: np.mean([got[p][k] for p in rated], axis=0) for k in kinds}
+    return null_stats(real, song, s) if song else None
 
 
 def follow_tab(
@@ -215,8 +289,18 @@ def follow_tab(
             shifted[p], aud[p], matches[p], feats[p][2], p, s,
             detector=detected.get(p), sections=sections[p], warp=warp,
         )  # fmt: skip
+    song_null = None
+    if s.null_k > 0:
+        rated = [p for p in usable if metrics[p].events >= s.min_part_events]
+        song_null = _attach_nulls(
+            usable, rated, events, aud, feats, shifted, warp, warp_parts, n_tab, metrics, s
+        )
     ok, reason, per, mean = decide(
-        {p: metrics[p].kappa for p in usable}, {p: metrics[p].events for p in usable}, s
+        {p: metrics[p].kappa for p in usable},
+        {p: metrics[p].events for p in usable},
+        s,
+        {p: metrics[p].null for p in usable if metrics[p].null is not None},  # type: ignore[misc]
+        song_null,
     )
     for p in usable:
         acc, why = per[p]
@@ -226,4 +310,4 @@ def follow_tab(
                 detected.get(p), events[p], aud[p], matches[p], metrics[p], warp, s, part=p
             )
         parts[p] = res
-    return FollowResult(warp, parts, mean, ok, reason)
+    return FollowResult(warp, parts, mean, ok, reason, song_null)

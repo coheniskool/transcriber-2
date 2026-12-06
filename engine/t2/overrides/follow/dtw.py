@@ -148,7 +148,13 @@ def _coarse_path(layers, nt, na, s, cost_fn, shift) -> tuple[np.ndarray, float]:
     return path, float(cost[path[:, 0], path[:, 1]].mean())
 
 
-def joint_warp(layers: list[Layer], s: FollowSettings, *, cost_fn: CostFn | None = None) -> Warp:
+def joint_warp(
+    layers: list[Layer],
+    s: FollowSettings,
+    *,
+    cost_fn: CostFn | None = None,
+    coarse_only: bool = False,
+) -> Warp:
     """One warp for every part of a file. `layers` hold the tab and audio features of each part on
     their own frame grids (hop `s.hop` at `s.sr`); the tab grid starts at score time 0. The cost is the
     mean of the per-part costs, so a part whose own features say little (a silent stem) adds a flat
@@ -168,6 +174,12 @@ def joint_warp(layers: list[Layer], s: FollowSettings, *, cost_fn: CostFn | None
         path, c = _coarse_path(layers, nt, na, s, cost_fn, shift)
         if c < best_cost:
             best_path, best_cost, best_shift = path, c, shift
+    if coarse_only:
+        assert best_path is not None
+        k = s.coarse * s.hop / s.sr
+        return Warp(
+            tab_s=best_path[:, 0] * k, audio_s=best_path[:, 1] * k, transposition=best_shift
+        )
     # fine pass: band around the interpolated coarse path (coarse frame c = fine frame c * coarse)
     centre = np.interp(np.arange(nt) / s.coarse, best_path[:, 0], best_path[:, 1]) * s.coarse
     w = min(2 * int(s.band_s * s.sr / s.hop) + 1, na)
