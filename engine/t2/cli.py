@@ -20,6 +20,7 @@ from t2.data import ch_index
 from t2.emit import emit
 from t2.gate import batch as gate_batch
 from t2.overrides import cli as override_cli
+from t2.ratings import build as ratings_build
 from t2.separate import cli as separate_cli
 from t2.style import index as style_index
 from t2.tempo import cli as tempo_cli
@@ -118,6 +119,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     ch_index.register(sub)
     gate_batch.register(sub)
+    ratings_build.register(sub)
     schema_p = sub.add_parser("schema", help="analysis.json JSON Schema")
     schema_sub = schema_p.add_subparsers(dest="schema_command", required=True)
     export_p = schema_sub.add_parser("export", help="write the generated JSON Schema")
