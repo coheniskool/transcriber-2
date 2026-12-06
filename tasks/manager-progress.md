@@ -209,3 +209,5 @@ Dispatched R18b-build-a (a497f1c76506e94a3), build-b (acce70f517ec059b4), R18b-f
 R18b-fix merged (1339 pass). fix-3b pending build-d.
 build-a, build-b merged (1371 pass, ruff clean). Dispatching build-c.
 build-c merged (1389 pass). Dispatched build-d + fix-3b (one worker, two commits).
+Wake 22:39 Dec 5/6: build-d+fix-3b worker (a47a67e4e85303acd) still running; R12 awaiting Aaron.
+build-d + fix-3b merged (1410 pass). KAPPA CAVEAT: audio-only kappa accepts lane-permuted/noise tabs (0.57-0.59); xfail test records it; R18b-run must test selection-aware baseline or detector-agreement gate. Next: R18b-run (Haiku run, Sonnet report).
