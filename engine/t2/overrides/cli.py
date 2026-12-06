@@ -17,6 +17,7 @@ from pathlib import Path
 
 from t2.emit import emit
 from t2.overrides.apply import OverrideReport, OverrideSpec
+from t2.overrides.follow.settings import FollowSettings
 
 PARTS = ["drums", "guitar", "bass", "rhythm", "keys"]
 
@@ -42,6 +43,34 @@ def add_run_args(p: argparse.ArgumentParser) -> None:
         help="which track of a --tab file feeds PART when the file has several candidates; repeatable",
     )
     p.add_argument("--override-mode", choices=["replace", "check"], default="replace")
+    add_follow_args(p)
+
+
+def add_follow_args(p: argparse.ArgumentParser) -> None:
+    """Merge settings of the tempo-following tab aligner (R18b)."""
+    p.add_argument(
+        "--follow-audio-only",
+        choices=["drop", "keep"],
+        default="drop",
+        help="detector events the tab does not have, inside sections the tab covers: drop (default) "
+        "or keep them (they are flagged either way)",
+    )
+    p.add_argument(
+        "--follow-tab-only",
+        choices=["drop", "emit_flagged"],
+        default="drop",
+        help="tab events with no onset in the recording: drop (default) or emit at the predicted "
+        "time with confidence 0",
+    )
+
+
+def follow_settings(args: argparse.Namespace) -> FollowSettings | None:
+    """FollowSettings from the CLI flags; None when they are all at their defaults."""
+    ao = getattr(args, "follow_audio_only", "drop")
+    to = getattr(args, "follow_tab_only", "drop")
+    if ao == "drop" and to == "drop":
+        return None
+    return FollowSettings(audio_only=ao, tab_only=to)
 
 
 def specs_from_run_args(args: argparse.Namespace) -> list[OverrideSpec]:
@@ -58,7 +87,16 @@ def specs_from_run_args(args: argparse.Namespace) -> list[OverrideSpec]:
             track = int(item[2]) if item[2].isdigit() else item[2]
         if track is None:
             track = chosen.get(item[0])
-        specs.append(OverrideSpec(item[0], "tab", Path(item[1]), args.override_mode, track))
+        specs.append(
+            OverrideSpec(
+                item[0],
+                "tab",
+                Path(item[1]),
+                args.override_mode,
+                track,
+                follow=follow_settings(args),
+            )
+        )
     unused = set(chosen) - {s.part for s in specs if s.kind == "tab"}
     if unused:
         raise SystemExit(f"--track given for {sorted(unused)} but no --tab for that part")
@@ -77,6 +115,28 @@ def _parse_tracks(items: list[str]) -> dict[str, int | str]:
 
 def report_line(r: OverrideReport) -> dict:
     a = r.align
+    if (
+        r.source == "override.follow"
+    ):  # the tempo-following aligner: content measures, no ms criterion
+        return {
+            "part": r.part,
+            "mode": r.mode,
+            "applied": r.applied,
+            "source": r.source,
+            "reason": r.reason,
+            "audio": r.audio,
+            "kappa": a.get("kappa"),
+            "song_kappa": a.get("song_kappa"),
+            "placement": a.get("placement"),
+            "agreement": a.get("agreement"),
+            "sequence_agreement": a.get("sequence_agreement"),
+            "rhythm_ratio": a.get("rhythm_ratio"),
+            "section_coverage": a.get("section_coverage"),
+            "uncovered_sections": a.get("uncovered_sections"),
+            "audio_only_spans": a.get("audio_only_spans"),
+            "transposition": a.get("transposition"),
+            "f1_vs_reference": r.f1,
+        }
     return {
         "part": r.part,
         "mode": r.mode,
@@ -111,6 +171,7 @@ def _apply(args: argparse.Namespace) -> int:
         args.mode,
         track,
         max_lag_s=args.max_lag_ms / 1000.0,
+        follow=follow_settings(args) if args.tab else None,
     )
     reps = apply_overrides(af, args.analysis.parent, [spec], version=engine_version())
     for r in reps:
@@ -164,6 +225,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     )
     a.add_argument("--mode", choices=["replace", "check"], default="replace")
     a.add_argument("--max-lag-ms", type=float, default=1500.0)
+    add_follow_args(a)
     a.add_argument("--out", type=Path, default=None, help="default: overwrite --analysis")
     a.add_argument("--report", type=Path, default=None, help="write the alignment report as JSON")
     a.add_argument("--dry-run", action="store_true", help="report only, write nothing")
