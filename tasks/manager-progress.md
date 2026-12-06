@@ -220,3 +220,14 @@ Wake 11:39 Dec 6: R18b-run (a60cecc6894da73bf) running; R12 awaiting Aaron.
 R18b-run merged. R18b chain complete. Parked decisions (R18b-run.md): silent-lead-in start (rec yes), drop pitchless detector gems in covered spans + pitch->lane task, keep thresholds, single-part files need joint parts, drum coverage conservative. Remaining open: R12 ratings, R14 by-ear (3 rows), CP2 review.
 Added R18c row (silence-aware start) + boss notes to R18b-run.md and plan.md. Dispatching R18c.
 R18c merged. Regressions to tell boss: BD drum chart -0.028 (still accepted); GP g2 decoy now null-only refusal; GP bass alone flipped to accepted; trim tuned on 1 song.
+Wake 12:40 Dec 6: no workers running. Everything open is gated: R13 needs Aaron R12 ratings; R20t Aaron taps; R15/R22 need R13; S4a/S5/S7a and later are CP2-gated. Nothing to start. Nothing queued for 23:17.
+
+## END-OF-WINDOW SUMMARY (autonomy window ends Sun 2026-12-06 night; written 12:50)
+Merged into t2/build since Dec 4 (suite 1439 pass, 3 skip, ruff clean, nothing pushed, main untouched):
+- Tempo: R20, R21b-j (beat map, D4a, D6 reference-tempo, baseline, fold parity), R25 noise floor, R6 drum repair run (stems 0.897-0.900 vs mix 0.834-0.838 F1).
+- Style: S3 coverage + rhythm-as-bass.
+- R9 complete (parts B/C/D recorded); R12 rating sheet built (20 plays, F:\transcriber-2\ratings\r12\for-aaron); R14 + R14b real-release arm (19/24 rows qualify, provisional until R13 locks; old rows 1,2,6 not rescued by separated drums); R18 real MIDI findings.
+- R18b chain: design, build a-d, fix, fix-3b, null-based refusal rule, run, R18c silence-aware start. Both real MIDIs accepted (Black Dog kappa 0.520, Gallows Pole 0.575, null z ~23); all negatives refused.
+Waits on Aaron: R12 ratings (daytime, ~20 plays) before R13; by-ear checks (R14: Cancer Bats, Hyperdrive, Redemption; optional Gallows Pole 227-306 s tail and late drum entry); R20t tempo taps; CP2 review (3 analysis.json, ADR-009, R15, R22, R13); R18b-run decisions (drop pitchless gems in covered spans + pitch-to-lane task; thresholds; single-part files).
+Open CP2 items: tab interval agreement unmeasured (needs a pitch source); part-level accept/refuse margin thin (single-part files risky, re-confirm on more songs); D2 repeat signs untested; R21 thresholds dev-tuned, re-confirm on R13 locked set before R22; trim settings tuned on Stairway only; R12 selection bias (13/38 familiar) and R14 redraw bias in R13 limitations; library charts Viva/Bat Country/Pearl Jam refused (follow-aligner recall gap).
+Not started (gated): S4a, S5, S7a and later, Stage 3. Mode now: night-only; nothing queued for 23:17.

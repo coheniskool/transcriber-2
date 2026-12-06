@@ -1025,3 +1025,8 @@ Aaron's constraint (verbatim): "keep in mind, the midi or sheet music as written
 
 ### R13 limitations additions from R18b (boss 2026-12-06)
 Tab interval agreement unmeasured (needs pitched source, CP2); part-level accept/refuse gap thin (0.008 excess, 0.07 kappa), single-part files risky, re-confirm on more songs; Gallows Pole tail and late drum entry on Aaron's optional by-ear list.
+
+### R13 limitations additions from R18c (boss 2026-12-06)
+- Gallows Pole g2 is a second steel guitar, not a true decoy; scoring like the real part is expected; it is refused only by the null margin.
+- Library charts against their own stems are refused for Viva la Vida, Bat Country and Pearl Jam: a recall gap for the follow aligner.
+- The Black Dog drum chart control moved -0.028 with the silence trim (still accepted).
