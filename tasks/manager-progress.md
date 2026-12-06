@@ -202,3 +202,4 @@ Wake 17:53 Dec 5: boss: R14 limited to input prep (fetch 8, length+alignment, qu
 Wake 17:58 Dec 5: R18 merged+ticked (docs only, no code change). MISTAKE: sent R14 limit msg to R18 worker by id mix-up; re-sent to correct R14 worker a19d6c69ca1b9030a. R18 findings: aligner refuses both MIDIs (no tempo-aware alignment in reference path), track picking correct except tie-guitar; reported defects: pad-voice keys pick, mandolin counts as guitar, Black Dog bass chart near-threshold refusal (ncc 0.241 vs 0.25).
 R12 merged (1316 pass, ruff clean). Awaiting Aaron ratings (daytime). Boss calls: rubric-v1-4pad label, 5-lane charts confound, bias.
 Boss rulings on R12/R13 recorded in plan.md. R18b not started pending boss relay.
+R14 merged (1325 pass): 1/8 rows qualify, AC9 not met (Aaron decision: choose charts with official-release audio). R18b approved; rows added; dispatching R18b-design (Opus high).

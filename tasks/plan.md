@@ -1012,3 +1012,13 @@ The nine open Opus tasks became 10 design sub-tasks (T10a, T13a, S2a, S4a, S4d, 
 - Five-lane charts: split on `five_lane` in R13; report gate agreement with and without the 6 five-lane plays. If Aaron writes `kit` on a play, exclude that play's Playability and Kit-mapping from calibration; Sync and Completeness still count.
 - Selection bias toward Aaron's own picks goes in R13 limitations; no other action.
 - R18b (tempo-following alignment for user tabs): NOT started; waiting on Aaron's answer relayed by boss (now vs at CP2).
+
+### R18b: tempo-following alignment of user tabs (Aaron-approved 2026-12-05)
+Aaron's constraint (verbatim): "keep in mind, the midi or sheet music as written wont ever really match the studio recording timing exactly. The expression of music as played technically can be captured and written, but it is simply not done. It is up to the artist to extend or shorten notes by feel and emotion. So the sheet music or midi will be good for measuring intervals and baseline comparasins, but we shouldnt try to draw tempo comparisons for the entire song or match notes based on strict timing"
+- A tab supplies content only: which notes, order, pitch/interval, local rhythm ratios within a phrase. Never absolute timing.
+- Timing comes from audio: detected onsets and the R21 beat map. Notes are placed on audio onsets, never moved onto the tab grid.
+- Alignment: tolerant, local, monotonic sequence alignment (DTW or HMM over tab events vs audio onset/chroma), no global tempo fit. Do not reject a file for constant-vs-varying tempo.
+- Metrics: sequence agreement (order, pitch/lane after warping), interval agreement, section coverage. Timing error diagnostic only; no whole-song tempo comparison or strict-ms note matching as quality measures.
+- Refusal rule only for a genuinely different song/arrangement (design decides).
+- Test on Black Dog, Gallows Pole + synthetic rubato/stretch. Dev data only. Stops at CP2.
+- Split: R18b-design (Opus high), R18b-build + R18b-fix (Sonnet medium, parallel after design), R18b-run (Haiku run).

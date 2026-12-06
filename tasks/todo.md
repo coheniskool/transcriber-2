@@ -61,10 +61,16 @@ Lettered rows are sub-tasks of one task (split 2026-11-11, `~/.claude/rules/opus
 - [x] W3 R27 Vocals, keys, sustain readers + metrics · R4 · Sonnet 5.5 / medium · M (v5, A2; parallel to R5)
 - [x] W4 R6 Drum repair run + Kings and Queens tempo rerun (SCORED 2026-12-03, report merged: stems arm 0.900 mean F1 on 5 songs vs mix 0.834; controls pass; drift_check_weak list empty. FINDING: song.opus for Foolin' and K\&Q is a lone backing track, not the mix; their mix arms rerun via nightq 1203-f892 (`r6_run.py --mix-fix`), tick R6 when that is scored and R6.md updated) · R1 R5 R16b-verify · Haiku 5.5 / low · S (DONE 2026-12-04: all 7 songs both arms scored; stems 0.897 vs mix 0.838 eval-v2 F1@50; tasks/findings/R6.md)
 - [x] W4 R10 Gate metrics design · R9 · Opus 5.5 / high · S
-- [x] W4 R12 Rating sheet; Aaron rates ~20 songs · R9 · Sonnet 5.5 / medium · S + Aaron (BUILT 2026-12-05: folder F:	ranscriber-2atings12or-aaron, 20 plays; AWAITING Aaron ratings; tasks/findings/R12.md)
-- [ ] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S
+- [x] W4 R12 Rating sheet; Aaron rates ~20 songs · R9 · Sonnet 5.5 / medium · S + Aaron (BUILT 2026-12-05: folder F:	ranscriber-2
+atings
+12or-aaron, 20 plays; AWAITING Aaron ratings; tasks/findings/R12.md)
+- [x] W4 R14 Real-release arm (≥5 songs) · R5 + Aaron's audio · Sonnet 5.5 / medium · S (INPUT PREP DONE 2026-12-05: only 1 of 8 official uploads qualifies (Cancer Bats, offset -7.359 s); AC9 needs 5, NOT MET; no scoring run; Aaron decision: pick charts whose audio is the official release; tasks/findings/R14.md)
 - [x] W5 R25 Noise floor (may run on R6 Set 1 as "provisional: Set 1, re-baseline on R13 dev set") (5 repeats via nightq) + regression baseline · R5 R24 dev set · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S (v5, A2; ≈6–10 GPU h) (DONE 2026-12-04, provisional Set 1 baseline: 5 repeats identical for drums/guitar/bass so noise floor = 0; separation noise not measured; tasks/findings/R25.md)
 - [x] W4 R18 Real tab/MIDI files (also report the sparse-part drift statistic per file; recalibrate the 10 ms threshold when R18 or R13 adds sparse cases) · R16 R16b R17 + Aaron's files · Sonnet 5.5 / medium · S (DONE 2026-12-05: 2 real MIDIs (Black Dog, Gallows Pole) all parts refused by aligner (tab/recording tempo mismatch), track picking OK; D2 repeat signs UNTESTED GAP; tasks/findings/R18.md)
+- [ ] W4 R18b-design Tempo-following alignment of user tabs/MIDI (content-only, audio supplies timing; DTW/HMM, no global tempo fit; metrics; refusal rule; merge into detector output) · R18 R21 · Opus 5.5 / high · S (Aaron-approved 2026-12-05 with constraint, see plan.md R18b)
+- [ ] W4 R18b-build Implement aligner + merge per R18b-design; synthetic rubato/stretch tests · R18b-design · Sonnet 5.5 / medium · M
+- [ ] W4 R18b-fix Fold in R18 defects: pad-voice keys pick, mandolin counted as guitar, tie-guitar case, Black Dog bass near-threshold refusal · R18b-design · Sonnet 5.5 / medium · S (parallel to R18b-build)
+- [ ] W4 R18b-run Run on Black Dog + Gallows Pole and synthetic cases; record sequence/interval/section metrics · R18b-build R18b-fix · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S
 - [x] W5 R11 Gate implementation + mutation tests · R10 R7 R8 · Sonnet 5.5 / medium · M
 - [x] W5 R20 Tempo design (D1/D3, D4 conditional, D6 design + measurement, drum re-snap) · R19 R6 · Opus 5.5 / high · M (DONE 2026-12-03, tasks/findings/R20.md; R21b-R21h rows proposed in §7, awaiting boss ruling before added)
 - [ ] W6 R13 Calibrate gate, freeze dev + locked sets · R11 R12 · Opus 5.5 / high · S
