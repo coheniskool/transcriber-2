@@ -208,3 +208,4 @@ R18b-design merged (1325 pass). Build-a/b/fix parallel; c, d, run follow. Open Q
 Dispatched R18b-build-a (a497f1c76506e94a3), build-b (acce70f517ec059b4), R18b-fix (a2940af85b2628352), all Sonnet medium, parallel. Next: build-c after a+b; build-d after c; fix-3b + run after d. Parked for Aaron/boss: design open Qs (new aligner for tabs default yes; drop detector notes in covered sections recommended; pitch->fret-lane mapping own task?; repeat handling; 0.30 kappa dev-tuned).
 R18b-fix merged (1339 pass). fix-3b pending build-d.
 build-a, build-b merged (1371 pass, ruff clean). Dispatching build-c.
+build-c merged (1389 pass). Dispatched build-d + fix-3b (one worker, two commits).
