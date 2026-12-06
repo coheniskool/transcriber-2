@@ -1,0 +1,1445 @@
+{
+ "seed": 20261204,
+ "results": [
+  {
+   "id": "Songs/Snow Patrol - Take Back the City",
+   "n_chart": 776,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.8558786346396966,
+    "precision": 0.8440721649484536,
+    "f1": 0.8499344007467485,
+    "sync_pairs": 656,
+    "lag_ms": 20.743718820835255,
+    "n_audio": 791,
+    "centroid_hz": 467.9511660689344
+   },
+   "guitar": {
+    "recall": 0.5134730538922155,
+    "precision": 0.43427835051546393,
+    "f1": 0.47056692259467026,
+    "sync_pairs": 313,
+    "lag_ms": 28.57996031744392,
+    "n_audio": 668,
+    "centroid_hz": 2527.5462789264607
+   }
+  },
+  {
+   "id": "Songs/Sugarland - It Happens",
+   "n_chart": 505,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.6113924050632912,
+    "precision": 0.8732673267326733,
+    "f1": 0.7192341783371743,
+    "sync_pairs": 312,
+    "lag_ms": 35.36365306117517,
+    "n_audio": 790,
+    "centroid_hz": 327.19948232625154
+   },
+   "guitar": {
+    "recall": 0.5117370892018779,
+    "precision": 0.4297029702970297,
+    "f1": 0.46714593249461805,
+    "sync_pairs": 188,
+    "lag_ms": 28.5641405895376,
+    "n_audio": 426,
+    "centroid_hz": 2496.331403360386
+   }
+  },
+  {
+   "id": "Songs/Killswitch Engage - The End of Heartache (2x Bass Pedal Expert+)",
+   "n_chart": 1007,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9292543021032504,
+    "precision": 0.47964250248262164,
+    "f1": 0.632707601369791,
+    "sync_pairs": 314,
+    "lag_ms": 11.825141723349475,
+    "n_audio": 523,
+    "centroid_hz": 590.7677452010388
+   },
+   "guitar": {
+    "recall": 0.2727272727272727,
+    "precision": 0.03574975173783516,
+    "f1": 0.06321334503950835,
+    "sync_pairs": 30,
+    "lag_ms": -99.01334240360882,
+    "n_audio": 132,
+    "centroid_hz": 2477.8946841081906
+   }
+  },
+  {
+   "id": "Songs/Johnny Cash - Five Feet High and Rising",
+   "n_chart": 147,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.5125628140703518,
+    "precision": 1.0,
+    "f1": 0.6777408637873754,
+    "sync_pairs": 137,
+    "lag_ms": 14.33787755102145,
+    "n_audio": 398,
+    "centroid_hz": 265.31560465702086
+   },
+   "guitar": {
+    "recall": 0.5270758122743683,
+    "precision": 0.9931972789115646,
+    "f1": 0.6886792452830189,
+    "sync_pairs": 136,
+    "lag_ms": 22.399850340143246,
+    "n_audio": 277,
+    "centroid_hz": 1682.7634561911643
+   }
+  },
+  {
+   "id": "Songs/Stevie Ray Vaughan and Double Trouble - Texas Flood",
+   "n_chart": 746,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9044502617801047,
+    "precision": 0.8806970509383378,
+    "f1": 0.8924156259767217,
+    "sync_pairs": 457,
+    "lag_ms": 18.579520408252392,
+    "n_audio": 764,
+    "centroid_hz": 378.1319708197145
+   },
+   "guitar": {
+    "recall": 0.48134328358208955,
+    "precision": 0.47989276139410186,
+    "f1": 0.48061692805628115,
+    "sync_pairs": 179,
+    "lag_ms": 19.90267573711435,
+    "n_audio": 804,
+    "centroid_hz": 2475.097125053101
+   }
+  },
+  {
+   "id": "Songs/Marcy Playground - Sex and Candy",
+   "n_chart": 248,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.6513157894736842,
+    "precision": 0.9435483870967742,
+    "f1": 0.7706586826347306,
+    "sync_pairs": 155,
+    "lag_ms": 2.5443900226775895,
+    "n_audio": 456,
+    "centroid_hz": 336.0044501527306
+   },
+   "guitar": {
+    "recall": 0.4107485604606526,
+    "precision": 0.8548387096774194,
+    "f1": 0.5548787945500355,
+    "sync_pairs": 137,
+    "lag_ms": 20.371000000004358,
+    "n_audio": 521,
+    "centroid_hz": 1425.4420537768178
+   }
+  },
+  {
+   "id": "Songs/Pearl Jam - Once",
+   "n_chart": 736,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.927652733118971,
+    "precision": 0.7296195652173914,
+    "f1": 0.8168043169374418,
+    "sync_pairs": 337,
+    "lag_ms": 18.689306122467997,
+    "n_audio": 622,
+    "centroid_hz": 571.919553679049
+   },
+   "guitar": {
+    "recall": 0.7183098591549296,
+    "precision": 0.20516304347826086,
+    "f1": 0.31916613133845867,
+    "sync_pairs": 120,
+    "lag_ms": 14.04956774376842,
+    "n_audio": 213,
+    "centroid_hz": 2526.6437224797974
+   }
+  },
+  {
+   "id": "Songs/The Bee Gees - Night Fever",
+   "n_chart": 370,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.6,
+    "precision": 1.0,
+    "f1": 0.7499999999999999,
+    "sync_pairs": 316,
+    "lag_ms": -5.843204308376926,
+    "n_audio": 855,
+    "centroid_hz": 256.7362679610991
+   },
+   "guitar": {
+    "recall": 0.30785123966942146,
+    "precision": 0.3918918918918919,
+    "f1": 0.34482483441066153,
+    "sync_pairs": 92,
+    "lag_ms": 21.64397505669058,
+    "n_audio": 484,
+    "centroid_hz": 1260.3745698385499
+   }
+  },
+  {
+   "id": "Songs/Queens of the Stone Age - No One Knows",
+   "n_chart": 1036,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9775609756097561,
+    "precision": 0.8745173745173745,
+    "f1": 0.9231726700570798,
+    "sync_pairs": 664,
+    "lag_ms": 13.370311791393252,
+    "n_audio": 1025,
+    "centroid_hz": 604.6118829559357
+   },
+   "guitar": {
+    "recall": 0.9190647482014388,
+    "precision": 0.44787644787644787,
+    "f1": 0.6022606619421372,
+    "sync_pairs": 387,
+    "lag_ms": 18.112916099767062,
+    "n_audio": 556,
+    "centroid_hz": 1763.9470346908943
+   }
+  },
+  {
+   "id": "Songs/The Black Keys - Lonely Boy",
+   "n_chart": 276,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9705882352941176,
+    "precision": 0.5978260869565217,
+    "f1": 0.7399103139013453,
+    "sync_pairs": 103,
+    "lag_ms": -6.564544217688706,
+    "n_audio": 170,
+    "centroid_hz": 204.59985855619811
+   },
+   "guitar": {
+    "recall": 0.2222222222222222,
+    "precision": 0.09782608695652174,
+    "f1": 0.13584905660377358,
+    "sync_pairs": 18,
+    "lag_ms": 188.0626258503284,
+    "n_audio": 126,
+    "centroid_hz": 2050.873851918405
+   }
+  },
+  {
+   "id": "Songs/The Chemical Brothers - Let Forever Be",
+   "n_chart": 903,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.6768759571209801,
+    "precision": 0.4894795127353267,
+    "f1": 0.5681233933161954,
+    "sync_pairs": 436,
+    "lag_ms": 28.782190476206893,
+    "n_audio": 653,
+    "centroid_hz": 248.9998735441316
+   },
+   "guitar": {
+    "recall": 0.09090909090909091,
+    "precision": 0.004429678848283499,
+    "f1": 0.008447729672650475,
+    "sync_pairs": 4,
+    "lag_ms": -219.84028117911691,
+    "n_audio": 44,
+    "centroid_hz": 1974.0481541542322
+   }
+  },
+  {
+   "id": "Songs/Megadeth - Holy Wars__ The Punishment Due (2x Bass Pedal Expert+)",
+   "n_chart": 2093,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9813302217036173,
+    "precision": 0.8103201146679407,
+    "f1": 0.8876638500662013,
+    "sync_pairs": 1497,
+    "lag_ms": 19.10117800457556,
+    "n_audio": 1714,
+    "centroid_hz": 1158.3439393090566
+   },
+   "guitar": {
+    "recall": 0.6540178571428571,
+    "precision": 0.29001433349259437,
+    "f1": 0.4018391635646786,
+    "sync_pairs": 432,
+    "lag_ms": 18.865543650808725,
+    "n_audio": 896,
+    "centroid_hz": 2498.3848077654015
+   }
+  },
+  {
+   "id": "Songs/Nickelback - Figured You Out",
+   "n_chart": 739,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9723684210526315,
+    "precision": 0.9905277401894452,
+    "f1": 0.981364082068791,
+    "sync_pairs": 584,
+    "lag_ms": 3.450332483005525,
+    "n_audio": 760,
+    "centroid_hz": 575.3393090306444
+   },
+   "guitar": {
+    "recall": 0.8995633187772926,
+    "precision": 0.2787550744248985,
+    "f1": 0.4256198347107438,
+    "sync_pairs": 152,
+    "lag_ms": 28.135237528360335,
+    "n_audio": 229,
+    "centroid_hz": 2014.0449956405353
+   }
+  },
+  {
+   "id": "Songs/Lady Antebellum - Perfect Day (RB3 version)",
+   "n_chart": 559,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.8946188340807175,
+    "precision": 0.6779964221824687,
+    "f1": 0.771388127271568,
+    "sync_pairs": 286,
+    "lag_ms": 46.70123185940156,
+    "n_audio": 446,
+    "centroid_hz": 639.6170165876955
+   },
+   "guitar": {
+    "recall": 0.5862068965517241,
+    "precision": 0.5152057245080501,
+    "f1": 0.5484178101372166,
+    "sync_pairs": 247,
+    "lag_ms": 32.254401927417575,
+    "n_audio": 493,
+    "centroid_hz": 2176.127758579992
+   }
+  },
+  {
+   "id": "Songs/Jonathan Coulton - Re Your Brains",
+   "n_chart": 409,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.8327205882352942,
+    "precision": 0.9902200488997555,
+    "f1": 0.9046664546335402,
+    "sync_pairs": 342,
+    "lag_ms": 31.94444444443434,
+    "n_audio": 544,
+    "centroid_hz": 544.3289729217499
+   },
+   "guitar": {
+    "recall": 0.5158045977011494,
+    "precision": 0.8312958435207825,
+    "f1": 0.6366061579624013,
+    "sync_pairs": 290,
+    "lag_ms": 21.507936507937586,
+    "n_audio": 696,
+    "centroid_hz": 1563.347048795726
+   }
+  },
+  {
+   "id": "Songs/Florence + the Machine - Dog Days Are Over",
+   "n_chart": 50,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.5,
+    "precision": 0.96,
+    "f1": 0.6575342465753424,
+    "sync_pairs": 34,
+    "lag_ms": 7.968612244880546,
+    "n_audio": 106,
+    "centroid_hz": 307.7531467766348
+   },
+   "guitar": {
+    "recall": 0.038817005545286505,
+    "precision": 0.42,
+    "f1": 0.07106598984771574,
+    "sync_pairs": 14,
+    "lag_ms": 9.061931972794923,
+    "n_audio": 541,
+    "centroid_hz": 1647.2448735920239
+   }
+  },
+  {
+   "id": "Songs/Little Fish - Darling Dear",
+   "n_chart": 775,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.925531914893617,
+    "precision": 0.8619354838709677,
+    "f1": 0.8926023483876913,
+    "sync_pairs": 452,
+    "lag_ms": 25.828528344632673,
+    "n_audio": 752,
+    "centroid_hz": 312.0693825686118
+   },
+   "guitar": {
+    "recall": 0.6517006802721088,
+    "precision": 0.6154838709677419,
+    "f1": 0.6330747277714666,
+    "sync_pairs": 280,
+    "lag_ms": 235.48357142847465,
+    "n_audio": 735,
+    "centroid_hz": 1334.2456991788738
+   }
+  },
+  {
+   "id": "Songs/Soundgarden - Burden in My Hand",
+   "n_chart": 584,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.8160919540229885,
+    "precision": 0.7791095890410958,
+    "f1": 0.79717208108675,
+    "sync_pairs": 266,
+    "lag_ms": 14.569364229028992,
+    "n_audio": 609,
+    "centroid_hz": 318.07354389666375
+   },
+   "guitar": {
+    "recall": 0.4464555052790347,
+    "precision": 0.5068493150684932,
+    "f1": 0.47473937449879716,
+    "sync_pairs": 254,
+    "lag_ms": 31.625380385477797,
+    "n_audio": 663,
+    "centroid_hz": 2056.0463999129533
+   }
+  },
+  {
+   "id": "Songs/The Bangles - Walk Like an Egyptian",
+   "n_chart": 662,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9654218533886584,
+    "precision": 0.9773413897280967,
+    "f1": 0.971345056282848,
+    "sync_pairs": 593,
+    "lag_ms": 19.201742630388097,
+    "n_audio": 723,
+    "centroid_hz": 543.2615313903162
+   },
+   "guitar": {
+    "recall": 0.5979899497487438,
+    "precision": 0.6283987915407855,
+    "f1": 0.6128173704212624,
+    "sync_pairs": 292,
+    "lag_ms": 30.170670634927177,
+    "n_audio": 796,
+    "centroid_hz": 1630.2000453828161
+   }
+  },
+  {
+   "id": "Songs/Deftones - Cherry Waves",
+   "n_chart": 848,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9042145593869731,
+    "precision": 0.8125,
+    "f1": 0.8559073789928859,
+    "sync_pairs": 437,
+    "lag_ms": 23.916222222226224,
+    "n_audio": 783,
+    "centroid_hz": 413.8681100362183
+   },
+   "guitar": {
+    "recall": 0.13367609254498714,
+    "precision": 0.06485849056603774,
+    "f1": 0.08734024522453467,
+    "sync_pairs": 13,
+    "lag_ms": 246.44920748298915,
+    "n_audio": 389,
+    "centroid_hz": 2278.249246062847
+   }
+  },
+  {
+   "id": "Songs/Pantera - (Reprise) Sandblasted Skin (2x Bass Pedal Expert+)",
+   "n_chart": 691,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.7876312718786465,
+    "precision": 0.9319826338639653,
+    "f1": 0.8537482336328097,
+    "sync_pairs": 451,
+    "lag_ms": 28.879462585038596,
+    "n_audio": 857,
+    "centroid_hz": 1000.1878139349183
+   },
+   "guitar": {
+    "recall": 0.8207547169811321,
+    "precision": 0.12590448625180897,
+    "f1": 0.21831869510664995,
+    "sync_pairs": 67,
+    "lag_ms": 8.411757369614747,
+    "n_audio": 106,
+    "centroid_hz": 2850.2041935165435
+   }
+  },
+  {
+   "id": "Songs/Atreyu - Coffin Nails",
+   "n_chart": 821,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9252925292529253,
+    "precision": 0.9829476248477467,
+    "f1": 0.9532490886579932,
+    "sync_pairs": 735,
+    "lag_ms": 27.343362811848237,
+    "n_audio": 1111,
+    "centroid_hz": 619.0978683201637
+   },
+   "guitar": {
+    "recall": 0.9009009009009009,
+    "precision": 0.11327649208282582,
+    "f1": 0.20124860694848684,
+    "sync_pairs": 73,
+    "lag_ms": 0.7619024943181785,
+    "n_audio": 111,
+    "centroid_hz": 2464.0199780271973
+   }
+  },
+  {
+   "id": "Songs/Coldplay - Clocks",
+   "n_chart": 1101,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9630266552020637,
+    "precision": 0.989100817438692,
+    "f1": 0.975889602728727,
+    "sync_pairs": 694,
+    "lag_ms": 244.0931428571247,
+    "n_audio": 1163,
+    "centroid_hz": 395.61028205207685
+   },
+   "guitar": {
+    "recall": 0.8167808219178082,
+    "precision": 0.4323342415985468,
+    "f1": 0.5653959791374331,
+    "sync_pairs": 383,
+    "lag_ms": -213.11989569161227,
+    "n_audio": 584,
+    "centroid_hz": 1385.8936414644804
+   }
+  },
+  {
+   "id": "Songs/Children of Bodom - Are You Dead Yet (2x Bass Pedal Expert+)",
+   "n_chart": 907,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9296875,
+    "precision": 0.13230429988974643,
+    "f1": 0.23164332119422842,
+    "sync_pairs": 84,
+    "lag_ms": 9.946113378674681,
+    "n_audio": 128,
+    "centroid_hz": 1416.8118216579385
+   },
+   "guitar": {
+    "recall": 0.47346938775510206,
+    "precision": 0.2613009922822492,
+    "f1": 0.3367528800749646,
+    "sync_pairs": 203,
+    "lag_ms": -139.30558730159248,
+    "n_audio": 490,
+    "centroid_hz": 2686.577055579555
+   }
+  },
+  {
+   "id": "Songs/Rob Zombie - Living Dead Girl",
+   "n_chart": 175,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.6107784431137725,
+    "precision": 0.56,
+    "f1": 0.5842880523731587,
+    "sync_pairs": 51,
+    "lag_ms": -28.990588435370057,
+    "n_audio": 167,
+    "centroid_hz": 1746.5453250203393
+   },
+   "guitar": {
+    "recall": 0.5454545454545454,
+    "precision": 0.13714285714285715,
+    "f1": 0.21917808219178084,
+    "sync_pairs": 19,
+    "lag_ms": 20.714956916094707,
+    "n_audio": 44,
+    "centroid_hz": 3049.4724478506305
+   }
+  },
+  {
+   "id": "Songs/Dwight Yoakam - Intentional Heartache (RB3 version)",
+   "n_chart": 709,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.8289054197662061,
+    "precision": 0.9520451339915373,
+    "f1": 0.886218171259768,
+    "sync_pairs": 595,
+    "lag_ms": 28.953664399068657,
+    "n_audio": 941,
+    "centroid_hz": 206.7912408504232
+   },
+   "guitar": {
+    "recall": 0.5938037865748709,
+    "precision": 0.4710860366713681,
+    "f1": 0.5253739237083931,
+    "sync_pairs": 290,
+    "lag_ms": 37.03178231291915,
+    "n_audio": 581,
+    "centroid_hz": 1963.180439597869
+   }
+  },
+  {
+   "id": "Songs/Grateful Dead - Fire on the Mountain",
+   "n_chart": 701,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.749800796812749,
+    "precision": 0.9942938659058488,
+    "f1": 0.854910400058395,
+    "sync_pairs": 625,
+    "lag_ms": 11.630666666746947,
+    "n_audio": 1255,
+    "centroid_hz": 468.1190323766999
+   },
+   "guitar": {
+    "recall": 0.6174183514774495,
+    "precision": 0.5592011412268189,
+    "f1": 0.5868695001253882,
+    "sync_pairs": 279,
+    "lag_ms": 210.46282086167878,
+    "n_audio": 643,
+    "centroid_hz": 1698.5181186787665
+   }
+  },
+  {
+   "id": "Songs/Linkin Park - Blackout",
+   "n_chart": 9,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.0032679738562091504,
+    "precision": 0.1111111111111111,
+    "f1": 0.006349206349206349,
+    "sync_pairs": 1,
+    "lag_ms": 14.349206349208998,
+    "n_audio": 306,
+    "centroid_hz": 909.4254246265414
+   },
+   "guitar": {
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "sync_pairs": 0,
+    "lag_ms": NaN,
+    "n_audio": 444,
+    "centroid_hz": 1844.1814740127568
+   }
+  },
+  {
+   "id": "Songs/Sum 41 - Still Waiting",
+   "n_chart": 825,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9984447900466563,
+    "precision": 0.776969696969697,
+    "f1": 0.8738932250882075,
+    "sync_pairs": 538,
+    "lag_ms": 29.802721088394435,
+    "n_audio": 643,
+    "centroid_hz": 454.31618525644
+   },
+   "guitar": {
+    "recall": 0.7762938230383973,
+    "precision": 0.5587878787878788,
+    "f1": 0.6498232701390194,
+    "sync_pairs": 403,
+    "lag_ms": 164.15358503394373,
+    "n_audio": 599,
+    "centroid_hz": 2255.4870002069215
+   }
+  },
+  {
+   "id": "Songs/Foreigner - Jukebox Hero",
+   "n_chart": 684,
+   "kind": "affected",
+   "tier": 1,
+   "rhythm": {
+    "recall": 0.9716535433070866,
+    "precision": 0.8874269005847953,
+    "f1": 0.927632255196149,
+    "sync_pairs": 493,
+    "lag_ms": 26.637188208582074,
+    "n_audio": 635,
+    "centroid_hz": 599.6782139974795
+   },
+   "guitar": {
+    "recall": 0.5698630136986301,
+    "precision": 0.2997076023391813,
+    "f1": 0.392819799444488,
+    "sync_pairs": 143,
+    "lag_ms": 28.213151927431568,
+    "n_audio": 365,
+    "centroid_hz": 2135.0233200304774
+   }
+  },
+  {
+   "id": "Songs/Silversun Pickups - There's No Secrets This Year (Neversoft)",
+   "n_chart": 699,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.8704663212435233,
+    "precision": 0.6924177396280401,
+    "f1": 0.7713001081368216,
+    "sync_pairs": 398,
+    "lag_ms": 38.53741496611818,
+    "n_audio": 579,
+    "centroid_hz": 505.9386893007959
+   },
+   "guitar": {
+    "recall": 0.5045662100456622,
+    "precision": 0.31616595135908443,
+    "f1": 0.3887423043095867,
+    "sync_pairs": 216,
+    "lag_ms": 32.174036281151785,
+    "n_audio": 438,
+    "centroid_hz": 2256.92512875121
+   }
+  },
+  {
+   "id": "Songs/Rush - 2112 Pt. 3 - Discovery",
+   "n_chart": 2,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": NaN,
+    "precision": NaN,
+    "f1": 0.0,
+    "sync_pairs": 0,
+    "lag_ms": NaN,
+    "n_audio": 0,
+    "centroid_hz": 0.0
+   },
+   "guitar": {
+    "recall": 0.0019157088122605363,
+    "precision": 0.5,
+    "f1": 0.003816793893129771,
+    "sync_pairs": 1,
+    "lag_ms": -249.68480725618747,
+    "n_audio": 522,
+    "centroid_hz": 1426.1919709760014
+   }
+  },
+  {
+   "id": "Songs/Metallica - All Nightmare Long",
+   "n_chart": 2466,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.9055072463768116,
+    "precision": 0.6654501216545012,
+    "f1": 0.7671371859258131,
+    "sync_pairs": 1216,
+    "lag_ms": 26.845464852627288,
+    "n_audio": 1725,
+    "centroid_hz": 1294.8524510512837
+   },
+   "guitar": {
+    "recall": 0.7862318840579711,
+    "precision": 0.1792376317923763,
+    "f1": 0.2919249932279635,
+    "sync_pairs": 356,
+    "lag_ms": 24.915532879646207,
+    "n_audio": 552,
+    "centroid_hz": 2516.003196345213
+   }
+  },
+  {
+   "id": "Songs/The Vines - Get Free (Neversoft)",
+   "n_chart": 442,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.8705179282868526,
+    "precision": 0.8733031674208145,
+    "f1": 0.8719083235554084,
+    "sync_pairs": 220,
+    "lag_ms": 239.43990929705805,
+    "n_audio": 502,
+    "centroid_hz": 561.4233973751193
+   },
+   "guitar": {
+    "recall": 0.7569721115537849,
+    "precision": 0.3552036199095023,
+    "f1": 0.4835193334792157,
+    "sync_pairs": 138,
+    "lag_ms": 35.994331065772656,
+    "n_audio": 251,
+    "centroid_hz": 2332.5233908343107
+   }
+  },
+  {
+   "id": "Songs/Foreigner - Double Vision",
+   "n_chart": 706,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.9821109123434705,
+    "precision": 0.7776203966005666,
+    "f1": 0.8679841897233201,
+    "sync_pairs": 450,
+    "lag_ms": 34.188208616811266,
+    "n_audio": 559,
+    "centroid_hz": 251.82431187692032
+   },
+   "guitar": {
+    "recall": 0.7602427921092565,
+    "precision": 0.6473087818696884,
+    "f1": 0.6992451925499603,
+    "sync_pairs": 428,
+    "lag_ms": 31.31632653068195,
+    "n_audio": 659,
+    "centroid_hz": 1786.4096035795976
+   }
+  },
+  {
+   "id": "Songs/Taylor Swift - Love Story",
+   "n_chart": 408,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.826879271070615,
+    "precision": 0.8700980392156863,
+    "f1": 0.8479383054393994,
+    "sync_pairs": 254,
+    "lag_ms": 46.65646258501255,
+    "n_audio": 439,
+    "centroid_hz": 205.5475975398267
+   },
+   "guitar": {
+    "recall": 0.23626373626373626,
+    "precision": 0.1053921568627451,
+    "f1": 0.14576271186440676,
+    "sync_pairs": 32,
+    "lag_ms": -226.22675736946718,
+    "n_audio": 182,
+    "centroid_hz": 1805.9855205080355
+   }
+  },
+  {
+   "id": "Songs/Dire Straits - Money for Nothing",
+   "n_chart": 840,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.7541899441340782,
+    "precision": 0.9166666666666666,
+    "f1": 0.8275285594873225,
+    "sync_pairs": 705,
+    "lag_ms": 17.024943310900653,
+    "n_audio": 1074,
+    "centroid_hz": 282.0808495605737
+   },
+   "guitar": {
+    "recall": 0.5559748427672956,
+    "precision": 0.525,
+    "f1": 0.5400436363636363,
+    "sync_pairs": 345,
+    "lag_ms": 22.861678004858277,
+    "n_audio": 795,
+    "centroid_hz": 1896.6375625293997
+   }
+  },
+  {
+   "id": "Songs/Linkin Park - Bleed It Out",
+   "n_chart": 415,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.8758314855875832,
+    "precision": 0.9228915662650602,
+    "f1": 0.8987459083105109,
+    "sync_pairs": 328,
+    "lag_ms": -196.62188208619824,
+    "n_audio": 451,
+    "centroid_hz": 845.037636722404
+   },
+   "guitar": {
+    "recall": 0.20105820105820105,
+    "precision": 0.09156626506024096,
+    "f1": 0.12582781456953643,
+    "sync_pairs": 32,
+    "lag_ms": -176.15362811790902,
+    "n_audio": 189,
+    "centroid_hz": 2497.321014840182
+   }
+  },
+  {
+   "id": "Songs/Jackson 5 - ABC",
+   "n_chart": 500,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.6087336244541485,
+    "precision": 0.994,
+    "f1": 0.7550614942810591,
+    "sync_pairs": 396,
+    "lag_ms": 30.611111111255696,
+    "n_audio": 1145,
+    "centroid_hz": 349.222161619946
+   },
+   "guitar": {
+    "recall": 0.6566604127579737,
+    "precision": 0.67,
+    "f1": 0.663263141519707,
+    "sync_pairs": 251,
+    "lag_ms": 20.612244897932896,
+    "n_audio": 533,
+    "centroid_hz": 2407.653829162172
+   }
+  },
+  {
+   "id": "Songs/Maroon 5 - She Will Be Loved",
+   "n_chart": 413,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.8624641833810889,
+    "precision": 0.7288135593220338,
+    "f1": 0.79002624671916,
+    "sync_pairs": 258,
+    "lag_ms": 34.530612244918046,
+    "n_audio": 349,
+    "centroid_hz": 148.4148638016826
+   },
+   "guitar": {
+    "recall": 0.4798136645962733,
+    "precision": 0.7336561743341404,
+    "f1": 0.5801846016563955,
+    "sync_pairs": 228,
+    "lag_ms": 21.897392290252782,
+    "n_audio": 644,
+    "centroid_hz": 1545.0086883032034
+   }
+  },
+  {
+   "id": "Songs/Nelly Furtado - Turn Off the Light",
+   "n_chart": 419,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.9032967032967033,
+    "precision": 0.9737470167064439,
+    "f1": 0.9371997686174894,
+    "sync_pairs": 391,
+    "lag_ms": 6.4024943310698745,
+    "n_audio": 455,
+    "centroid_hz": 167.81036785778323
+   },
+   "guitar": {
+    "recall": 0.2936170212765957,
+    "precision": 0.48448687350835323,
+    "f1": 0.3656416414325989,
+    "sync_pairs": 146,
+    "lag_ms": 7.913832199562876,
+    "n_audio": 705,
+    "centroid_hz": 1473.7434252913004
+   }
+  },
+  {
+   "id": "Songs/Spice Girls - Wannabe",
+   "n_chart": 371,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.9789473684210527,
+    "precision": 1.0,
+    "f1": 0.9893617021276596,
+    "sync_pairs": 355,
+    "lag_ms": 26.81179138323131,
+    "n_audio": 380,
+    "centroid_hz": 268.83426033968874
+   },
+   "guitar": {
+    "recall": 0.9238578680203046,
+    "precision": 0.49056603773584906,
+    "f1": 0.6408450704225351,
+    "sync_pairs": 164,
+    "lag_ms": 31.34580498858952,
+    "n_audio": 197,
+    "centroid_hz": 1831.623964630425
+   }
+  },
+  {
+   "id": "Songs/The Rolling Stones - Honky Tonk Women",
+   "n_chart": 208,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.6966666666666667,
+    "precision": 0.9855769230769231,
+    "f1": 0.8163129215409825,
+    "sync_pairs": 173,
+    "lag_ms": 26.922902494277423,
+    "n_audio": 300,
+    "centroid_hz": 345.9804950608934
+   },
+   "guitar": {
+    "recall": 0.3088235294117647,
+    "precision": 0.5,
+    "f1": 0.38181818181818183,
+    "sync_pairs": 50,
+    "lag_ms": -229.39002267574793,
+    "n_audio": 340,
+    "centroid_hz": 1832.056648091019
+   }
+  },
+  {
+   "id": "Songs/Foo Fighters - No Way Back",
+   "n_chart": 847,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.9922680412371134,
+    "precision": 0.9008264462809917,
+    "f1": 0.944338805315211,
+    "sync_pairs": 605,
+    "lag_ms": 35.362811791543436,
+    "n_audio": 776,
+    "centroid_hz": 679.2843060854242
+   },
+   "guitar": {
+    "recall": 0.7391304347826086,
+    "precision": 0.020070838252656435,
+    "f1": 0.03908045977011494,
+    "sync_pairs": 11,
+    "lag_ms": 57.2154195011052,
+    "n_audio": 23,
+    "centroid_hz": 2015.0120739564259
+   }
+  },
+  {
+   "id": "Songs/Village People - Y.M.C.A",
+   "n_chart": 775,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.7945041816009558,
+    "precision": 0.8129032258064516,
+    "f1": 0.8035984022020073,
+    "sync_pairs": 546,
+    "lag_ms": 19.970521542006736,
+    "n_audio": 837,
+    "centroid_hz": 471.0111294386515
+   },
+   "guitar": {
+    "recall": 0.7192307692307692,
+    "precision": 0.23483870967741935,
+    "f1": 0.3540690265026399,
+    "sync_pairs": 135,
+    "lag_ms": 28.909297052180705,
+    "n_audio": 260,
+    "centroid_hz": 2763.0314074765433
+   }
+  },
+  {
+   "id": "Songs/Soundgarden - Black Rain",
+   "n_chart": 712,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.9233038348082596,
+    "precision": 0.8328651685393258,
+    "f1": 0.875755809975866,
+    "sync_pairs": 418,
+    "lag_ms": 8.261337868606944,
+    "n_audio": 678,
+    "centroid_hz": 358.81382530839534
+   },
+   "guitar": {
+    "recall": 0.7859649122807018,
+    "precision": 0.3047752808988764,
+    "f1": 0.4392295771529776,
+    "sync_pairs": 137,
+    "lag_ms": 25.973922902693403,
+    "n_audio": 285,
+    "centroid_hz": 1770.5288365767128
+   }
+  },
+  {
+   "id": "Songs/Aerosmith - Cryin'",
+   "n_chart": 798,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.8388429752066116,
+    "precision": 0.9210526315789473,
+    "f1": 0.8780276816608996,
+    "sync_pairs": 497,
+    "lag_ms": -1.8707482988702395,
+    "n_audio": 968,
+    "centroid_hz": 377.0989369311331
+   },
+   "guitar": {
+    "recall": 0.5580952380952381,
+    "precision": 0.3558897243107769,
+    "f1": 0.4346250071817693,
+    "sync_pairs": 199,
+    "lag_ms": 21.6349206351083,
+    "n_audio": 525,
+    "centroid_hz": 2455.9792080898596
+   }
+  },
+  {
+   "id": "Songs/Third Eye Blind - Semi-Charmed Life",
+   "n_chart": 801,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.6267387944358578,
+    "precision": 0.9338327091136079,
+    "f1": 0.750070323574997,
+    "sync_pairs": 651,
+    "lag_ms": 37.29535147392937,
+    "n_audio": 1294,
+    "centroid_hz": 676.6973661592642
+   },
+   "guitar": {
+    "recall": 0.5495652173913044,
+    "precision": 0.383270911360799,
+    "f1": 0.45159563449484563,
+    "sync_pairs": 265,
+    "lag_ms": 36.020408163263795,
+    "n_audio": 575,
+    "centroid_hz": 1760.0161713468049
+   }
+  },
+  {
+   "id": "Songs/Lynyrd Skynyrd - Call Me the Breeze (Live)",
+   "n_chart": 943,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.8181818181818182,
+    "precision": 0.9522799575821845,
+    "f1": 0.880152463925946,
+    "sync_pairs": 609,
+    "lag_ms": 34.034013605442226,
+    "n_audio": 1309,
+    "centroid_hz": 593.5686584571893
+   },
+   "guitar": {
+    "recall": 0.45563139931740615,
+    "precision": 0.5577942735949099,
+    "f1": 0.5015633453984433,
+    "sync_pairs": 417,
+    "lag_ms": 38.61224489762094,
+    "n_audio": 1172,
+    "centroid_hz": 2103.693632790382
+   }
+  },
+  {
+   "id": "Songs/Nine Inch Nails - Wish",
+   "n_chart": 63,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 1.0,
+    "precision": 0.49206349206349204,
+    "f1": 0.6595744680851063,
+    "sync_pairs": 31,
+    "lag_ms": 9.750566893401924,
+    "n_audio": 31,
+    "centroid_hz": 1641.7211201355003
+   },
+   "guitar": {
+    "recall": 0.6,
+    "precision": 0.19047619047619047,
+    "f1": 0.2891566265060241,
+    "sync_pairs": 10,
+    "lag_ms": 4.0782312925102815,
+    "n_audio": 20,
+    "centroid_hz": 2779.5251409131492
+   }
+  },
+  {
+   "id": "Songs/Thin Lizzy - The Boys Are Back In Town",
+   "n_chart": 1296,
+   "kind": "control",
+   "tier": 1,
+   "bass": {
+    "recall": 0.9884678747940692,
+    "precision": 0.9212962962962963,
+    "f1": 0.9537007823701142,
+    "sync_pairs": 962,
+    "lag_ms": 25.566893423999204,
+    "n_audio": 1214,
+    "centroid_hz": 394.7318701658123
+   },
+   "guitar": {
+    "recall": 0.8912529550827423,
+    "precision": 0.28780864197530864,
+    "f1": 0.43510924840378046,
+    "sync_pairs": 254,
+    "lag_ms": 13.930839002057382,
+    "n_audio": 423,
+    "centroid_hz": 2064.4867992665604
+   }
+  },
+  {
+   "id": "Songs/Active Knowledge - The Fractal Reason",
+   "n_chart": 2232,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.9436293436293436,
+    "precision": 0.5456989247311828,
+    "f1": 0.6915030475184294,
+    "sync_pairs": 1197,
+    "lag_ms": -72.9594217687577,
+    "n_audio": 1295,
+    "centroid_hz": 1726.8298041710584
+   },
+   "guitar": {
+    "recall": 0.8845811051693404,
+    "precision": 0.8866487455197133,
+    "f1": 0.8856137185173562,
+    "sync_pairs": 1887,
+    "lag_ms": -45.14705385489037,
+    "n_audio": 2244,
+    "centroid_hz": 2937.9303446614763
+   }
+  },
+  {
+   "id": "Songs/Eden's Curse ft. James LaBrie - No Holy Man",
+   "n_chart": 1336,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.7836658354114713,
+    "precision": 0.8652694610778443,
+    "f1": 0.8224484205235716,
+    "sync_pairs": 956,
+    "lag_ms": -5.033019274385708,
+    "n_audio": 1604,
+    "centroid_hz": 674.6606654085934
+   },
+   "guitar": {
+    "recall": 0.6153846153846154,
+    "precision": 0.14820359281437126,
+    "f1": 0.23887799728547734,
+    "sync_pairs": 139,
+    "lag_ms": 24.12950566886707,
+    "n_audio": 325,
+    "centroid_hz": 2487.77426352179
+   }
+  },
+  {
+   "id": "Songs/a t o m - Light of Day",
+   "n_chart": 594,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.9932773109243698,
+    "precision": 0.9949494949494949,
+    "f1": 0.9941126997476871,
+    "sync_pairs": 591,
+    "lag_ms": -224.96598639455812,
+    "n_audio": 595,
+    "centroid_hz": 551.0995937139246
+   },
+   "guitar": {
+    "recall": 0.639344262295082,
+    "precision": 0.06565656565656566,
+    "f1": 0.11908396946564886,
+    "sync_pairs": 34,
+    "lag_ms": -230.9410430839023,
+    "n_audio": 61,
+    "centroid_hz": 2422.5076873622793
+   }
+  },
+  {
+   "id": "Songs/Sum 41 - Motivation",
+   "n_chart": 688,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.981159420289855,
+    "precision": 0.9491279069767442,
+    "f1": 0.9648778954674325,
+    "sync_pairs": 464,
+    "lag_ms": 22.51870748299112,
+    "n_audio": 690,
+    "centroid_hz": 619.1303620055966
+   },
+   "guitar": {
+    "recall": 0.6794871794871795,
+    "precision": 0.22529069767441862,
+    "f1": 0.3383861267866705,
+    "sync_pairs": 123,
+    "lag_ms": 17.290249433088434,
+    "n_audio": 234,
+    "centroid_hz": 2138.9225308123996
+   }
+  },
+  {
+   "id": "Songs/You Shriek - No Heroes",
+   "n_chart": 1077,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.950852557673019,
+    "precision": 0.8551532033426184,
+    "f1": 0.9004673497202242,
+    "sync_pairs": 840,
+    "lag_ms": 23.090173469395125,
+    "n_audio": 997,
+    "centroid_hz": 1029.978322852117
+   },
+   "guitar": {
+    "recall": 0.9451073985680191,
+    "precision": 0.36768802228412256,
+    "f1": 0.5294117647058825,
+    "sync_pairs": 335,
+    "lag_ms": 30.053287981900212,
+    "n_audio": 419,
+    "centroid_hz": 1507.1488597807695
+   }
+  },
+  {
+   "id": "Songs/A Wilhelm Scream - Skid Rock",
+   "n_chart": 1355,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.9670510708401977,
+    "precision": 0.44649446494464945,
+    "f1": 0.6109218833324732,
+    "sync_pairs": 452,
+    "lag_ms": 13.745638534594207,
+    "n_audio": 607,
+    "centroid_hz": 1452.6738923086868
+   },
+   "guitar": {
+    "recall": 0.6428571428571429,
+    "precision": 0.11955719557195572,
+    "f1": 0.2016179215930305,
+    "sync_pairs": 96,
+    "lag_ms": 10.42377799034,
+    "n_audio": 252,
+    "centroid_hz": 2125.9834283632813
+   }
+  },
+  {
+   "id": "Songs/The Dandy Warhols - Bohemian Like You",
+   "n_chart": 806,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.9551282051282052,
+    "precision": 0.890818858560794,
+    "f1": 0.921853323107944,
+    "sync_pairs": 625,
+    "lag_ms": -199.44774943309085,
+    "n_audio": 780,
+    "centroid_hz": 932.1437448046294
+   },
+   "guitar": {
+    "recall": 0.9085439229843562,
+    "precision": 0.924317617866005,
+    "f1": 0.9163628958354545,
+    "sync_pairs": 694,
+    "lag_ms": 28.56158276645715,
+    "n_audio": 831,
+    "centroid_hz": 2046.8600466643557
+   }
+  },
+  {
+   "id": "Songs/Kaipa - In the Wake of Evolution",
+   "n_chart": 1713,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.871199557766722,
+    "precision": 0.8645650904845301,
+    "f1": 0.867869644942373,
+    "sync_pairs": 1170,
+    "lag_ms": 26.578391723226957,
+    "n_audio": 1809,
+    "centroid_hz": 582.3821311176604
+   },
+   "guitar": {
+    "recall": 0.5696012039127163,
+    "precision": 0.4314068884997081,
+    "f1": 0.4909648282132563,
+    "sync_pairs": 491,
+    "lag_ms": 19.40476870748853,
+    "n_audio": 1329,
+    "centroid_hz": 2256.898311418861
+   }
+  },
+  {
+   "id": "Songs/A Life Once Lost - Madness is God",
+   "n_chart": 1086,
+   "kind": "control",
+   "tier": 2,
+   "bass": {
+    "recall": 0.9882766705744431,
+    "precision": 0.7366482504604052,
+    "f1": 0.8441089481306066,
+    "sync_pairs": 671,
+    "lag_ms": 34.965986394556836,
+    "n_audio": 853,
+    "centroid_hz": 1394.381980234626
+   },
+   "guitar": {
+    "recall": 0.6731517509727627,
+    "precision": 0.15561694290976058,
+    "f1": 0.25279385762026013,
+    "sync_pairs": 100,
+    "lag_ms": -0.6714143990933508,
+    "n_audio": 257,
+    "centroid_hz": 2067.5010783313132
+   }
+  }
+ ]
+}

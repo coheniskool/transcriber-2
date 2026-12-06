@@ -40,6 +40,9 @@ STEM_OF = {
 INSTRUMENT_STEMS = ("guitar", "bass", "drums", "keys", "vocals", "rhythm")
 FRET_PARTS = ("guitar", "bass", "rhythm", "guitar_coop", "keys")
 NAN = float("nan")
+# A stem file under this size is a stub, not audio: Rush - 2112 Pt. 3's `bass.opus` is 49,210 bytes, the same
+# as its drums stubs (the real stems in the gold set start in the hundreds of kB).
+MIN_STEM_BYTES = 50_000
 
 
 def load_audio(paths: list[Path], sr: int = SR) -> np.ndarray:
@@ -187,90 +190,221 @@ def _profile(
     return out
 
 
+def usable_stem_files(
+    folder: Path,
+    key: str,
+    stem_files: dict[str, list[str]],
+    skipped: list[dict[str, Any]] | None = None,
+) -> list[Path]:
+    """Existing files of stem `key`, minus stubs. A stub is a file under `MIN_STEM_BYTES`, or (for any stem
+    but the drums) one whose size equals the size of one of the song's drums files (the Rush - 2112 Pt. 3
+    `bass.opus` has the same 49,210 bytes as its drums stubs). Skipped files are appended to `skipped`."""
+    files = [folder / f for f in stem_files.get(key, [])]
+    files = [f for f in files if f.exists()]
+    drums = (
+        set()
+        if key == "drums"
+        else {
+            (folder / f).stat().st_size
+            for f in stem_files.get("drums", [])
+            if (folder / f).exists()
+        }
+    )
+    keep = []
+    for f in files:
+        size = f.stat().st_size
+        why = (
+            f"under {MIN_STEM_BYTES} bytes"
+            if size < MIN_STEM_BYTES
+            else "same size as a drums file"
+            if size in drums
+            else ""
+        )
+        if why and skipped is not None:
+            skipped.append({"stem": key, "file": f.name, "bytes": size, "reason": "stub: " + why})
+        if not why:
+            keep.append(f)
+    return keep
+
+
+def rhythm_for_bass(chart_parts: set[str], usable_stems: set[str]) -> bool:
+    """Static part of the rhythm-as-bass gate: the song charts a bass part (and no rhythm-guitar part, whose
+    audio the `rhythm` stem would then be), and ships no usable `bass` stem but a usable `rhythm` stem."""
+    return (
+        "bass" in chart_parts
+        and "rhythm" not in chart_parts
+        and "bass" not in usable_stems
+        and "rhythm" in usable_stems
+    )
+
+
+def stem_agreement(chart_t: np.ndarray, stem: Stem) -> dict[str, float]:
+    """The S3 onset agreement of charted onsets (audio time) against `stem`, after removing the estimated sync
+    lag: recall and precision as `audio_features` reports them, F1 of the two, and the stem's
+    RMS-weighted spectral centroid in Hz."""
+    import librosa
+
+    lag, _, pairs = estimate_offset(chart_t, stem.t)
+    ct = np.sort(chart_t + (0.0 if np.isnan(lag) else lag))
+    rec = float(_matched(stem.t, ct, TOL_S).mean()) if len(stem.t) and len(ct) else 0.0
+    pre = float(_matched(ct, stem.t, TOL_S).mean()) if len(stem.t) and len(ct) else 0.0
+    c = librosa.feature.spectral_centroid(y=stem.y, sr=SR, hop_length=HOP)[0]
+    n = min(len(c), len(stem.rms))
+    centroid = float((c[:n] * stem.rms[:n]).sum() / max(float(stem.rms[:n].sum()), 1e-9))
+    return {"f1": 2 * rec * pre / (rec + pre) if rec + pre > 0 else 0.0, "recall": rec,
+            "precision": pre, "sync_pairs": float(pairs), "centroid_hz": centroid}  # fmt: skip
+
+
+def rhythm_beats_guitar(rhythm: dict[str, float], guitar: dict[str, float]) -> bool:
+    """Per-song check (c) of the rhythm-as-bass gate: the `rhythm` stem agrees with the bass chart better than
+    the `guitar` stem does (higher onset-agreement F1) and has the lower spectral centroid."""
+    return rhythm["f1"] > guitar["f1"] and rhythm["centroid_hz"] < guitar["centroid_hz"]
+
+
+def _reference_times(
+    chart: Chart, onsets: dict[tuple[str, str], list], part: str
+) -> tuple[list[str], np.ndarray]:
+    diffs = [d for d in ("expert", "hard", "medium", "easy", "none") if (part, d) in onsets]
+    ref = next((d for d in diffs if d in ("expert", "none")), diffs[0])
+    return diffs, np.array([o.time for o in onsets[part, ref]]) + chart.audio_offset
+
+
+def _part_rows(
+    chart: Chart,
+    ctx: Any,
+    onsets: dict[tuple[str, str], list],
+    part: str,
+    key: str,
+    stem: Stem,
+    cache: dict[str, Stem | None],
+    source: str,
+) -> dict[tuple[str, str], dict[str, float | str]]:
+    """The `aud_*` row per difficulty of `part` against `stem` (the audio of stem `key`)."""
+    res = ctx.res
+    out: dict[tuple[str, str], dict[str, float | str]] = {}
+    others = [s.rms for k, s in cache.items() if k != key and s is not None]
+    oth_rms = None
+    if others:
+        n = len(stem.rms)
+        oth_rms = np.sqrt(sum(np.pad(r, (0, max(0, n - len(r))))[:n] ** 2 for r in others))
+    diffs, ref_t = _reference_times(chart, onsets, part)
+    lag, mad, pairs = estimate_offset(ref_t, stem.t)
+    shift = 0.0 if np.isnan(lag) else lag
+    f0 = f0_curve(stem.y) if part in FRET_PARTS else None
+    edges = np.arange(0.0, max(stem.duration, 1.0) + 4.0, 4.0)
+    win_rms = np.array(
+        [stem.rms[stem.frame(a) : stem.frame(b) + 1].mean() for a, b in itertools.pairwise(edges)]
+    )
+    a_counts = np.histogram(stem.t, bins=edges)[0]
+
+    def to_chart(t: np.ndarray) -> np.ndarray:
+        return t - shift - chart.audio_offset
+
+    for d in diffs:
+        on = onsets[part, d]
+        ct = (
+            np.array([o.time for o in on]) + chart.audio_offset + shift
+        )  # chart onsets in stem time
+        row: dict[str, float | str] = {
+            "aud_stem": key,
+            "aud_stem_source": source,
+            "aud_n_audio_onsets": float(len(stem.t)),
+            "aud_sync_offset_ms": lag * 1000 if not np.isnan(lag) else NAN,
+            "aud_sync_mad_ms": mad * 1000 if not np.isnan(mad) else NAN,
+            "aud_sync_pairs": float(pairs),
+            "aud_recall": NAN, "aud_precision": NAN,
+        }  # fmt: skip
+        if len(ct):
+            charted = _matched(stem.t, np.sort(ct), TOL_S)
+            row["aud_recall"] = float(charted.mean())
+            row["aud_precision"] = float(_matched(np.sort(ct), stem.t, TOL_S).mean())
+            skipped = ~charted
+            for name, keep in (("skipped", skipped), ("charted", charted)):
+                for k, v in _profile(
+                    stem.t, stem, keep, oth_rms, ctx.anchors, res, to_chart
+                ).items():
+                    row[f"aud_{name}_{k}"] = v
+            c_counts = np.histogram(ct, bins=edges)[0]
+            row["aud_density_energy_corr"] = _spearman(c_counts.astype(float), win_rms)
+            row["aud_density_onset_corr"] = _spearman(
+                c_counts.astype(float), a_counts.astype(float)
+            )
+        if f0 is not None:
+            share, n_pairs = contour_agreement(on, f0, shift=chart.audio_offset + shift)
+            row["aud_contour_agreement"], row["aud_contour_pairs"] = share, float(n_pairs)
+        out[part, d] = row
+    return out
+
+
 def audio_features(
     chart: Chart,
     ctx: Any,
     onsets: dict[tuple[str, str], list],
     folder: Path,
     stem_files: dict[str, list[str]],
+    *,
+    rhythm_bass: bool = False,
+    log: dict[str, Any] | None = None,
 ) -> dict[tuple[str, str], dict[str, float | str]]:
-    """Section 3.6 columns (`aud_*`) per (part, difficulty) that has a stem. `{}` when nothing applies."""
-    wanted = {STEM_OF[p] for p, _ in onsets if p in STEM_OF and STEM_OF[p] in stem_files}
+    """Section 3.6 columns (`aud_*`) per (part, difficulty) that has a stem. `{}` when nothing applies.
+
+    `aud_stem_source` says whose audio a row was measured on: `bass` = the part's own stem (`STEM_OF`; the
+    literal `bass` is used for every part, as the column was specified), `rhythm` = the bass part measured
+    against the `rhythm` stem through the fallback below.
+
+    `rhythm_bass=True` runs only that fallback, for the bass part. It applies when (a) there is no usable
+    `bass` stem, (b) the chart has no `rhythm` part, and (c) on this song's bass Expert chart the `rhythm`
+    stem has a higher onset-agreement F1 than the `guitar` stem and the lower spectral centroid. Stubs
+    (`usable_stem_files`) never count as stems. `log` receives `skipped` (stub files), `gate` (the
+    numbers behind check (c)) and `reason` (why nothing was produced).
+    """
+    log = log if log is not None else {}
+    skipped: list[dict[str, Any]] = log.setdefault("skipped", [])
+    usable = {k: usable_stem_files(folder, k, stem_files, skipped) for k in stem_files}
+    if rhythm_bass:
+        charted = {part for (part, _d), on in onsets.items() if on}
+        if not rhythm_for_bass(charted, {k for k, v in usable.items() if v}):
+            log["reason"] = (
+                "gate (a)/(b): no bass part, a usable bass stem, a rhythm part, or no rhythm stem"
+            )
+            return {}
+        if not usable.get("guitar"):
+            log["reason"] = "gate (c) unverifiable: no usable guitar stem"
+            return {}
+        wanted = {"rhythm", "guitar"}
+    else:
+        wanted = {STEM_OF[p] for p, _ in onsets if p in STEM_OF and usable.get(STEM_OF[p])}
     if not wanted:
         return {}
-    cache: dict[str, Stem] = {}
+    cache: dict[str, Stem | None] = {}
 
     def get(key: str) -> Stem | None:
         if key not in cache:
-            files = [folder / f for f in stem_files.get(key, [])]
-            files = [f for f in files if f.exists()]
-            cache[key] = Stem(load_audio(files)) if files else None  # type: ignore[assignment]
+            files = usable.get(key, [])
+            cache[key] = Stem(load_audio(files)) if files else None
         return cache[key]
 
-    # envelope of every instrument stem, for masking (own stem excluded below)
+    # envelope of every instrument stem, for masking (own stem excluded in `_part_rows`)
     for key in INSTRUMENT_STEMS:
-        if key in stem_files:
+        if usable.get(key):
             get(key)
-    res = ctx.res
+    if rhythm_bass:
+        rhy, gtr = get("rhythm"), get("guitar")
+        if rhy is None or gtr is None or not len(rhy.t):
+            log["reason"] = "gate (c) unverifiable: a stem has no onsets"
+            return {}
+        _, ref_t = _reference_times(chart, onsets, "bass")
+        a, b = stem_agreement(ref_t, rhy), stem_agreement(ref_t, gtr)
+        log["gate"] = {"rhythm": a, "guitar": b}
+        if not rhythm_beats_guitar(a, b):
+            log["reason"] = "gate (c) failed: rhythm does not beat guitar"
+            return {}
+        return _part_rows(chart, ctx, onsets, "bass", "rhythm", rhy, cache, "rhythm")
     out: dict[tuple[str, str], dict[str, float | str]] = {}
     for part in sorted({p for p, _ in onsets if p in STEM_OF}):
         key = STEM_OF[part]
         stem = get(key)
         if stem is None or not len(stem.t):
             continue
-        others = [s.rms for k, s in cache.items() if k != key and s is not None]
-        oth_rms = None
-        if others:
-            n = len(stem.rms)
-            oth_rms = np.sqrt(sum(np.pad(r, (0, max(0, n - len(r))))[:n] ** 2 for r in others))
-        diffs = [d for d in ("expert", "hard", "medium", "easy", "none") if (part, d) in onsets]
-        ref = next((d for d in diffs if d in ("expert", "none")), diffs[0])
-        ref_t = np.array([o.time for o in onsets[part, ref]]) + chart.audio_offset
-        lag, mad, pairs = estimate_offset(ref_t, stem.t)
-        shift = 0.0 if np.isnan(lag) else lag
-        f0 = f0_curve(stem.y) if part in FRET_PARTS else None
-        edges = np.arange(0.0, max(stem.duration, 1.0) + 4.0, 4.0)
-        win_rms = np.array(
-            [
-                stem.rms[stem.frame(a) : stem.frame(b) + 1].mean()
-                for a, b in itertools.pairwise(edges)
-            ]
-        )
-        a_counts = np.histogram(stem.t, bins=edges)[0]
-
-        def to_chart(t: np.ndarray, shift: float = shift) -> np.ndarray:
-            return t - shift - chart.audio_offset
-
-        for d in diffs:
-            on = onsets[part, d]
-            ct = (
-                np.array([o.time for o in on]) + chart.audio_offset + shift
-            )  # chart onsets in stem time
-            row: dict[str, float | str] = {
-                "aud_stem": key,
-                "aud_n_audio_onsets": float(len(stem.t)),
-                "aud_sync_offset_ms": lag * 1000 if not np.isnan(lag) else NAN,
-                "aud_sync_mad_ms": mad * 1000 if not np.isnan(mad) else NAN,
-                "aud_sync_pairs": float(pairs),
-                "aud_recall": NAN, "aud_precision": NAN,
-            }  # fmt: skip
-            if len(ct):
-                charted = _matched(stem.t, np.sort(ct), TOL_S)
-                row["aud_recall"] = float(charted.mean())
-                row["aud_precision"] = float(_matched(np.sort(ct), stem.t, TOL_S).mean())
-                skipped = ~charted
-                for name, keep in (("skipped", skipped), ("charted", charted)):
-                    for k, v in _profile(
-                        stem.t, stem, keep, oth_rms, ctx.anchors, res, to_chart
-                    ).items():
-                        row[f"aud_{name}_{k}"] = v
-                c_counts = np.histogram(ct, bins=edges)[0]
-                row["aud_density_energy_corr"] = _spearman(c_counts.astype(float), win_rms)
-                row["aud_density_onset_corr"] = _spearman(
-                    c_counts.astype(float), a_counts.astype(float)
-                )
-            if f0 is not None:
-                share, n_pairs = contour_agreement(on, f0, shift=chart.audio_offset + shift)
-                row["aud_contour_agreement"], row["aud_contour_pairs"] = share, float(n_pairs)
-            out[part, d] = row
+        out.update(_part_rows(chart, ctx, onsets, part, key, stem, cache, "bass"))
     return out

@@ -664,7 +664,7 @@ def process_song(job: Mapping[str, Any]) -> dict[str, Any]:
     try:
         chart, path = _read(Path(job["path"]), str(job.get("chart_format", "")))
         ctx = make_ctx(chart)
-        if job.get("mode") == "audio":
+        if job.get("mode") in ("audio", "audio_rb"):
             from t2.style import audio_align
 
             stems = json.loads(job.get("stem_files") or "{}")
@@ -673,10 +673,17 @@ def process_song(job: Mapping[str, Any]) -> dict[str, Any]:
                 for t in chart.tracks
                 if t.part in FRET_PARTS or t.part == "drums" or t.part in VOCAL_PARTS
             }
-            aud = audio_align.audio_features(chart, ctx, onsets, Path(job["path"]), stems)
-            return {"id": sid, "alias": alias, "audio": [
+            rb = job["mode"] == "audio_rb"
+            log: dict[str, Any] = {}
+            aud = audio_align.audio_features(
+                chart, ctx, onsets, Path(job["path"]), stems, rhythm_bass=rb, log=log
+            )
+            res = {"id": sid, "alias": alias, "audio": [
                 {"alias": alias, "part": p, "difficulty": d, **v} for (p, d), v in aud.items()
             ]}  # fmt: skip
+            if rb:  # the gate numbers, the reason a song produced nothing, and any skipped stubs
+                res["log"] = log
+            return res
         song_row.update(song_features(chart, ctx))
         song_row["skipped_tracks"] = ",".join(_skipped(path, chart.format or ""))
         rows = chart_rows(chart, alias, meta)
@@ -687,7 +694,7 @@ def process_song(job: Mapping[str, Any]) -> dict[str, Any]:
         return {"id": sid, "alias": alias, "rows": [song_row, *rows], "sections": sections}
     except Exception as e:  # noqa: BLE001 - one bad song must not stop a 3,800-song run
         err = f"{type(e).__name__}: {e}"[:300]
-        if job.get("mode") == "audio":
+        if job.get("mode") in ("audio", "audio_rb"):
             return {"id": sid, "alias": alias, "audio": [], "error": err}
         return {"id": sid, "alias": alias, "rows": [{**song_row, "error": err}], "sections": []}
 
@@ -700,14 +707,33 @@ def assemble(
     audio_results: list[dict[str, Any]],
     out: Path,
     sections_out: Path,
+    rhythm_bass_results: list[dict[str, Any]] | None = None,
 ) -> tuple[int, int]:
-    """Write `features.parquet` (+ audio columns merged on alias, part, difficulty) and the section table."""
+    """Write `features.parquet` (+ audio columns merged on alias, part, difficulty) and the section table.
+
+    `aud_stem_source` (bass | rhythm | none): `bass` = the `aud_*` values are from the part's own stem (the
+    literal is used for every part), `rhythm` = a bass part measured on the `rhythm` stem (the S3
+    rhythm-as-bass fallback, `rhythm_bass_results`; it only fills rows that have no own-stem result),
+    `none` = no `aud_*` values."""
     import pandas as pd
 
     df = pd.DataFrame([r for res in chart_results for r in res.get("rows", [])])
     aud = pd.DataFrame([r for res in audio_results for r in res.get("audio", [])])
     if len(aud):
         df = df.merge(aud, on=["alias", "part", "difficulty"], how="left")
+    if "aud_stem" not in df.columns:
+        df["aud_stem"] = None
+    df["aud_stem_source"] = np.where(df["aud_stem"].notna(), "bass", "none")
+    rb = pd.DataFrame([r for res in rhythm_bass_results or [] for r in res.get("audio", [])])
+    if len(rb):
+        keys = ["alias", "part", "difficulty"]
+        df = df.merge(rb, on=keys, how="left", suffixes=("", "__rb"))
+        fill = df["aud_stem"].isna() & df["aud_stem__rb"].notna()
+        for c in [c for c in df.columns if c.endswith("__rb")]:
+            base = c[: -len("__rb")]
+            df.loc[fill, base] = df.loc[fill, c]
+        df = df.drop(columns=[c for c in df.columns if c.endswith("__rb")])
+        df["aud_stem_source"] = np.where(fill, "rhythm", df["aud_stem_source"])
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out, index=False)
     sec = pd.DataFrame([r for res in chart_results for r in res.get("sections", [])])
@@ -741,8 +767,14 @@ def build_jobs(
 def run_measure(
     *, out_dir: Path | None = None, tier: int | None = None, limit: int | None = None,
     audio: bool = False, workers: int | None = None, resume: bool = True,
+    rhythm_bass: bool = False,
 ) -> dict[str, Any]:  # fmt: skip
-    """`t2 style measure`: chart features for the gold set; with `audio`, section 3.6 on songs with stems."""
+    """`t2 style measure`: chart features for the gold set; with `audio`, section 3.6 on songs with stems.
+
+    `rhythm_bass` (S3): measure only the bass part of songs that chart bass (and no rhythm part) and ship a
+    `rhythm` stem, against that stem when `audio_align.audio_features(rhythm_bass=True)`'s gate passes. Its
+    own resume cache is `features-cache/audio-rhythm-bass.jsonl`; `audio.jsonl` is never written. Whatever
+    that cache holds is merged into `features.parquet` on every run (see `assemble`)."""
     import os
     from concurrent.futures import ProcessPoolExecutor
 
@@ -756,11 +788,14 @@ def run_measure(
     index = config.data_root() / "datasets" / "ch-index.parquet"
     workers = workers or max(1, (os.cpu_count() or 2) - 2)
 
-    def stage(mode: str) -> list[dict[str, Any]]:
-        jobs = build_jobs(
-            gold, index, tier=tier, limit=limit, mode=mode, stems_only=mode == "audio"
-        )
-        path = cache / f"{mode}.jsonl"
+    def stage(mode: str, only: set[str] | None = None) -> list[dict[str, Any]]:
+        jobs = build_jobs(gold, index, tier=tier, limit=None, mode=mode, stems_only=mode != "chart")
+        if only is not None:
+            jobs = [j for j in jobs if j["id"] in only]
+        if limit:
+            jobs = jobs[:limit]
+        path = cache / ("audio-rhythm-bass" if mode == "audio_rb" else mode)
+        path = path.with_name(path.name + ".jsonl")
         done: dict[str, dict[str, Any]] = {}
         if resume and path.exists():
             for line in path.read_text(encoding="utf-8").splitlines():
@@ -779,7 +814,7 @@ def run_measure(
             for n, res in enumerate(pool.map(process_song, todo, chunksize=2), 1):
                 fh.write(json.dumps(res) + "\n")
                 done[res["id"]] = res
-                if n % 200 == 0:
+                if n % (20 if mode == "audio_rb" else 200) == 0:
                     fh.flush()
                     emit(type="progress", command=f"style measure {mode}", done=n, of=len(todo))
         wanted = {j["id"] for j in jobs}
@@ -793,9 +828,24 @@ def run_measure(
             audio_res = [
                 json.loads(x) for x in ap.read_text(encoding="utf-8").splitlines() if x.strip()
             ]
+    rb_res: list[dict[str, Any]] = []
+    if rhythm_bass:
+        parts: dict[str, set[str]] = {}
+        for r in chart_res:
+            parts[r["id"]] = {row["part"] for row in r["rows"]}
+        rb_res = stage(
+            "audio_rb", {i for i, p in parts.items() if "bass" in p and "rhythm" not in p}
+        )
+    else:  # keep the fallback rows from an earlier `--rhythm-bass` run
+        rp = cache / "audio-rhythm-bass.jsonl"
+        if rp.exists():
+            rb_res = [
+                json.loads(x) for x in rp.read_text(encoding="utf-8").splitlines() if x.strip()
+            ]
     n_rows, n_sec = assemble(
-        chart_res, audio_res, out_dir / "features.parquet", out_dir / "features-sections.parquet"
-    )
+        chart_res, audio_res, out_dir / "features.parquet", out_dir / "features-sections.parquet",
+        rb_res,
+    )  # fmt: skip
     errors = sum(1 for r in chart_res if r["rows"][0].get("error"))
     emit(
         type="done",
@@ -819,6 +869,10 @@ def register(ss: Any) -> None:
     p.add_argument(
         "--audio", action="store_true", help="also run section 3.6 on songs with stems (CPU)"
     )
+    p.add_argument(
+        "--rhythm-bass", action="store_true",
+        help="also measure bass charts against the `rhythm` stem where the S3 gate allows (CPU)",
+    )  # fmt: skip
     p.add_argument("--workers", type=int, default=None, help="default: CPU count - 2")
     p.add_argument("--no-resume", action="store_true", help="ignore the cache and redo every song")
     p.set_defaults(func=_cmd)
@@ -826,5 +880,6 @@ def register(ss: Any) -> None:
 
 def _cmd(args: Any) -> int:
     run_measure(out_dir=args.out, tier=args.tier, limit=args.limit, audio=args.audio,
-                workers=args.workers, resume=not args.no_resume)  # fmt: skip
+                workers=args.workers, resume=not args.no_resume,
+                rhythm_bass=args.rhythm_bass)  # fmt: skip
     return 0
