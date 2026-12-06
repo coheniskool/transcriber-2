@@ -559,6 +559,8 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 #### R18 Real tab/MIDI files
 - **Needs:** R16, R16b, R17, Aaron's files · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
 - **Build:** follow-ups §C3.
+- **Aaron's reply, part D (`tasks/findings/R9-aaron-reply.md`, 2026-12-05):** the originals (Wolfmother, No Doubt) do not work and paid Guitar Pro sources are ruled out. Use `F:\transcriber-2\inputs\r18-tabs\Led Zeppelin - Black Dog.mid` (D1 tempo drift; 150 BPM, 38 time-signature changes, drums/bass/2 guitars plus a decoy 'Vocal' track on a distortion-guitar program) and `...\Led Zeppelin - Gallows Pole.mid` (D3 full band and track picking; 84 BPM; decoy tracks Bagpipe, Pad, mandolin, banjo, fiddle). D2 repeat signs: no free source and MIDI cannot carry repeats, so it is an **untested gap**, covered only by synthetic tests and never to be claimed as tested on real files. Both MIDIs are fan transcriptions on a fixed grid, so R18 judges alignment, not note accuracy against them. Files stay on F:, never committed.
+- **Done when (amended):** results for the 2 real files plus the D2 gap recorded in `tasks/findings/R18.md`.
 - **Done when:** results for 3 real files in `tasks/findings/R18.md`.
 
 ### Wave 5 (parallel)

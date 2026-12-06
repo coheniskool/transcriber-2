@@ -1,4 +1,4 @@
-# R9 Aaron's reply (parts B and C recorded 2026-12-05; part D still to come)
+# R9 Aaron's reply (parts B, C and D recorded 2026-12-05; R9 complete)
 
 Source: relayed by the boss session from Aaron. Replies to `tasks/findings/R9-aaron-request.md`.
 
@@ -60,5 +60,10 @@ All 38 pass the R9 pool filter. The STRUM-training rule was kept, by Aaron's cho
 ## Part C
 Aaron's answer: **"youtube ok all 8"**. He owns no release files, so R14 pulls the official uploads for all 8 rows through the existing YouTube path (T14). Constraints (boss, 2026-12-05): YouTube uploads may be a different master or edit, so R14's length and alignment checks decide which rows count (AC9 still needs at least 5 to pass); the Dire Straits row (row 5) must match the 5:41 chart cut; official channel uploads only; note each URL and its length in the findings; keep the audio on F: and never commit it.
 
-## Part D
-Not yet received.
+## Part D (R18 tab/MIDI files)
+The originals do not work: Wolfmother - Back Round has only a `song` stem, and No Doubt - Bathwater has no bass stem. Paid Guitar Pro sources were ruled out by Aaron. Replacement files were downloaded with Aaron's approval from bitmidi.com, kept on F: only, never committed:
+- **D1, tempo drift:** `F:	ranscriber-2\inputs18-tabs\Led Zeppelin - Black Dog.mid`. Type 1, 384 tpq, one tempo (150 BPM), 38 time-signature changes (4/4, 2/4, 5/4). Tracks: Drums (ch10, 1032 notes), Bass (651), Guitar 1 and Guitar 2 (overdriven), and a "Vocal" track using the Distortion Guitar program (a track-picking decoy). The library chart has drums, guitar and bass stems.
+- **D3, full band and track picking:** `F:	ranscriber-2\inputs18-tabs\Led Zeppelin - Gallows Pole.mid`. Type 1, 120 tpq, 84 BPM, 4/4 with 2/4 bars. Tracks: drums, bass (finger), two steel acoustic guitars, plus mandolin, banjo, a fiddle and a voice track using Bagpipe and Pad programs as decoys. Library stems: drums, guitar, bass.
+- **D2, repeat signs:** no free source exists and MIDI cannot carry repeats. **Untested gap** in R18: covered only by the synthetic tests, and must not be claimed as tested on real files.
+- Both MIDIs are fan transcriptions on a fixed grid, so their accuracy is unknown: R18 judges alignment, not note accuracy against them.
+
