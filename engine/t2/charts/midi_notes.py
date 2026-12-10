@@ -258,23 +258,7 @@ def _texts(scan: _Scan, home: Track, tm: _Clock, skip: set[int] = frozenset()) -
 def _frets(part: str, scan: _Scan, tm: _Clock, ini: Mapping[str, object]) -> list[Track]:
     res = tm.resolution or 480
     enhanced = any(t.strip() in ("ENHANCED_OPENS", "[ENHANCED_OPENS]") for _, t in scan.texts)
-    gems: dict[str, list[tuple[_Raw, int]]] = {d: [] for d in _DIFFS}  # (raw, lane)
-    force: dict[str, dict[SpanKind, list[_Raw]]] = {d: {} for d in _DIFFS}
-    wide: dict[int, list[_Raw]] = {}
-    raw: list[_Raw] = []
-    for r in scan.notes:
-        diff = _bucket(r.note)
-        if diff is None:
-            wide.setdefault(r.note, []).append(r)
-            continue
-        off = r.note - _FRET_BASE[diff]
-        if 1 <= off <= 5 or (off == 0 and enhanced):
-            gems[diff].append((r, OPEN if off == 0 else off - 1))
-        elif off in (6, 7):
-            kind = SpanKind.FORCE_HOPO if off == 6 else SpanKind.FORCE_STRUM
-            force[diff].setdefault(kind, []).append(r)
-        else:
-            raw.append(r)  # hand animations (40-59) and unmapped notes
+    gems, force, wide, raw = _split_fret_notes(scan, enhanced)
 
     charted = [d for d in _DIFFS if gems[d]] or (["expert"] if scan.notes or scan.texts else [])
     if not charted:
@@ -308,18 +292,7 @@ def _frets(part: str, scan: _Scan, tm: _Clock, ini: Mapping[str, object]) -> lis
         spans += [_span(SpanKind.TAP, s, tm, "sysex") for s in sys_taps]
         spans += [_span(SpanKind.FORCE_HOPO, s, tm) for s in hopos]
         spans += [_span(SpanKind.FORCE_STRUM, s, tm) for s in strums]
-        if legacy:
-            spans += [_span(SpanKind.STAR_POWER, s, tm, "103") for s in solos]
-        else:
-            spans += [_span(SpanKind.STAR_POWER, s, tm) for s in sp]
-            spans += [_span(SpanKind.SOLO, s, tm) for s in solos]
-        for note_no, kind in ((126, SpanKind.TREMOLO), (127, SpanKind.TRILL)):
-            spans += [
-                _span(kind, s, tm, str(s.velocity))
-                for s in wide.get(note_no, [])
-                if _lane_reaches(diff, s.velocity)
-            ]
-        spans += [_span(SpanKind.BIG_ROCK_ENDING, s, tm) for s in wide.get(120, [])]
+        spans += _phrase_spans(diff, solos, sp, legacy, wide, tm)
 
     if legacy:
         raw += sp  # a 116 phrase overruled by multiplier_note=103
@@ -327,6 +300,52 @@ def _frets(part: str, scan: _Scan, tm: _Clock, ini: Mapping[str, object]) -> lis
     for track in tracks.values():
         track.spans.sort(key=lambda s: (s.tick, s.kind))
     return list(tracks.values())
+
+
+def _split_fret_notes(scan: _Scan, enhanced: bool) -> tuple[dict, dict, dict, list[_Raw]]:
+    """(gems per difficulty as (raw, lane), forcing per difficulty, notes above 102, the rest)."""
+    gems: dict[str, list[tuple[_Raw, int]]] = {d: [] for d in _DIFFS}
+    force: dict[str, dict[SpanKind, list[_Raw]]] = {d: {} for d in _DIFFS}
+    wide: dict[int, list[_Raw]] = {}
+    raw: list[_Raw] = []
+    for r in scan.notes:
+        diff = _bucket(r.note)
+        if diff is None:
+            wide.setdefault(r.note, []).append(r)
+            continue
+        off = r.note - _FRET_BASE[diff]
+        if 1 <= off <= 5 or (off == 0 and enhanced):
+            gems[diff].append((r, OPEN if off == 0 else off - 1))
+        elif off in (6, 7):
+            kind = SpanKind.FORCE_HOPO if off == 6 else SpanKind.FORCE_STRUM
+            force[diff].setdefault(kind, []).append(r)
+        else:
+            raw.append(r)  # hand animations (40-59) and unmapped notes
+    return gems, force, wide, raw
+
+
+def _phrase_spans(
+    diff: str,
+    solos: list[_Raw],
+    sp: list[_Raw],
+    legacy: bool,
+    wide: dict[int, list[_Raw]],
+    tm: _Clock,
+) -> list[Span]:
+    """Star power, solo, tremolo / trill and big-rock-ending spans of one 5-fret difficulty."""
+    if legacy:
+        spans = [_span(SpanKind.STAR_POWER, s, tm, "103") for s in solos]
+    else:
+        spans = [_span(SpanKind.STAR_POWER, s, tm) for s in sp]
+        spans += [_span(SpanKind.SOLO, s, tm) for s in solos]
+    for note_no, kind in ((126, SpanKind.TREMOLO), (127, SpanKind.TRILL)):
+        spans += _lane_spans(diff, kind, wide.get(note_no, []), tm)
+    spans += [_span(SpanKind.BIG_ROCK_ENDING, s, tm) for s in wide.get(120, [])]
+    return spans
+
+
+def _lane_spans(diff: str, kind: SpanKind, raws: list[_Raw], tm: _Clock) -> list[Span]:
+    return [_span(kind, s, tm, str(s.velocity)) for s in raws if _lane_reaches(diff, s.velocity)]
 
 
 def _resolve_frets(
@@ -428,7 +447,53 @@ def _home_extras(
 def _drums(
     scan: _Scan, tm: _Clock, ini: Mapping[str, object], coda_tick: int | None
 ) -> list[Track]:
-    gems: dict[str, list[tuple[_Raw, int, bool]]] = {d: [] for d in _DIFFS}  # (raw, lane, 2x)
+    gems, wide, raw = _split_drum_notes(scan)
+
+    charted = [d for d in _DIFFS if gems[d]] or (["expert"] if scan.notes or scan.texts else [])
+    if not charted:
+        return []
+    tracks, home = _new_tracks("drums", charted, scan, tm)
+
+    dynamics = any(
+        t.strip() in ("ENABLE_CHART_DYNAMICS", "[ENABLE_CHART_DYNAMICS]") for _, t in scan.texts
+    )
+    drum_type = _drum_type(ini, wide, gems)
+    mix, mix_texts = _disco_mix(scan, tracks, tm)
+
+    toms = {n: wide.get(n, []) for n in _TOM_MARKERS}
+    flams = wide.get(109, [])
+    for diff, track in tracks.items():
+        track.settings.update(
+            drum_type=drum_type,
+            pro_drums=drum_type == "four_lane_pro",
+            five_lane_drums=drum_type == "five_lane",
+            chart_dynamics=dynamics,
+        )
+        for r, lane, double in sorted(gems[diff], key=lambda g: (g[0].start, g[1])):
+            flags = _drum_flags(r, lane, double, toms, flams, dynamics, mix[diff])
+            track.hits.append(
+                DrumHit(
+                    time=tm.seconds_at(r.start),
+                    lane=lane,
+                    velocity=r.velocity,
+                    cymbal=_cymbal(lane, drum_type, NoteFlag.TOM_MARKER in flags),
+                    flags=tuple(flags),
+                    tick=r.start,
+                )
+            )
+        track.spans += _drum_spans(diff, toms, flams, wide, coda_tick, tm)
+
+    handled = (*_TOM_MARKERS, 109, 116, 103, 120, 126, 127)
+    _home_extras(home, wide, raw, handled, scan, tm, mix_texts)
+    for track in tracks.values():
+        track.spans.sort(key=lambda s: (s.tick, s.kind))
+        track.text_events.sort(key=lambda e: e.tick)
+    return list(tracks.values())
+
+
+def _split_drum_notes(scan: _Scan) -> tuple[dict, dict[int, list[_Raw]], list[_Raw]]:
+    """(gems per difficulty as (raw, lane, 2x), notes above 102, the rest)."""
+    gems: dict[str, list[tuple[_Raw, int, bool]]] = {d: [] for d in _DIFFS}
     wide: dict[int, list[_Raw]] = {}
     raw: list[_Raw] = []
     for r in scan.notes:
@@ -441,27 +506,22 @@ def _drums(
             gems[diff].append((r, max(off, 0), off == -1))
         else:
             raw.append(r)  # animations (24-51) and unmapped notes
+    return gems, wide, raw
 
-    charted = [d for d in _DIFFS if gems[d]] or (["expert"] if scan.notes or scan.texts else [])
-    if not charted:
-        return []
-    tracks, home = _new_tracks("drums", charted, scan, tm)
 
-    dynamics = any(
-        t.strip() in ("ENABLE_CHART_DYNAMICS", "[ENABLE_CHART_DYNAMICS]") for _, t in scan.texts
-    )
-    has_markers = any(n in wide for n in _TOM_MARKERS)
-    has_lane5 = any(lane == 5 for d in _DIFFS for _, lane, _ in gems[d])
+def _drum_type(ini: Mapping[str, object], wide: dict[int, list[_Raw]], gems: dict) -> str:
+    """ini, then tom markers, then a lane-5 gem."""
     if _ini_bool(ini, "five_lane_drums"):
-        drum_type = "five_lane"
-    elif _ini_bool(ini, "pro_drums") or has_markers:
-        drum_type = "four_lane_pro"
-    elif has_lane5:
-        drum_type = "five_lane"
-    else:
-        drum_type = "four_lane"
+        return "five_lane"
+    if _ini_bool(ini, "pro_drums") or any(n in wide for n in _TOM_MARKERS):
+        return "four_lane_pro"
+    has_lane5 = any(lane == 5 for d in _DIFFS for _, lane, _ in gems[d])
+    return "five_lane" if has_lane5 else "four_lane"
 
-    # Disco flip: `mix` text events per difficulty, kept verbatim on that difficulty's track.
+
+def _disco_mix(scan: _Scan, tracks: dict[str, Track], tm: _Clock) -> tuple[dict, set[int]]:
+    """Disco flip: `mix` text events per difficulty, kept verbatim on that difficulty's track.
+    Also returns the indices of the texts consumed that way."""
     mix: dict[str, list[tuple[int, NoteFlag | None]]] = {d: [] for d in _DIFFS}
     mix_texts: set[int] = set()
     for i, (tick, text) in enumerate(scan.texts):
@@ -475,62 +535,54 @@ def _drums(
                     TextEvent(time=tm.seconds_at(tick), text=text, tick=tick)
                 )
                 mix_texts.add(i)
+    return mix, mix_texts
 
-    toms = {n: wide.get(n, []) for n in _TOM_MARKERS}
-    flams = wide.get(109, [])
-    for diff, track in tracks.items():
-        track.settings.update(
-            drum_type=drum_type,
-            pro_drums=drum_type == "four_lane_pro",
-            five_lane_drums=drum_type == "five_lane",
-            chart_dynamics=dynamics,
-        )
-        for r, lane, double in sorted(gems[diff], key=lambda g: (g[0].start, g[1])):
-            flags: list[NoteFlag] = []
-            if double:
-                flags.append(NoteFlag.DOUBLE_KICK)
-            marker = next((n for n, (ln, _) in _TOM_MARKERS.items() if ln == lane), None)
-            if marker is not None and _covers(toms[marker], r.start):
-                flags.append(NoteFlag.TOM_MARKER)
-            if _covers(flams, r.start):
-                flags.append(NoteFlag.FLAM)
-            if dynamics and r.velocity in (127, 1):
-                flags.append(NoteFlag.ACCENT if r.velocity == 127 else NoteFlag.GHOST)
-            disco = _state_at(mix[diff], r.start)
-            if disco is not None and lane in (1, 2):
-                flags.append(disco)
-            track.hits.append(
-                DrumHit(
-                    time=tm.seconds_at(r.start),
-                    lane=lane,
-                    velocity=r.velocity,
-                    cymbal=_cymbal(lane, drum_type, NoteFlag.TOM_MARKER in flags),
-                    flags=tuple(flags),
-                    tick=r.start,
-                )
-            )
-        spans = track.spans
-        for n, (_, kind) in _TOM_MARKERS.items():
-            spans += [_span(kind, s, tm) for s in toms[n]]
-        spans += [_span(SpanKind.FLAM, s, tm) for s in flams]
-        spans += [_span(SpanKind.STAR_POWER, s, tm) for s in wide.get(116, [])]
-        spans += [_span(SpanKind.SOLO, s, tm) for s in wide.get(103, [])]
-        for s in wide.get(120, []):
-            bre = coda_tick is not None and s.start >= coda_tick
-            spans.append(_span(SpanKind.BIG_ROCK_ENDING if bre else SpanKind.FILL, s, tm))
-        for note_no, kind in ((126, SpanKind.ROLL), (127, SpanKind.SWELL)):
-            spans += [
-                _span(kind, s, tm, str(s.velocity))
-                for s in wide.get(note_no, [])
-                if _lane_reaches(diff, s.velocity)
-            ]
 
-    handled = (*_TOM_MARKERS, 109, 116, 103, 120, 126, 127)
-    _home_extras(home, wide, raw, handled, scan, tm, mix_texts)
-    for track in tracks.values():
-        track.spans.sort(key=lambda s: (s.tick, s.kind))
-        track.text_events.sort(key=lambda e: e.tick)
-    return list(tracks.values())
+def _drum_flags(
+    r: _Raw,
+    lane: int,
+    double: bool,
+    toms: dict[int, list[_Raw]],
+    flams: list[_Raw],
+    dynamics: bool,
+    mix: list[tuple[int, NoteFlag | None]],
+) -> list[NoteFlag]:
+    flags: list[NoteFlag] = []
+    if double:
+        flags.append(NoteFlag.DOUBLE_KICK)
+    marker = next((n for n, (ln, _) in _TOM_MARKERS.items() if ln == lane), None)
+    if marker is not None and _covers(toms[marker], r.start):
+        flags.append(NoteFlag.TOM_MARKER)
+    if _covers(flams, r.start):
+        flags.append(NoteFlag.FLAM)
+    if dynamics and r.velocity in (127, 1):
+        flags.append(NoteFlag.ACCENT if r.velocity == 127 else NoteFlag.GHOST)
+    disco = _state_at(mix, r.start)
+    if disco is not None and lane in (1, 2):
+        flags.append(disco)
+    return flags
+
+
+def _drum_spans(
+    diff: str,
+    toms: dict[int, list[_Raw]],
+    flams: list[_Raw],
+    wide: dict[int, list[_Raw]],
+    coda_tick: int | None,
+    tm: _Clock,
+) -> list[Span]:
+    spans: list[Span] = []
+    for n, (_, kind) in _TOM_MARKERS.items():
+        spans += [_span(kind, s, tm) for s in toms[n]]
+    spans += [_span(SpanKind.FLAM, s, tm) for s in flams]
+    spans += [_span(SpanKind.STAR_POWER, s, tm) for s in wide.get(116, [])]
+    spans += [_span(SpanKind.SOLO, s, tm) for s in wide.get(103, [])]
+    for s in wide.get(120, []):
+        bre = coda_tick is not None and s.start >= coda_tick
+        spans.append(_span(SpanKind.BIG_ROCK_ENDING if bre else SpanKind.FILL, s, tm))
+    for note_no, kind in ((126, SpanKind.ROLL), (127, SpanKind.SWELL)):
+        spans += _lane_spans(diff, kind, wide.get(note_no, []), tm)
+    return spans
 
 
 def _state_at(events: list[tuple[int, NoteFlag | None]], tick: int) -> NoteFlag | None:
