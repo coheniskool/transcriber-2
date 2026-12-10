@@ -83,7 +83,6 @@ def check_hygiene(
     charters: set[str] | None = None,
     scan_error: str | None = None,
 ) -> CheckResult:
-    instrument = ev.instrument
     fails: list[str] = []
     flags: list[str] = []
     vals: dict = {}
@@ -91,37 +90,57 @@ def check_hygiene(
         if scan_error:
             return CheckResult(UNTESTABLE, ["scan_unavailable"], [], {"scan_error": scan_error[:120]})
     else:
-        recorded = 0
-        for i in scan.issues:
-            if i.severity != "error":
-                continue
-            if i.code == "invalidChart" and "is not named" in (i.description or ""):
-                # A stray extra .mid/.chart (original.mid, a backup) beside the real chart: not a defect of it.
-                vals["stray_chart_files"] = int(vals.get("stray_chart_files", 0)) + 1
-                continue
-            folder_fatal = i.code in FOLDER_FATAL
-            diff = (i.difficulty or "").lower()
-            same = (i.instrument or "").lower() == instrument
-            if folder_fatal or (same and diff == "expert"):
-                code = f"scan_error:{i.code}"
-                if code not in fails:
-                    fails.append(code)
-            else:
-                recorded += 1
-        vals["scan_errors_other"] = recorded
-        vals["scan_warnings"] = scan.counts().get("warning", 0)
-    sections = None
+        _scan_findings(scan, ev.instrument, fails, vals)
     if ev.kind == "drums":
-        three = sum(1 for lanes in ev.lanes if len(lanes - {0}) > 2)
-        vals["three_hand"] = three
-        if three > th["three_hand_max"]:
-            fails.append("three_hand")
-        if info.ini_pro_drums and not info.has_pro_markers:
-            flags.append("pro_markers_missing")
-        if info.five_lane:
-            flags.append("five_lane")
+        _drum_hands_and_flags(ev, info, th, fails, flags, vals)
     if charters and norm_charter(info.charter) in charters:
         flags.append("autogen_charter")
+    share = _section_findings(ev, info, th, flags, vals)
+    vals["grid_share"] = None if share is None else round(share, 4)
+    return CheckResult(FAIL if fails else PASS, fails, flags, vals)
+
+
+def _scan_findings(scan, instrument: str, fails: list[str], vals: dict) -> None:
+    """scan-chart errors: those on this instrument's Expert (or the whole folder) fail."""
+    recorded = 0
+    for i in scan.issues:
+        if i.severity != "error":
+            continue
+        if i.code == "invalidChart" and "is not named" in (i.description or ""):
+            # A stray extra .mid/.chart (original.mid, a backup) beside the real chart: not a defect of it.
+            vals["stray_chart_files"] = int(vals.get("stray_chart_files", 0)) + 1
+            continue
+        folder_fatal = i.code in FOLDER_FATAL
+        diff = (i.difficulty or "").lower()
+        same = (i.instrument or "").lower() == instrument
+        if folder_fatal or (same and diff == "expert"):
+            code = f"scan_error:{i.code}"
+            if code not in fails:
+                fails.append(code)
+        else:
+            recorded += 1
+    vals["scan_errors_other"] = recorded
+    vals["scan_warnings"] = scan.counts().get("warning", 0)
+
+
+def _drum_hands_and_flags(
+    ev: Events, info: ChartInfo, th: dict, fails: list[str], flags: list[str], vals: dict
+) -> None:
+    three = sum(1 for lanes in ev.lanes if len(lanes - {0}) > 2)
+    vals["three_hand"] = three
+    if three > th["three_hand_max"]:
+        fails.append("three_hand")
+    if info.ini_pro_drums and not info.has_pro_markers:
+        flags.append("pro_markers_missing")
+    if info.five_lane:
+        flags.append("five_lane")
+
+
+def _section_findings(
+    ev: Events, info: ChartInfo, th: dict, flags: list[str], vals: dict
+) -> float | None:
+    """Auto-generation and section-pattern flags; returns the grid share."""
+    sections = None
     share, single = grid_share(ev)
     if share is not None and share >= th["autogen_grid_share"] and single:
         sections = load_sections(info) if info.path is not None else []
@@ -136,5 +155,4 @@ def check_hygiene(
         vals["pattern_mean"] = None if pat["mean"] is None else round(pat["mean"], 3)
         if pat["mean"] is not None and pat["mean"] < 0.5:
             flags.append("section_pattern")
-    vals["grid_share"] = None if share is None else round(share, 4)
-    return CheckResult(FAIL if fails else PASS, fails, flags, vals)
+    return share
