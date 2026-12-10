@@ -144,40 +144,13 @@ def choose_track(
     that track, or an error. Otherwise: tracks of the right kind (percussion or pitched, with notes);
     one left -> it; several -> narrow to those whose name fits the part, then to those whose General MIDI
     program fits; still several -> refuse and list them. Never guesses between tracks."""
-    by_index = {c.index: c for c in cands}
-    if isinstance(track, int):
-        if track not in by_index:
-            raise UnsupportedTab(f"track {track} out of range (file has {len(cands)} tracks)")
-        return by_index[track]
-    if isinstance(track, str):
-        low = track.lower()
-        exact = [c for c in cands if c.name.strip().lower() == low]
-        hits = exact or [c for c in cands if low in c.name.lower()]
-        if len(hits) == 1:
-            return hits[0]
-        if not hits:
-            raise UnsupportedTab(f"no track named like {track!r}: {[c.name for c in cands]}")
-        raise UnsupportedTab(
-            f"track name {track!r} matches several tracks in {path.name}: "
-            + "; ".join(c.describe() for c in hits)
-            + f". Pass --track {part}=INDEX to pick one."
-        )
+    if isinstance(track, int | str):
+        return _explicit_track(cands, part, track, path)
     pool = [c for c in cands if c.drum == (part == "drums") and c.notes > 0]
     if not pool:
         raise UnsupportedTab(f"no {'drum' if part == 'drums' else 'pitched'} track with notes")
     if len(pool) > 1:
-        kept = [c for c in pool if not _name_excluded(part, c.name)]
-        pool = kept or pool  # never exclude down to nothing
-    if len(pool) > 1:
-        for keep in (
-            lambda c: _name_matches(part, c.name),
-            lambda c: _program_matches(part, c.program),  # strong program evidence only
-        ):
-            sub = [c for c in pool if keep(c)]
-            if sub:
-                pool = sub
-            if len(pool) == 1:
-                break
+        pool = _narrow(pool, part)
     if len(pool) > 1:
         raise UnsupportedTab(
             f"{len(pool)} tracks in {path.name} could be {part} and neither name nor MIDI program "
@@ -187,6 +160,45 @@ def choose_track(
             candidates=pool,
         )
     return pool[0]
+
+
+def _explicit_track(cands: list[Candidate], part: str, track: int | str, path: Path) -> Candidate:
+    """The track the user named, by index or by (part of) its name."""
+    if isinstance(track, int):
+        by_index = {c.index: c for c in cands}
+        if track not in by_index:
+            raise UnsupportedTab(f"track {track} out of range (file has {len(cands)} tracks)")
+        return by_index[track]
+    low = track.lower()
+    exact = [c for c in cands if c.name.strip().lower() == low]
+    hits = exact or [c for c in cands if low in c.name.lower()]
+    if len(hits) == 1:
+        return hits[0]
+    if not hits:
+        raise UnsupportedTab(f"no track named like {track!r}: {[c.name for c in cands]}")
+    raise UnsupportedTab(
+        f"track name {track!r} matches several tracks in {path.name}: "
+        + "; ".join(c.describe() for c in hits)
+        + f". Pass --track {part}=INDEX to pick one."
+    )
+
+
+def _narrow(pool: list[Candidate], part: str) -> list[Candidate]:
+    """Several tracks of the right kind: drop other instruments, then prefer name, then program."""
+    kept = [c for c in pool if not _name_excluded(part, c.name)]
+    pool = kept or pool  # never exclude down to nothing
+    if len(pool) == 1:
+        return pool
+    for keep in (
+        lambda c: _name_matches(part, c.name),
+        lambda c: _program_matches(part, c.program),  # strong program evidence only
+    ):
+        sub = [c for c in pool if keep(c)]
+        if sub:
+            pool = sub
+        if len(pool) == 1:
+            break
+    return pool
 
 
 #: `--track PART=auto-follow`: choose between tied tracks by how well each follows the part's audio.
