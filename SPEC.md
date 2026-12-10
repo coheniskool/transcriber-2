@@ -103,7 +103,7 @@ Acceptance criteria:
   - the editing effort to finish a draft (minutes, and note edits made) compared with charting the same span from scratch;
   - whether review flags point at the errors (error rate inside flagged spans vs outside).
 - **F3.7 Vocal charts (*A2*).** PART VOCALS is generated (STRUM's vocals path: notes 36–84, lyrics, phrases, pitchless notes, harmonies when present) and checked by `scan-chart`. Vocals accuracy is measured (F3.4) but gates nothing; Aaron reviews vocals by watching, not playing.
-- **F3.5 Handoff.** Finished song folders are written to an output folder the existing CH library tool can ingest. 2.0 never writes into the live library.
+- **F3.5 Handoff.** Finished song folders are written to an output folder the existing CH library tool can ingest. 2.0 never writes into the live library. *A3 (2026-12-10):* the handoff contract (ready folder, Finish action, filing) is `SPEC-suite.md` §2.
 
 Acceptance criteria:
 - **AC8.** A generated song folder loads and plays in Clone Hero with audio on all stems. Checked manually with the playtest checklist (§5).
@@ -272,7 +272,7 @@ Test media: commit no copyrighted audio. Fixtures are synthesized clips or refer
 
 ## 9. Out of scope (v1 of the spec)
 
-- Library management: naming, video download, offsets, metadata, dedupe. The existing CH library tool does these after the handoff.
+- Library management inside the engine: naming, video download, offsets, metadata, dedupe. The existing CH library tool does these after the handoff. *A3 (2026-12-10):* the app calls that tool for them (`SPEC-suite.md`).
 - Training new models. STRUM's training scripts stay available, but retraining is a later decision.
 - Distribution to other people, signing or notarisation.
 - macOS/Linux builds beyond keeping StemKit's CI green.

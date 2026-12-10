@@ -142,7 +142,7 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 ## Stage 4: Desktop app (M4)
 - [ ] W1 T22 Rebrand, telemetry + updater off (also ship a NOTICE file quoting STRUM\'s MIT declaration; vendored STRUM has no LICENSE file) · CP3 · Haiku 5.5 / low · S
 - [ ] W2 T23 Python 3.12 bootstrap + model setup · T22 · Sonnet 5.5 / medium · M
-- [ ] W3 T24a Engine contract + job lifecycle · T23 · Opus 5.5 / high · M
+- [ ] W3 T24a Engine contract + job lifecycle (also covers downloader `plan`/`question`/version, SPEC-suite §2) · T23 · Opus 5.5 / high · M
 - [ ] W3 T24b Main-process runner · T24a · Sonnet 5.5 / medium · M
 - [ ] W3 T24c Processing UI + library view · T24a · Sonnet 5.5 / medium · M (parallel to T24b)
 - [ ] W3 T24d Real-run check (YouTube link) · T24b T24c · Haiku 5.5 / low · S
@@ -151,3 +151,24 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [ ] W4 T27 Batch queue · T24 · Sonnet 5.5 / medium · M
 - [ ] W5 T28 Fresh-install test · T25 T26 T27 · Sonnet 5.5 / medium · S
 - [ ] **CHECKPOINT 4:** Aaron installs and uses it
+
+
+## Stage 5: Suite (SPEC-suite.md)
+- [ ] U1 Downloader job skeleton with read-only `report` · T24a CP4 · Sonnet 5.5 / medium · M
+- [ ] U2a Record moves and new folders in backups · U1 · Opus 5.5 / high · M
+- [ ] U2b Undo moves and new folders · U2a · Sonnet 5.5 / medium · M
+- [ ] U3 `file-song`: draft into library · U2b · Sonnet 5.5 / medium · M
+- [ ] U4 `add-video` for chosen folders · U3 · Sonnet 5.5 / medium · M
+- [ ] **CHECKPOINT 5a:** Aaron reviews the downloader's filing and video results on the test library.
+- [ ] U5 Compare the two offset implementations · CP4 · Opus 5.5 / high · S
+- [ ] U6 App runs downloader jobs, with settings · T24b U1 · Sonnet 5.5 / medium · M
+- [ ] U7 Finish button and question review list · U3 U4 U6 · Sonnet 5.5 / medium · M
+- [ ] U8 End-to-end check (S1) · U7 · Haiku 5.5 / low · S
+- [ ] **CHECKPOINT 5b:** Aaron decides whether the app may write to `M:\_Organized\Songs`.
+- [ ] U9 `resync` and `screen` actions · U8 · Sonnet 5.5 / medium · S
+- [ ] U10 `fix-names` with preview and undo · U9 · Sonnet 5.5 / medium · M
+- [ ] U11 `metadata` with preview and undo · U10 · Sonnet 5.5 / medium · S
+- [ ] U12 `duplicates` with preview and undo · U11 · Sonnet 5.5 / medium · M
+- [ ] U13 Unplayable-video cleanup with preview and undo · U12 · Sonnet 5.5 / medium · S
+- [ ] U14 App library screens and undo · U13 · Sonnet 5.5 / medium · M
+- [ ] **CHECKPOINT 5c:** Aaron runs each library action once.

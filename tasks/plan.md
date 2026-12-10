@@ -893,7 +893,7 @@ Order: T20a → T20b → T20c; T20e after T18; T20d after T18 and T19 (it plays 
 
 #### T21 Handoff and M3 report
 - **Needs:** T16, T19, T20 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
-- **Build:** song folders written to `T2_DATA\out\clonehero\`; `docs/reports/m3-outputs.md` with AC8–AC10 and AC13–AC15, the ceiling, style distance, intervals, the locked-run log, provenance and playtest notes. Verified and not-yet-measured results in separate sections.
+- **Build:** song folders written to the draft folder, default `F:\transcriber-2\drafts` (`SPEC-suite.md`); `docs/reports/m3-outputs.md` with AC8–AC10 and AC13–AC15, the ceiling, style distance, intervals, the locked-run log, provenance and playtest notes. Verified and not-yet-measured results in separate sections.
 - **Done when:** the CH library tool's dry-run scan of the output folder shows no errors.
 
 **═══ CHECKPOINT 3:** Aaron playtests 3 songs and reviews the M3 report, including the blind playtest (T20d) and draft-usefulness trial (T20e). Decides SPEC §10.9 (keep STRUM's lane model or try a replacement).
@@ -929,6 +929,7 @@ Order: T24a → T24b ∥ T24c → T24d. T24c runs against a recorded JSON-lines 
   - TypeScript types for the JSON lines (`progress`, `stem`, `done`, `error`, as `t2 run` emits them), the job lifecycle (spawn, cancel, crash, one GPU job), and the stage status model.
   - How a per-stage re-run maps to `t2 run --force STAGE`; what, if anything, is kept from StemKit's `pipeline.ts`.
   - A short ADR, and a JSON-lines fixture recorded from a real `t2 run`.
+  - *Suite (2026-12-10, `SPEC-suite.md` §2):* the contract also covers the video downloader: a first line stating the protocol version, plus `plan` and `question` lines.
 - **Done when:** the types, ADR and fixture are committed.
 
 ##### T24b Main-process runner
@@ -1030,3 +1031,132 @@ Tab interval agreement unmeasured (needs pitched source, CP2); part-level accept
 - Gallows Pole g2 is a second steel guitar, not a true decoy; scoring like the real part is expected; it is refused only by the null margin.
 - Library charts against their own stems are refused for Viva la Vida, Bat Country and Pearl Jam: a recall gap for the follow aligner.
 - The Black Dog drum chart control moved -0.028 with the silence trim (still accepted).
+
+---
+
+## STAGE 5: Suite (video downloader in the app)
+
+Spec: `SPEC-suite.md` (approved 2026-12-10). Phase P0 is inside T24a and P1 is Stage 4; this stage is P2-P4. "downloader" means the `clonehero-video-downloader` repo.
+
+Order: U1 → U2a → U2b → U3 → U4, with U5 in parallel; then U6 (after U1, parallel to U2a-U4) → U7 → U8; then U9 → U14 in sequence (shared `suite_job.py`).
+
+Risks: a library write that cannot be undone (U2a first, test library until 5b); YouTube blocking downloads (cookies file); the two Python environments drifting from the contract (shared fixtures).
+
+#### U1 Downloader job skeleton with read-only `report`
+- **Needs:** T24a CP4 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** `suite_job.py report` speaks the T24a protocol and never reads the keyboard.
+- **Done when:**
+  - Output validates against the T24a contract: `pytest tests/test_suite_protocol.py`
+  - Completes with stdin closed (same test)
+- **Files:** downloader: `suite_job.py`, `suite_protocol.py`, `tests/test_suite_protocol.py`
+
+#### U2a Record moves and new folders in backups
+- **Needs:** U1 · **Model:** Opus 5.5 · **Effort:** high · **Size:** M
+- **Build:** Riskiest piece first. `backup_tools.py` records only single-file `create` and `modify`; add folder move and folder create to the manifest.
+- **Done when:**
+  - A move and a new folder are logged before they happen, including when interrupted: `pytest tests/test_suite_manifest.py`
+- **Files:** downloader: `backup_tools.py`, `tests/test_suite_manifest.py`
+
+#### U2b Undo moves and new folders
+- **Needs:** U2a · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** `restore_backup.py` reverses the U2a records.
+- **Done when:**
+  - Apply then undo leaves a sample library byte-identical: `pytest tests/test_suite_undo.py`
+  - An interrupted apply can be undone (same test)
+- **Files:** downloader: `restore_backup.py`, `tests/test_suite_undo.py`
+
+#### U3 `file-song`: draft into library
+- **Needs:** U2b · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** Checks files and `song.ini` (scan-chart is run by the app, U7), previews, copies on apply. Same artist and name raises a `question`; never overwrites.
+- **Done when:**
+  - Preview changes no file (hash compare): `pytest tests/test_suite_file_song.py`
+  - Unready or duplicate folders are refused or asked (same test)
+- **Files:** downloader: `suite_file.py`, `suite_job.py`, test
+
+#### U4 `add-video` for chosen folders
+- **Needs:** U3 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** Reuses `tools/run_library.py`'s search, screen, download and offset steps. Uncertain match raises a `question`. Each app job has its own limit of 50 downloads; it does not use `run_library`'s saved lifetime budget.
+- **Done when:**
+  - `pytest tests/test_suite_add_video.py` passes with fake search and download, including a 51st video added by a later job
+  - One real song in `M:\_Organized\Test` gets a synced video (record in the task)
+- **Files:** downloader: `suite_video.py`, `suite_job.py`, test
+
+**CHECKPOINT 5a:** Aaron reviews the downloader's filing and video results on the test library.
+
+#### U5 Compare the two offset implementations
+- **Needs:** CP4 · **Model:** Opus 5.5 · **Effort:** high · **Size:** S
+- **Build:** Parallel with U1-U4. Decide whether the engine copy and the downloader's do the same job.
+- **Done when:**
+  - Both run on the same song set and the differences are written to `tasks/findings/U5.md`
+- **Files:** engine and downloader, read-only; `tasks/findings/U5.md`
+
+#### U6 App runs downloader jobs, with settings
+- **Needs:** T24b U1 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** Settings: library, draft folder (`F:\transcriber-2\drafts`), downloader folder, ffmpeg, yt-dlp, cookies file. Library defaults to `M:\_Organized\Test`.
+- **Done when:**
+  - A fake downloader covers done, crash, cancel and unknown version: `node --test --experimental-strip-types src/main/downloader.test.ts`
+  - `npm run typecheck` passes
+  - `npm test` runs the new test
+- **Files:** app: `src/main/downloader.ts`, `src/main/settings.ts`, `src/shared/types.ts`, test, `package.json` (add the new test to the `test` script)
+
+#### U7 Finish button and question review list
+- **Needs:** U3 U4 U6 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** Finish runs `tools/scan` (scan-chart) and stops on failure, previews the filing, applies on confirm, then starts the video search. Questions are listed and answered as a follow-up job.
+- **Done when:**
+  - `npm run typecheck` passes
+  - In `npm run dev`, Finish on a fixture draft shows the preview and writes only after confirm
+- **Files:** app: renderer components, `src/main/index.ts`
+
+#### U8 End-to-end check (S1)
+- **Needs:** U7 · **Model:** Haiku 5.5 · **Effort:** low · **Size:** S
+- **Build:** YouTube link to draft, Moonscraper edit, Finish, play in Clone Hero. Needs Aaron.
+- **Done when:**
+  - Aaron confirms audio on all stems and synced video; recorded in `tasks/findings/U8.md`
+- **Files:** `tasks/findings/U8.md`
+
+**CHECKPOINT 5b:** Aaron decides whether the app may write to `M:\_Organized\Songs`.
+
+#### U9 `resync` and `screen` actions
+- **Needs:** U8 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** Wraps the existing `run_library.py` phases.
+- **Done when:**
+  - Preview writes nothing and apply is undoable: `pytest tests/test_suite_resync.py`
+- **Files:** downloader: `suite_video.py`, test
+
+#### U10 `fix-names` with preview and undo
+- **Needs:** U9 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** Renames and `_needs_review` moves go through the U2a backups.
+- **Done when:**
+  - Preview changes nothing; apply then undo is byte-identical: `pytest tests/test_suite_fix_names.py`
+- **Files:** downloader: `suite_names.py`, test
+
+#### U11 `metadata` with preview and undo
+- **Needs:** U10 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** `song.ini` fills are backed up before writing.
+- **Done when:**
+  - Apply then undo is byte-identical: `pytest tests/test_suite_metadata.py`
+- **Files:** downloader: `suite_metadata.py`, test
+
+#### U12 `duplicates` with preview and undo
+- **Needs:** U11 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** Moves to `_duplicates_review` go through the U2a backups; nothing is deleted.
+- **Done when:**
+  - Apply then undo is byte-identical: `pytest tests/test_suite_duplicates.py`
+- **Files:** downloader: `suite_dupes.py`, test
+
+#### U13 Unplayable-video cleanup with preview and undo
+- **Needs:** U12 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** S
+- **Build:** The startup scan deletes non-VP8 WebM files today; from the app it must preview and back up first.
+- **Done when:**
+  - Preview deletes nothing; apply then undo restores the file: `pytest tests/test_suite_cleanup.py`
+- **Files:** downloader: `suite_cleanup.py`, test
+
+#### U14 App library screens and undo
+- **Needs:** U13 · **Model:** Sonnet 5.5 · **Effort:** medium · **Size:** M
+- **Build:** One screen to pick an action, review the preview, confirm and undo.
+- **Done when:**
+  - Each action runs against the fake downloader: `node --test --experimental-strip-types src/main/downloader.test.ts`
+  - `npm run typecheck` passes
+- **Files:** app: renderer components
+
+**CHECKPOINT 5c:** Aaron runs each library action once.
