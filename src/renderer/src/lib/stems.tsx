@@ -1,5 +1,5 @@
 import type { StemId } from '../../../shared/types'
-import { MicIcon, DrumIcon, BassIcon, WaveIcon, PianoIcon, GuitarIcon } from '../components/Icons'
+import { MicIcon, DrumIcon, BassIcon, WaveIcon, PianoIcon, GuitarIcon } from './Icons'
 
 export interface StemMeta {
   id: StemId

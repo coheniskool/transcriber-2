@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isLocalId } from '../../../shared/local'
-import { SpeakerIcon } from '../components/Icons'
+import { SpeakerIcon } from './Icons'
 
 // library thumbnails resolve through the local cache in the main process
 // (userData/thumbs). Setting changes re-resolve: hideVideo on/off changes

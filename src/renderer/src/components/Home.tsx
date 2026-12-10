@@ -11,7 +11,7 @@ import {
 import { parseVideoId } from '../../../shared/url'
 import { STEM_INFO, PREFERRED_ORDER } from '../lib/stems'
 import { fmtTime } from '../lib/format'
-import { GearIcon, FolderIcon } from './Icons'
+import { GearIcon, FolderIcon } from '../lib/Icons'
 
 interface Props {
   hasSongs: boolean

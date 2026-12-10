@@ -10,7 +10,7 @@ import { Player, releaseBufferCache } from './components/Player'
 import { Setup } from './components/Setup'
 import { Settings } from './components/Settings'
 import { About } from './components/About'
-import { LogoMark } from './components/Icons'
+import { LogoMark } from './lib/Icons'
 
 interface EnvLog {
   message: string

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { EnvStatus } from '../../../shared/types'
-import { LogoMark } from './Icons'
+import { LogoMark } from '../lib/Icons'
 
 interface Props {
   status: EnvStatus

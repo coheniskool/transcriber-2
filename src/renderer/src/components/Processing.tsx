@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { JobProgress } from '../../../shared/types'
 import { fmtTime } from '../lib/format'
 import { SongThumb } from '../lib/thumbs'
-import { XIcon } from './Icons'
+import { XIcon } from '../lib/Icons'
 
 const STAGES: { id: JobProgress['stage']; label: string }[] = [
   { id: 'metadata', label: 'Reading video' },
