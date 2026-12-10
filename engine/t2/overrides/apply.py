@@ -296,52 +296,34 @@ def _apply_tab_group(
     leaves the detector output as it was and says why in a review span and the report."""
     from t2.overrides.follow.api import follow_tab
     from t2.overrides.follow.merge import DETECTOR
-    from t2.overrides.follow.settings import FOLLOW_VERSION, FollowSettings
+    from t2.overrides.follow.settings import FollowSettings
 
-    reports = {id(sp): OverrideReport(sp.part, sp.mode, False, source=DETECTOR) for sp in specs}
+    reports = [OverrideReport(sp.part, sp.mode, False, source=DETECTOR) for sp in specs]
     refs: dict[str, TabRef] = {}
     stems: dict[str, Path] = {}
     names: dict[str, str] = {}
     detected: dict[str, Track | None] = {}
-    live: list[OverrideSpec] = []
-    for sp in list(specs):
-        rep = reports[id(sp)]
-        try:
-            if (
-                sp.track == AUTO_FOLLOW
-            ):  # `--track PART=auto-follow`: the audio picks between tied tracks
-                resolved = dataclasses.replace(
-                    sp, track=_resolve_auto_follow(af, song_dir, sp, claims)
-                )
-                reports[id(resolved)] = reports.pop(id(sp))
-                specs[specs.index(sp)] = sp = resolved
-            refs[sp.part] = _read_claimed(sp, claims)
-        except (UnsupportedPart, UnsupportedTab, FileNotFoundError) as e:
-            rep.reason = f"cannot read the reference: {e}"
-            _flag(af, sp, f"override_mismatch: {rep.reason}", detector=f"override.{sp.kind}")
+    live: list[tuple[OverrideSpec, OverrideReport]] = []
+    for sp, rep in zip(specs, reports, strict=True):
+        got = _prepare_tab_spec(af, song_dir, sp, rep, claims)
+        if got is None:
             continue
-        audio, name = _audio_for(af, song_dir, sp.part)
-        if audio is None:
-            rep.reason = "no audio to align to (no stem and no source file)"
-            _flag(af, sp, rep.reason, detector=DETECTOR)
-            continue
-        rep.audio = name
-        stems[sp.part], names[sp.part] = audio, name
+        sp, ref, audio = got
+        refs[sp.part], stems[sp.part], names[sp.part] = ref, audio, rep.audio
         prior = af.parts.get(sp.part)
         detected[sp.part] = prior.value if prior is not None and prior.status == "ok" else None
-        live.append(sp)
+        live.append((sp, rep))
     if not live:
-        return [reports[id(sp)] for sp in specs]
-    cfg = next((sp.follow for sp in live if sp.follow is not None), None) or FollowSettings()
+        return reports
+    cfg = next((sp.follow for sp, _ in live if sp.follow is not None), None) or FollowSettings()
     res = follow_tab(
-        {sp.part: refs[sp.part] for sp in live},
-        {sp.part: stems[sp.part] for sp in live},
-        {sp.part: detected[sp.part] for sp in live},
+        {sp.part: refs[sp.part] for sp, _ in live},
+        {sp.part: stems[sp.part] for sp, _ in live},
+        {sp.part: detected[sp.part] for sp, _ in live},
         cfg,
     )
-    for sp in live:
-        rep, pf = reports[id(sp)], res.parts[sp.part]
-        ref = refs[sp.part]
+    for sp, rep in live:
+        pf = res.parts[sp.part]
         rep.source = DETECTOR
         if pf.metrics is not None:
             rep.align = _metrics_dict(pf.metrics, res.song_kappa, pf.transposition, res.song_null)
@@ -349,59 +331,119 @@ def _apply_tab_group(
             rep.reason = (res.reason if not res.accepted else pf.reason) + " (detector output kept)"
             _flag(af, sp, rep.reason, detector=DETECTOR)
             continue
-        assert pf.merge is not None and pf.metrics is not None
-        det_name = "override.gp" if ref.kind == "guitarpro" else "override.midi"
-        prior = af.parts.get(sp.part)
-        prior_track = detected[sp.part]
-        by = Provenance(
-            detector=DETECTOR,
-            version=version,
-            source="override",
-            settings={
-                "path": str(sp.path),
-                "mode": sp.mode,
-                "audio": names[sp.part],
-                "follow_version": FOLLOW_VERSION,
-                "tab_format": det_name,
-                "tab_track": ref.track_name,
-                "song_kappa": round(res.song_kappa, 4),
-                "transposition": pf.transposition,
-                "counts": {
-                    "matched": pf.merge.matched,
-                    "tab_only": pf.merge.tab_only,
-                    "audio_only_kept": pf.merge.audio_only_kept,
-                    "audio_only_dropped": pf.merge.audio_only_dropped,
-                },
-                "tab_only_setting": cfg.tab_only,
-                "audio_only_setting": cfg.audio_only,
-                "metrics": rep.align,
-                **({"replaces": prior.by.detector} if prior is not None else {}),
-            },
-            inputs=(names[sp.part],),
+        by = _follow_provenance(
+            af, sp, rep, refs[sp.part], pf, res.song_kappa, names[sp.part], cfg, version
         )
-        if sp.mode == "check":
-            if prior is None or prior_track is None:
-                rep.reason = "no detector output to check (part not ok)"
-                continue
-            prior.checks.append(
-                Check(by=by, metric="follow_kappa", value=pf.metrics.kappa, details=rep.align)
-            )
-            af.review.extend(_uncovered_spans(sp.part, pf.metrics, res.warp))
-            rep.applied = True
-            continue
-        field_ = Detected(by=by, status="ok", value=pf.merge.track)
-        check = _compare(prior_track, pf.merge.track, sp.part)
-        if check and prior is not None:
-            field_.checks.append(_check(prior.by, "prior_detector_onset_f1_100ms", check))
-            rep.f1, rep.f1_searched, rep.f1_offset_s = (
-                check["f1"],
-                check["f1_searched"],
-                check["offset"],
-            )
-        af.review.extend(pf.merge.spans)
-        af.parts[sp.part] = field_
+        _apply_followed(af, sp, rep, pf, res.warp, by, detected[sp.part])
+    return reports
+
+
+def _prepare_tab_spec(
+    af: AnalysisFile,
+    song_dir: Path,
+    sp: OverrideSpec,
+    rep: OverrideReport,
+    claims: dict[tuple[Path, int], str],
+) -> tuple[OverrideSpec, TabRef, Path] | None:
+    """Read the tab track and find the audio for one spec; None (with `rep` and a review span saying
+    why) when either is missing. The returned spec has `auto-follow` resolved to a track."""
+    from t2.overrides.follow.merge import DETECTOR
+
+    try:
+        # `--track PART=auto-follow`: the audio picks between tied tracks
+        if sp.track == AUTO_FOLLOW:
+            sp = dataclasses.replace(sp, track=_resolve_auto_follow(af, song_dir, sp, claims))
+        ref = _read_claimed(sp, claims)
+    except (UnsupportedPart, UnsupportedTab, FileNotFoundError) as e:
+        rep.reason = f"cannot read the reference: {e}"
+        _flag(af, sp, f"override_mismatch: {rep.reason}", detector=f"override.{sp.kind}")
+        return None
+    audio, name = _audio_for(af, song_dir, sp.part)
+    if audio is None:
+        rep.reason = "no audio to align to (no stem and no source file)"
+        _flag(af, sp, rep.reason, detector=DETECTOR)
+        return None
+    rep.audio = name
+    return sp, ref, audio
+
+
+def _follow_provenance(
+    af: AnalysisFile,
+    sp: OverrideSpec,
+    rep: OverrideReport,
+    ref: TabRef,
+    pf: Any,
+    song_kappa: float,
+    audio_name: str,
+    cfg: FollowSettings,
+    version: str,
+) -> Provenance:
+    from t2.overrides.follow.merge import DETECTOR
+    from t2.overrides.follow.settings import FOLLOW_VERSION
+
+    assert pf.merge is not None and pf.metrics is not None
+    prior = af.parts.get(sp.part)
+    return Provenance(
+        detector=DETECTOR,
+        version=version,
+        source="override",
+        settings={
+            "path": str(sp.path),
+            "mode": sp.mode,
+            "audio": audio_name,
+            "follow_version": FOLLOW_VERSION,
+            "tab_format": "override.gp" if ref.kind == "guitarpro" else "override.midi",
+            "tab_track": ref.track_name,
+            "song_kappa": round(song_kappa, 4),
+            "transposition": pf.transposition,
+            "counts": {
+                "matched": pf.merge.matched,
+                "tab_only": pf.merge.tab_only,
+                "audio_only_kept": pf.merge.audio_only_kept,
+                "audio_only_dropped": pf.merge.audio_only_dropped,
+            },
+            "tab_only_setting": cfg.tab_only,
+            "audio_only_setting": cfg.audio_only,
+            "metrics": rep.align,
+            **({"replaces": prior.by.detector} if prior is not None else {}),
+        },
+        inputs=(audio_name,),
+    )
+
+
+def _apply_followed(
+    af: AnalysisFile,
+    sp: OverrideSpec,
+    rep: OverrideReport,
+    pf: Any,
+    warp: Any,
+    by: Provenance,
+    prior_track: Track | None,
+) -> None:
+    """Write one accepted part into `af`: a check on the detector output, or its replacement."""
+    prior = af.parts.get(sp.part)
+    if sp.mode == "check":
+        if prior is None or prior_track is None:
+            rep.reason = "no detector output to check (part not ok)"
+            return
+        prior.checks.append(
+            Check(by=by, metric="follow_kappa", value=pf.metrics.kappa, details=rep.align)
+        )
+        af.review.extend(_uncovered_spans(sp.part, pf.metrics, warp))
         rep.applied = True
-    return [reports[id(sp)] for sp in specs]
+        return
+    field_ = Detected(by=by, status="ok", value=pf.merge.track)
+    check = _compare(prior_track, pf.merge.track, sp.part)
+    if check and prior is not None:
+        field_.checks.append(_check(prior.by, "prior_detector_onset_f1_100ms", check))
+        rep.f1, rep.f1_searched, rep.f1_offset_s = (
+            check["f1"],
+            check["f1_searched"],
+            check["offset"],
+        )
+    af.review.extend(pf.merge.spans)
+    af.parts[sp.part] = field_
+    rep.applied = True
 
 
 def _resolve_auto_follow(
