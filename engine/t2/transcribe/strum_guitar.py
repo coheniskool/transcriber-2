@@ -403,14 +403,9 @@ def transcribe(
 
     viterbi = _install_viterbi() if backend == "hybrid" and part == "guitar" else None
     started = time.perf_counter()
-    fallback = None
-    chart, warnings, exc, peak, trace = _run_once(part, stem, tempo_bpm, backend, device, ckpts)
-    if chart is None and device == "cuda" and _is_oom(warnings, exc):
-        fallback = "cuda out of memory; re-ran on cpu"
-        release_models()
-        chart, more, exc, _, trace = _run_once(part, stem, tempo_bpm, backend, "cpu", ckpts)
-        warnings += more
-        device = "cpu"
+    chart, warnings, exc, peak, trace, device, fallback = _run_with_fallback(
+        part, stem, tempo_bpm, backend, device, ckpts
+    )
     seconds = round(time.perf_counter() - started, 2)
 
     if chart is None:
@@ -422,6 +417,39 @@ def transcribe(
     notes, dropped = map_chart(chart, backend, trace if backend == "hybrid" else None)
     if backend == "hybrid" and trace.problem:
         warnings.append(trace.problem)
+    settings = _result_settings(part, backend, tempo_bpm, ckpts, notes, trace, warnings, viterbi)
+    if not notes:
+        warnings.append("STRUM returned no notes (silent stem, or no onset passed the threshold)")
+    return NoteResult(
+        notes=notes,
+        device_used=device,
+        peak_vram_mb=peak,
+        seconds=seconds,
+        fallback=fallback,
+        warnings=warnings,
+        dropped=dropped,
+        settings=settings,
+    )
+
+
+def _run_with_fallback(part, stem, tempo_bpm, backend, device, ckpts) -> tuple:
+    """`_run_once`, again on CPU after a CUDA out-of-memory.
+
+    Returns (chart, warnings, exception, peak VRAM, trace, device used, fallback note)."""
+    fallback = None
+    chart, warnings, exc, peak, trace = _run_once(part, stem, tempo_bpm, backend, device, ckpts)
+    if chart is None and device == "cuda" and _is_oom(warnings, exc):
+        fallback = "cuda out of memory; re-ran on cpu"
+        release_models()
+        chart, more, exc, _, trace = _run_once(part, stem, tempo_bpm, backend, "cpu", ckpts)
+        warnings += more
+        device = "cpu"
+    return chart, warnings, exc, peak, trace, device, fallback
+
+
+def _result_settings(
+    part, backend, tempo_bpm, ckpts, notes, trace, warnings, viterbi
+) -> dict[str, Any]:
     settings: dict[str, Any] = {
         "backend": backend,
         "tempo_bpm": round(float(tempo_bpm), 3),
@@ -440,18 +468,7 @@ def transcribe(
         fell_back = any("learned fret mapper unavailable" in w for w in warnings)
         settings["fret_mapper"] = "rule (learned mapper failed)" if fell_back else "learned"
         settings["viterbi"] = viterbi
-    if not notes:
-        warnings.append("STRUM returned no notes (silent stem, or no onset passed the threshold)")
-    return NoteResult(
-        notes=notes,
-        device_used=device,
-        peak_vram_mb=peak,
-        seconds=seconds,
-        fallback=fallback,
-        warnings=warnings,
-        dropped=dropped,
-        settings=settings,
-    )
+    return settings
 
 
 def transcribe_guitar(stem: Path, *, tempo_bpm: float, backend: str | None = None, device="auto"):
