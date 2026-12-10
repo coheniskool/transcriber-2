@@ -368,16 +368,33 @@ def assemble(
         artist=ingest.get("artist"),
         album=ingest.get("album"),
     )
+    stems = _stem_fields(record)
+    song, review = _song_fields(record)
+    parts, keys_review = _part_fields(record, song, ingest["duration"])
+    review += keys_review
+    run = _run_info(record, seconds)
+    return AnalysisFile(source=source, song=song, run=run, stems=stems, parts=parts, review=review)
+
+
+def _first_record(record: RunRecord, stage: str) -> StageRecord | None:
+    return next((r for r in record.stages if r.stage == stage), None)
+
+
+def _stem_fields(record: RunRecord) -> dict[StemName, Detected[StemAudio]]:
     stems: dict[StemName, Detected[StemAudio]] = {}
     for model, plan in STEM_PLAN.items():
-        rec = next((r for r in record.stages if r.stage == stage_name(model)), None)
+        rec = _first_record(record, stage_name(model))
         for stem in plan:
             stems[stem] = _stem_field(stem, model, rec)
-    stems = {k: stems[k] for k in STEM_ORDER if k in stems}
+    return {k: stems[k] for k in STEM_ORDER if k in stems}
+
+
+def _song_fields(record: RunRecord) -> tuple[SongAnalysis, list[ReviewSpan]]:
+    """The song-level fields except lyrics, and the tempo review spans."""
     song = SongAnalysis(**{k: _pending(d, i) for k, (d, i) in _SONG_DETECTORS.items()})
     for fld, stage in _SONG_STAGE_FIELDS.items():  # T9: tuning, key, chords
         det, inputs = _SONG_DETECTORS[fld]
-        rec = next((r for r in record.stages if r.stage == stage), None)
+        rec = _first_record(record, stage)
         setattr(song, fld, song_detect.detected(fld, det, rec, engine_version(), inputs))
     review: list[ReviewSpan] = []  # T13c: tempo disagreement spans
     by_stage = {r.stage: r for r in record.stages}
@@ -391,11 +408,20 @@ def assemble(
     song.sections = tempo_map.sections_field(
         by_stage.get(tempo_map.SECTIONS_STAGE), engine_version(), _SONG_DETECTORS["sections"][1]
     )
+    return song, review
+
+
+def _part_fields(
+    record: RunRecord, song: SongAnalysis, duration: float
+) -> tuple[dict, list[ReviewSpan]]:
+    """The instrument parts (and `song.lyrics`, which the vocals stage produces), plus the keys
+    review spans."""
+    by_stage = {r.stage: r for r in record.stages}
     parts = {p: _pending(d, (f"stems.{s}",)) for p, (d, s) in _PART_DETECTORS.items()}
-    drums_rec = next((r for r in record.stages if r.stage == drums_detect.STAGE_NAME), None)
+    drums_rec = _first_record(record, drums_detect.STAGE_NAME)
     parts["drums"] = drums_detect.drums_field(drums_rec, engine_version())
     for part in guitar_bass.PARTS:
-        rec = next((r for r in record.stages if r.stage == guitar_bass.stage_name(part)), None)
+        rec = _first_record(record, guitar_bass.stage_name(part))
         parts[part] = guitar_bass.part_field(part, rec, engine_version())
     voc_rec = by_stage.get(vocals_detect.STAGE_NAME)  # T12: vocals (+ harmony line) and lyrics
     parts["vocals"] = vocals_detect.vocals_field(voc_rec, engine_version())
@@ -405,7 +431,10 @@ def assemble(
     song.lyrics = vocals_detect.lyrics_field(voc_rec, engine_version())
     keys_rec = by_stage.get(keys_detect.STAGE_NAME)
     parts["keys"] = keys_detect.keys_field(keys_rec, engine_version())
-    review += keys_detect.keys_review(keys_rec, ingest["duration"])
+    return parts, keys_detect.keys_review(keys_rec, duration)
+
+
+def _run_info(record: RunRecord, seconds: float) -> RunInfo:
     outs = [r.outputs for r in record.stages if r.outputs and "peak_vram_mb" in r.outputs]
     peaks = [o["peak_vram_mb"] for o in outs if o["peak_vram_mb"] is not None]
     device = "cuda" if any(o.get("device") == "cuda" for o in outs) else "cpu"
@@ -415,7 +444,7 @@ def assemble(
         )
         for r in record.stages
     ]
-    run = RunInfo(
+    return RunInfo(
         engine_version=engine_version(),
         created_at=datetime.now().astimezone().isoformat(timespec="seconds"),
         device=device,
@@ -423,7 +452,6 @@ def assemble(
         peak_vram_mb=max(peaks) if peaks else None,
         stages=timings,
     )
-    return AnalysisFile(source=source, song=song, run=run, stems=stems, parts=parts, review=review)
 
 
 def write_analysis(af: AnalysisFile, path: Path) -> None:
