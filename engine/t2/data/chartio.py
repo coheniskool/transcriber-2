@@ -185,27 +185,12 @@ def parse_midi(path: Path) -> ParsedChart:
         pc.error = f"midi: {type(e).__name__}: {e}"[:200]
         return pc
     ppq = mf.ticks_per_beat or 480
-    tempos: list[tuple[int, float]] = []
-    tracks_info = []
-    for ti, tr in enumerate(mf.tracks):
-        tick = 0
-        name = ""
-        notes: list[tuple[int, int]] = []  # (tick, note) note-on
-        for msg in tr:
-            tick += msg.time
-            if msg.type == "set_tempo":
-                tempos.append((tick, msg.tempo / 1e6))
-            elif msg.type == "track_name" and not name:
-                name = msg.name.strip()
-            elif msg.type == "note_on" and msg.velocity > 0:
-                notes.append((tick, msg.note))
-        tracks_info.append((ti, name, notes, tick))
+    tempos, tracks_info = _midi_tracks(mf)
     tm = _TempoMap(ppq, tempos)
     if tracks_info:
-        first = tracks_info[0][1]
-        pc.song_name = first
+        pc.song_name = tracks_info[0][0]
     end_tick = 0
-    for ti, name, notes, last in tracks_info:
+    for name, notes, last in tracks_info:
         end_tick = max(end_tick, last)
         inst = _MIDI_TRACK.get(name.upper())
         if inst is None or not notes:
@@ -214,31 +199,59 @@ def parse_midi(path: Path) -> ParsedChart:
             ticks = sorted({t for t, n in notes if 36 <= n <= 84})
             if ticks:
                 pc.diffs[inst] = "X"
-                pc.onsets[inst] = [round(tm.at(t), 4) for t in ticks]
-                pc.counts[inst] = len(ticks)
+                _set_onsets(pc, inst, ticks, tm)
             continue
         if inst.startswith("pro_"):
             pc.diffs[inst] = pc.diffs.get(inst, "") or "X"
             continue
-        by_diff: dict[str, set[int]] = {}
-        for t, n in notes:
-            for base, d in _MIDI_DIFF_BASE.items():
-                lo = base - 1 if inst in ("drums", "ghl_guitar", "ghl_bass") else base
-                if lo <= n < base + _GEM_RANGE + (1 if inst.startswith("ghl") else 0):
-                    by_diff.setdefault(d, set()).add(t)
-                    break
+        by_diff = _ticks_by_diff(inst, notes)
         if not by_diff:
             continue
         pc.diffs[inst] = _diff_str(set(by_diff))
         top = [d for d in DIFFS if d in by_diff][-1]
-        ticks = sorted(by_diff[top])
-        pc.onsets[inst] = [round(tm.at(t), 4) for t in ticks]
-        pc.counts[inst] = len(ticks)
+        _set_onsets(pc, inst, sorted(by_diff[top]), tm)
     pc.end_s = round(tm.at(end_tick), 3)
     # a generic first-track name is not a song name
     if pc.song_name.upper() in _MIDI_TRACK or pc.song_name.lower() in _GENERIC_NAMES:
         pc.song_name = ""
     return pc
+
+
+def _midi_tracks(mf: mido.MidiFile) -> tuple[list[tuple[int, float]], list[tuple]]:
+    """Tempo changes, and (name, note-on (tick, note) list, last tick) per track."""
+    tempos: list[tuple[int, float]] = []
+    tracks_info = []
+    for tr in mf.tracks:
+        tick = 0
+        name = ""
+        notes: list[tuple[int, int]] = []
+        for msg in tr:
+            tick += msg.time
+            if msg.type == "set_tempo":
+                tempos.append((tick, msg.tempo / 1e6))
+            elif msg.type == "track_name" and not name:
+                name = msg.name.strip()
+            elif msg.type == "note_on" and msg.velocity > 0:
+                notes.append((tick, msg.note))
+        tracks_info.append((name, notes, tick))
+    return tempos, tracks_info
+
+
+def _ticks_by_diff(inst: str, notes: list[tuple[int, int]]) -> dict[str, set[int]]:
+    low_extra = 1 if inst in ("drums", "ghl_guitar", "ghl_bass") else 0
+    high_extra = 1 if inst.startswith("ghl") else 0
+    by_diff: dict[str, set[int]] = {}
+    for t, n in notes:
+        for base, d in _MIDI_DIFF_BASE.items():
+            if base - low_extra <= n < base + _GEM_RANGE + high_extra:
+                by_diff.setdefault(d, set()).add(t)
+                break
+    return by_diff
+
+
+def _set_onsets(pc: ParsedChart, inst: str, ticks: list[int], tm: _TempoMap) -> None:
+    pc.onsets[inst] = [round(tm.at(t), 4) for t in ticks]
+    pc.counts[inst] = len(ticks)
 
 
 _GENERIC_NAMES = {"", "notes", "tempo", "tempo map", "midi", "untitled", "track 0", "conductor"}
@@ -255,6 +268,22 @@ def parse_chart(path: Path) -> ParsedChart:
     except OSError as e:
         pc.error = f"chart: {e}"[:200]
         return pc
+    resolution, bpms, note_ticks, last_tick = _scan_chart_text(text, pc)
+    tempos = [(t, 60.0 / b) for t, b in bpms if b > 0] or [(0, 0.5)]
+    tm = _TempoMap(resolution, tempos)
+    insts = {i for i, _ in note_ticks}
+    for inst in sorted(insts):
+        present = {d for i, d in note_ticks if i == inst}
+        pc.diffs[inst] = _diff_str(present)
+        top = [d for d in DIFFS if d in present][-1]
+        _set_onsets(pc, inst, sorted(note_ticks[(inst, top)]), tm)
+    pc.end_s = round(tm.at(last_tick), 3)
+    return pc
+
+
+def _scan_chart_text(text: str, pc: ParsedChart) -> tuple[int, list, dict, int]:
+    """(resolution, (tick, bpm) changes, note ticks per (instrument, difficulty), last tick);
+    the song name goes onto `pc`."""
     resolution = 192
     bpms: list[tuple[int, float]] = []
     section = ""
@@ -268,13 +297,7 @@ def parse_chart(path: Path) -> ParsedChart:
         if section in ("{", "}") or line.strip() in ("{", "}"):
             continue
         if section == "Song":
-            k, _, v = line.partition("=")
-            k = k.strip().lower()
-            v = v.strip().strip('"')
-            if k == "resolution" and v.isdigit():
-                resolution = int(v)
-            elif k == "name" and not pc.song_name:
-                pc.song_name = strip_tags(v)
+            resolution = _song_line(line, pc, resolution)
             continue
         em = _EVENT_RE.match(line)
         if not em:
@@ -289,38 +312,43 @@ def parse_chart(path: Path) -> ParsedChart:
             continue
         if kind != "N" or not rest:
             continue
-        diff = next((d for name, d in _DIFF_NAME.items() if section.startswith(name)), None)
-        if diff is None:
-            continue
-        inst = _CHART_SUFFIX.get(
-            section[len(next(n for n in _DIFF_NAME if section.startswith(n))) :]
-        )
-        if inst is None:
-            continue
-        try:
-            lane = int(rest[0])
-        except ValueError:
-            continue
-        if inst == "drums":
-            ok = lane in (0, 1, 2, 3, 4, 5, 32)
-        elif inst.startswith("ghl"):
-            ok = lane in (0, 1, 2, 3, 4, 8)
-        else:
-            ok = lane in (0, 1, 2, 3, 4, 7)
-        if ok:
-            note_ticks.setdefault((inst, diff), set()).add(tick)
-    tempos = [(t, 60.0 / b) for t, b in bpms if b > 0] or [(0, 0.5)]
-    tm = _TempoMap(resolution, tempos)
-    insts = {i for i, _ in note_ticks}
-    for inst in sorted(insts):
-        present = {d for i, d in note_ticks if i == inst}
-        pc.diffs[inst] = _diff_str(present)
-        top = [d for d in DIFFS if d in present][-1]
-        ticks = sorted(note_ticks[(inst, top)])
-        pc.onsets[inst] = [round(tm.at(t), 4) for t in ticks]
-        pc.counts[inst] = len(ticks)
-    pc.end_s = round(tm.at(last_tick), 3)
-    return pc
+        key = _gem_key(section, rest[0])
+        if key is not None:
+            note_ticks.setdefault(key, set()).add(tick)
+    return resolution, bpms, note_ticks, last_tick
+
+
+def _song_line(line: str, pc: ParsedChart, resolution: int) -> int:
+    """One `[Song]` line; returns the (possibly updated) resolution."""
+    k, _, v = line.partition("=")
+    k = k.strip().lower()
+    v = v.strip().strip('"')
+    if k == "resolution" and v.isdigit():
+        return int(v)
+    if k == "name" and not pc.song_name:
+        pc.song_name = strip_tags(v)
+    return resolution
+
+
+def _gem_key(section: str, lane_text: str) -> tuple[str, str] | None:
+    """(instrument, difficulty) when `lane_text` is a gem lane of that section's instrument."""
+    name = next((n for n in _DIFF_NAME if section.startswith(n)), None)
+    if name is None:
+        return None
+    inst = _CHART_SUFFIX.get(section[len(name) :])
+    if inst is None:
+        return None
+    try:
+        lane = int(lane_text)
+    except ValueError:
+        return None
+    if inst == "drums":
+        lanes = (0, 1, 2, 3, 4, 5, 32)
+    elif inst.startswith("ghl"):
+        lanes = (0, 1, 2, 3, 4, 8)
+    else:
+        lanes = (0, 1, 2, 3, 4, 7)
+    return (inst, _DIFF_NAME[name]) if lane in lanes else None
 
 
 def parse_chart_file(folder: Path) -> ParsedChart | None:
