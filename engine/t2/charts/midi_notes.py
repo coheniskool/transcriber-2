@@ -256,7 +256,6 @@ def _texts(scan: _Scan, home: Track, tm: _Clock, skip: set[int] = frozenset()) -
 
 
 def _frets(part: str, scan: _Scan, tm: _Clock, ini: Mapping[str, object]) -> list[Track]:
-    res = tm.resolution or 480
     enhanced = any(t.strip() in ("ENHANCED_OPENS", "[ENHANCED_OPENS]") for _, t in scan.texts)
     gems, force, wide, raw = _split_fret_notes(scan, enhanced)
 
@@ -265,11 +264,7 @@ def _frets(part: str, scan: _Scan, tm: _Clock, ini: Mapping[str, object]) -> lis
         return []
     tracks, home = _new_tracks(part, charted, scan, tm)
 
-    threshold = _ini_int(ini, "hopo_frequency") or (
-        (1 + res // 2) if _ini_bool(ini, "eighthnote_hopo") else 1 + res // 3
-    )
-    cutoff = _ini_int(ini, "sustain_cutoff_threshold")
-    cutoff = res // 3 + 1 if cutoff is None or cutoff == -1 else cutoff
+    threshold, cutoff = _fret_settings(tm.resolution or 480, ini)
     mult = _ini_int(ini, "multiplier_note") or _ini_int(ini, "star_power_note")
     solos, sp = wide.pop(103, []), wide.pop(116, [])
     legacy = mult != 116 and (mult == 103 or (not sp and len(solos) > 1))
@@ -279,20 +274,8 @@ def _frets(part: str, scan: _Scan, tm: _Clock, ini: Mapping[str, object]) -> lis
         track.settings.update(
             hopo_threshold_ticks=threshold, sustain_cutoff_ticks=cutoff, enhanced_opens=enhanced
         )
-        opens = [s for b, k, s in scan.sysex if k == _SYSEX_OPEN and diff in _sysex_diffs(b)]
-        sys_taps = [s for b, k, s in scan.sysex if k == _SYSEX_TAP and diff in _sysex_diffs(b)]
-        hopos = force[diff].get(SpanKind.FORCE_HOPO, [])
-        strums = force[diff].get(SpanKind.FORCE_STRUM, [])
-        track.notes = _resolve_frets(
-            gems[diff], opens, taps + sys_taps, hopos, strums, threshold, tm, track
-        )
-        spans = track.spans
-        spans += [_span(SpanKind.OPEN, s, tm, "sysex") for s in opens]
-        spans += [_span(SpanKind.TAP, s, tm) for s in taps]
-        spans += [_span(SpanKind.TAP, s, tm, "sysex") for s in sys_taps]
-        spans += [_span(SpanKind.FORCE_HOPO, s, tm) for s in hopos]
-        spans += [_span(SpanKind.FORCE_STRUM, s, tm) for s in strums]
-        spans += _phrase_spans(diff, solos, sp, legacy, wide, tm)
+        _fill_frets(track, diff, gems[diff], force[diff], taps, scan, threshold, tm)
+        track.spans += _phrase_spans(diff, solos, sp, legacy, wide, tm)
 
     if legacy:
         raw += sp  # a 116 phrase overruled by multiplier_note=103
@@ -300,6 +283,39 @@ def _frets(part: str, scan: _Scan, tm: _Clock, ini: Mapping[str, object]) -> lis
     for track in tracks.values():
         track.spans.sort(key=lambda s: (s.tick, s.kind))
     return list(tracks.values())
+
+
+def _fill_frets(
+    track: Track,
+    diff: str,
+    gems: list[tuple[_Raw, int]],
+    force: dict[SpanKind, list[_Raw]],
+    taps: list[_Raw],
+    scan: _Scan,
+    threshold: int,
+    tm: _Clock,
+) -> None:
+    # the notes of one difficulty and the open / tap / forcing spans that shaped them
+    opens = [s for b, k, s in scan.sysex if k == _SYSEX_OPEN and diff in _sysex_diffs(b)]
+    sys_taps = [s for b, k, s in scan.sysex if k == _SYSEX_TAP and diff in _sysex_diffs(b)]
+    hopos = force.get(SpanKind.FORCE_HOPO, [])
+    strums = force.get(SpanKind.FORCE_STRUM, [])
+    track.notes = _resolve_frets(gems, opens, taps + sys_taps, hopos, strums, threshold, tm, track)
+    spans = track.spans
+    spans += [_span(SpanKind.OPEN, s, tm, "sysex") for s in opens]
+    spans += [_span(SpanKind.TAP, s, tm) for s in taps]
+    spans += [_span(SpanKind.TAP, s, tm, "sysex") for s in sys_taps]
+    spans += [_span(SpanKind.FORCE_HOPO, s, tm) for s in hopos]
+    spans += [_span(SpanKind.FORCE_STRUM, s, tm) for s in strums]
+
+
+def _fret_settings(res: int, ini: Mapping[str, object]) -> tuple[int, int]:
+    """(HOPO threshold, sustain cutoff) in ticks."""
+    threshold = _ini_int(ini, "hopo_frequency") or (
+        (1 + res // 2) if _ini_bool(ini, "eighthnote_hopo") else 1 + res // 3
+    )
+    cutoff = _ini_int(ini, "sustain_cutoff_threshold")
+    return threshold, res // 3 + 1 if cutoff is None or cutoff == -1 else cutoff
 
 
 def _split_fret_notes(scan: _Scan, enhanced: bool) -> tuple[dict, dict, dict, list[_Raw]]:

@@ -242,12 +242,8 @@ def follow_tab(
     Returns one `PartFollow` per part in `refs`. Nothing here writes to an analysis file."""
     s = s or FollowSettings()
     events, sections = _tab_side(refs, s)
-    parts: dict[str, PartFollow] = {}
     usable = [p for p in refs if events[p] and p in stems]
-    for p in refs:
-        if p not in usable:
-            why = "the tab part has no events" if not events[p] else "no audio for this part"
-            parts[p] = PartFollow(p, None, False, why)
+    parts = _unusable(refs, events, usable)
     if not usable:
         return FollowResult(
             None,
@@ -285,16 +281,9 @@ def follow_tab(
         return FollowResult(None, parts, 0.0, False, why)
 
     shifted = _transposed(events, usable, warp)
-    metrics: dict[str, PartMetrics] = {}
-    matches: dict[str, list[Match]] = {}
-    aud: dict[str, list[AudioEvent]] = {}
-    for p in usable:
-        aud[p] = audio_events(detected.get(p), onsets[p], s.cluster_s)
-        matches[p] = match_chunked(shifted[p], aud[p], warp, feats[p][2], p, s)
-        metrics[p] = part_metrics(
-            shifted[p], aud[p], matches[p], feats[p][2], p, s,
-            detector=detected.get(p), sections=sections[p], warp=warp,
-        )  # fmt: skip
+    aud, matches, metrics = _score_parts(
+        usable, shifted, detected, onsets, feats, sections, warp, s
+    )
     song_null = None
     if s.null_k > 0:
         rated = [p for p in usable if metrics[p].events >= s.min_part_events]
@@ -302,22 +291,67 @@ def follow_tab(
             usable, rated, events, aud, feats, shifted, warp, warp_parts, n_tab, metrics, s,
             (shifted_by_t0, fa, fb, untrim),
         )  # fmt: skip
-    ok, reason, per, mean = decide(
+    ok, reason, per, mean = _decide_parts(usable, metrics, s, song_null)
+    for p in usable:
+        acc, why = per[p]
+        transposition = warp.transposition if p != "drums" else 0
+        parts[p] = PartFollow(p, metrics[p], acc, why, None, transposition)
+        if acc:
+            parts[p].merge = merge_part(
+                detected.get(p), events[p], aud[p], matches[p], metrics[p], warp, s, part=p
+            )
+    return FollowResult(warp, parts, mean, ok, reason, song_null)
+
+
+def _decide_parts(
+    usable: list[str],
+    metrics: dict[str, PartMetrics],
+    s: FollowSettings,
+    song_null: NullStats | None,
+) -> tuple[bool, str, dict[str, tuple[bool, str]], float]:
+    return decide(
         {p: metrics[p].kappa for p in usable},
         {p: metrics[p].events for p in usable},
         s,
         {p: metrics[p].null for p in usable if metrics[p].null is not None},  # type: ignore[misc]
         song_null,
     )
+
+
+def _score_parts(
+    usable: list[str],
+    shifted: dict[str, list[TabEvent]],
+    detected: dict[str, Track | None],
+    onsets: dict[str, np.ndarray],
+    feats: dict,
+    sections: dict[str, list[tuple[float, float, str]]],
+    warp: Warp,
+    s: FollowSettings,
+) -> tuple[dict[str, list[AudioEvent]], dict[str, list[Match]], dict[str, PartMetrics]]:
+    # audio events, matches and metrics of every followed part
+    aud: dict[str, list[AudioEvent]] = {}
+    matches: dict[str, list[Match]] = {}
+    metrics: dict[str, PartMetrics] = {}
     for p in usable:
-        acc, why = per[p]
-        res = PartFollow(p, metrics[p], acc, why, None, warp.transposition if p != "drums" else 0)
-        if acc:
-            res.merge = merge_part(
-                detected.get(p), events[p], aud[p], matches[p], metrics[p], warp, s, part=p
-            )
-        parts[p] = res
-    return FollowResult(warp, parts, mean, ok, reason, song_null)
+        aud[p] = audio_events(detected.get(p), onsets[p], s.cluster_s)
+        matches[p] = match_chunked(shifted[p], aud[p], warp, feats[p][2], p, s)
+        metrics[p] = part_metrics(
+            shifted[p], aud[p], matches[p], feats[p][2], p, s,
+            detector=detected.get(p), sections=sections[p], warp=warp,
+        )  # fmt: skip
+    return aud, matches, metrics
+
+
+def _unusable(
+    refs: dict[str, TabRef], events: dict[str, list[TabEvent]], usable: list[str]
+) -> dict[str, PartFollow]:
+    """The refusals for the parts that cannot be followed at all."""
+    parts: dict[str, PartFollow] = {}
+    for p in refs:
+        if p not in usable:
+            why = "the tab part has no events" if not events[p] else "no audio for this part"
+            parts[p] = PartFollow(p, None, False, why)
+    return parts
 
 
 def _tab_side(
