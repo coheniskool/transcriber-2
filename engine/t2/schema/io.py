@@ -107,17 +107,7 @@ def _build(tp: Any, data: Any) -> Any:
             raise TypeError(f"expected null, got {data!r}")
         return None
     if _is_union(tp):
-        if data is None and type(None) in typing.get_args(tp):
-            return None
-        last: Exception | None = None
-        for arg in typing.get_args(tp):
-            if arg is type(None):
-                continue
-            try:
-                return _build(arg, data)
-            except (TypeError, ValueError, KeyError) as e:
-                last = e
-        raise TypeError(f"{data!r} matches no member of {tp}") from last
+        return _build_union(tp, data)
     origin = typing.get_origin(tp)
     if origin is Literal:
         if data not in typing.get_args(tp):
@@ -127,15 +117,38 @@ def _build(tp: Any, data: Any) -> Any:
         return tp(data)
     if _is_dataclass_type(tp):
         return _build_dataclass(tp, data)
+    if origin in (list, tuple, dict):
+        return _build_container(origin, tp, data)
+    return _build_scalar(tp, data)
+
+
+def _build_union(tp: Any, data: Any) -> Any:
+    """The first member of the union that accepts `data`."""
+    if data is None and type(None) in typing.get_args(tp):
+        return None
+    last: Exception | None = None
+    for arg in typing.get_args(tp):
+        if arg is type(None):
+            continue
+        try:
+            return _build(arg, data)
+        except (TypeError, ValueError, KeyError) as e:
+            last = e
+    raise TypeError(f"{data!r} matches no member of {tp}") from last
+
+
+def _build_container(origin: type, tp: Any, data: Any) -> Any:
     if origin is list:
         (arg,) = typing.get_args(tp)
         return [_build(arg, v) for v in _need(list, data)]
     if origin is tuple:
         args = typing.get_args(tp)
         return tuple(_build(args[0], v) for v in _need(list, data))
-    if origin is dict:
-        k_tp, v_tp = typing.get_args(tp)
-        return {_build(k_tp, k): _build(v_tp, v) for k, v in _need(dict, data).items()}
+    k_tp, v_tp = typing.get_args(tp)
+    return {_build(k_tp, k): _build(v_tp, v) for k, v in _need(dict, data).items()}
+
+
+def _build_scalar(tp: Any, data: Any) -> Any:
     if tp is bool:
         return _need(bool, data)
     if tp is int:

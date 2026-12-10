@@ -28,13 +28,13 @@ import bisect
 import copy
 import itertools
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any
 
 from t2.schema.analysis import AnalysisFile
-from t2.schema.events import Beat, Chart, Section, TempoChange, TempoMap
+from t2.schema.events import Beat, Chart, Section, TempoChange, TempoMap, Track
 
 ALLOWED_FACTORS = (0.5, 2.0)
 DETECTOR = "override.tempo_scale"
@@ -147,13 +147,41 @@ def regrid_chart(
     out = copy.deepcopy(chart)
     tm = _TickMap(_breaks(old, plan))
 
-    # Tempo events: scale BPM by the factor in force; add events at segment boundaries.
+    changes = _tempo_changes(old)
+    rep.tempo_events_before = len(old.tempos)
+    deduped = _scaled_tempos(old, changes, tm)
+    out.tempo.tempos = deduped
+    rep.tempo_events_after = len(deduped)
+    new_secs_map = TempoMap(tempos=deduped, resolution=old.resolution)
+
+    def move(tick: int | None, time: float | None) -> int | None:
+        if tick is None:
+            return None
+        n = tm(tick)
+        rep.events_moved += 1
+        if tm.exact(tick).denominator != 1:
+            rep.rounded += 1
+        if time is not None:
+            rep.max_time_error_s = max(rep.max_time_error_s, abs(new_secs_map.seconds_at(n) - time))
+        return n
+
+    _move_events(out, move)
+    out.tempo.beats = rescale_beats(out.tempo.beats, plan)
+    return out
+
+
+def _tempo_changes(old: TempoMap) -> list[TempoChange]:
+    """`old.tempos` sorted by tick, starting at tick 0."""
     changes = sorted(old.tempos, key=lambda c: c.tick if c.tick is not None else -1)
     if any(c.tick is None for c in changes):
         raise ValueError("every TempoChange needs a tick to re-grid a chart")
     if not changes or changes[0].tick != 0:
         changes.insert(0, TempoChange(time=0.0, bpm=120.0, tick=0))  # the implicit default
-    rep.tempo_events_before = len(old.tempos)
+    return changes
+
+
+def _scaled_tempos(old: TempoMap, changes: list[TempoChange], tm: _TickMap) -> list[TempoChange]:
+    """Tempo events with the BPM scaled by the factor in force, plus events at segment boundaries."""
     new_changes: list[TempoChange] = []
 
     def bpm_at(tick: int) -> float:
@@ -177,21 +205,11 @@ def regrid_chart(
         if c.tick in edges and deduped and deduped[-1].bpm == c.bpm:
             continue
         deduped.append(c)
-    out.tempo.tempos = deduped
-    rep.tempo_events_after = len(deduped)
-    new_secs_map = TempoMap(tempos=deduped, resolution=old.resolution)
+    return deduped
 
-    def move(tick: int | None, time: float | None) -> int | None:
-        if tick is None:
-            return None
-        n = tm(tick)
-        rep.events_moved += 1
-        if tm.exact(tick).denominator != 1:
-            rep.rounded += 1
-        if time is not None:
-            rep.max_time_error_s = max(rep.max_time_error_s, abs(new_secs_map.seconds_at(n) - time))
-        return n
 
+def _move_events(out: Chart, move: Callable[[int | None, float | None], int | None]) -> None:
+    """Give every tick-bearing event of `out` its new tick (`move(old tick, time in seconds)`)."""
     for ts in out.tempo.time_signatures:
         ts.tick = move(ts.tick, ts.time)
     for sec in out.sections:
@@ -199,20 +217,22 @@ def regrid_chart(
     for ev in out.events:
         ev.tick = move(ev.tick, ev.time)
     for tr in out.tracks:
-        for n in tr.notes:
-            n.tick = move(n.tick, n.onset)
-            n.tick_end = move(n.tick_end, n.offset)
-        for h in tr.hits:
-            h.tick = move(h.tick, h.time)
-        for ly in tr.lyrics:
-            ly.tick = move(ly.tick, ly.time)
-        for sp in tr.spans:
-            sp.tick = move(sp.tick, sp.start)
-            sp.tick_end = move(sp.tick_end, sp.end)
-        for te in tr.text_events:
-            te.tick = move(te.tick, te.time)
-    out.tempo.beats = rescale_beats(out.tempo.beats, plan)
-    return out
+        _move_track(tr, move)
+
+
+def _move_track(tr: Track, move: Callable[[int | None, float | None], int | None]) -> None:
+    for n in tr.notes:
+        n.tick = move(n.tick, n.onset)
+        n.tick_end = move(n.tick_end, n.offset)
+    for h in tr.hits:
+        h.tick = move(h.tick, h.time)
+    for ly in tr.lyrics:
+        ly.tick = move(ly.tick, ly.time)
+    for sp in tr.spans:
+        sp.tick = move(sp.tick, sp.start)
+        sp.tick_end = move(sp.tick_end, sp.end)
+    for te in tr.text_events:
+        te.tick = move(te.tick, te.time)
 
 
 def _clean(bpm: float) -> float:

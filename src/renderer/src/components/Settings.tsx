@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AppSettings, EngineStatus, GpuVendor } from '../../../shared/types'
-import { XIcon } from './Icons'
+import { XIcon } from '../lib/Icons'
 
 interface Props {
   settings: AppSettings

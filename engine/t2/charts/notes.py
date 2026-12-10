@@ -73,6 +73,23 @@ def _finish(raw: dict[tuple[str, str], list[tuple[int, str, int]]], tm: _TempoMa
 
 
 def _read_chart(path: Path) -> Tracks:
+    resolution, bpms, notes = _scan_chart(path)
+    tm = _TempoMap(resolution, [(t, 60.0 / b) for t, b in bpms if b > 0] or [(0, 0.5)])
+    raw: dict[tuple[str, str], list[tuple[int, str, int]]] = {}
+    for (inst, diff), items in notes.items():
+        cymbals = {(t, _CYMBAL_MARK_CHART[n]) for t, n, _ in items if n in _CYMBAL_MARK_CHART}
+        out = []
+        for tick, n, length in items:
+            lane = _chart_lane(inst, n, tick, cymbals)
+            if lane is not None:
+                out.append((tick, lane, length))
+        if out:
+            raw[(inst, diff)] = out
+    return _finish(raw, tm)
+
+
+def _scan_chart(path: Path) -> tuple[int, list, dict[tuple[str, str], list[tuple[int, int, int]]]]:
+    """(resolution, (tick, bpm) changes, (tick, note number, length) per instrument and difficulty)."""
     resolution = 192
     bpms: list[tuple[int, float]] = []
     section = ""
@@ -100,39 +117,37 @@ def _read_chart(path: Path) -> Tracks:
             continue
         if kind != "N" or len(rest) < 1:
             continue
-        diff_name = next((n for n in _DIFF_NAME if section.startswith(n)), None)
-        inst = _CHART_SUFFIX.get(section[len(diff_name) :]) if diff_name else None
-        if inst is None or inst.startswith("ghl"):
-            continue
-        try:
-            lane = int(rest[0])
-            length = int(rest[1]) if len(rest) > 1 else 0
-        except ValueError:
-            continue
-        notes.setdefault((inst, _DIFF_NAME[diff_name]), []).append((tick, lane, length))
-    tm = _TempoMap(resolution, [(t, 60.0 / b) for t, b in bpms if b > 0] or [(0, 0.5)])
-    raw: dict[tuple[str, str], list[tuple[int, str, int]]] = {}
-    for (inst, diff), items in notes.items():
-        cymbals = {(t, _CYMBAL_MARK_CHART[n]) for t, n, _ in items if n in _CYMBAL_MARK_CHART}
-        out = []
-        for tick, n, length in items:
-            if inst == "drums":
-                if n == 32:
-                    lane = "2x"
-                elif n in (0, 1, 2, 3, 4, 5):
-                    lane = f"{n}c" if (tick, str(n)) in cymbals else str(n)
-                else:
-                    continue
-            elif n in (0, 1, 2, 3, 4):
-                lane = str(n)
-            elif n == 7:
-                lane = "open"
-            else:
-                continue
-            out.append((tick, lane, length))
-        if out:
-            raw[(inst, diff)] = out
-    return _finish(raw, tm)
+        found = _chart_note(section, rest)
+        if found is not None:
+            key, lane, length = found
+            notes.setdefault(key, []).append((tick, lane, length))
+    return resolution, bpms, notes
+
+
+def _chart_note(section: str, rest: list[str]) -> tuple[tuple[str, str], int, int] | None:
+    """((instrument, difficulty), note number, length) of an `N` line, or None to skip it."""
+    diff_name = next((n for n in _DIFF_NAME if section.startswith(n)), None)
+    inst = _CHART_SUFFIX.get(section[len(diff_name) :]) if diff_name else None
+    if inst is None or inst.startswith("ghl"):
+        return None
+    try:
+        lane = int(rest[0])
+        length = int(rest[1]) if len(rest) > 1 else 0
+    except ValueError:
+        return None
+    return (inst, _DIFF_NAME[diff_name]), lane, length
+
+
+def _chart_lane(inst: str, n: int, tick: int, cymbals: set[tuple[int, str]]) -> str | None:
+    if inst == "drums":
+        if n == 32:
+            return "2x"
+        if n in (0, 1, 2, 3, 4, 5):
+            return f"{n}c" if (tick, str(n)) in cymbals else str(n)
+        return None
+    if n in (0, 1, 2, 3, 4):
+        return str(n)
+    return "open" if n == 7 else None
 
 
 def _read_midi(path: Path) -> Tracks:
@@ -141,36 +156,48 @@ def _read_midi(path: Path) -> Tracks:
     tempos: list[tuple[int, float]] = []
     raw: dict[tuple[str, str], list[tuple[int, str, int]]] = {}
     for tr in mf.tracks:
-        tick = 0
-        name = ""
-        events: list[tuple[int, int, bool]] = []  # (tick, note, on)
-        for msg in tr:
-            tick += msg.time
-            if msg.type == "set_tempo":
-                tempos.append((tick, msg.tempo / 1e6))
-            elif msg.type == "track_name" and not name:
-                name = msg.name.strip()
-            elif msg.type in ("note_on", "note_off"):
-                events.append((tick, msg.note, msg.type == "note_on" and msg.velocity > 0))
+        name, events = _midi_events(tr, tempos)
         inst = _MIDI_TRACK.get(name.upper())
         if inst is None or inst in ("vocals", "ghl_guitar", "ghl_bass") or inst.startswith("pro_"):
             continue
         spans = _note_spans(events)
         toms = [(a, b, _TOM_MARK_MIDI[n]) for a, b, n in spans if n in _TOM_MARK_MIDI]
         for a, b, n in spans:
-            for base, d in _MIDI_DIFF_BASE.items():
-                if inst == "drums" and n == base - 1 and d == "X":
-                    lane = "2x"
-                elif base <= n < base + 5:
-                    lane = str(n - base)
-                    is_tom = any(x <= a < y and ln == lane for x, y, ln in toms)
-                    if inst == "drums" and toms and lane in ("2", "3", "4") and not is_tom:
-                        lane += "c"
-                else:
-                    continue
-                raw.setdefault((inst, d), []).append((a, lane, b - a))
-                break
+            gem = _midi_gem(inst, n, a, toms)
+            if gem is not None:
+                diff, lane = gem
+                raw.setdefault((inst, diff), []).append((a, lane, b - a))
     return _finish(raw, _TempoMap(ppq, tempos))
+
+
+def _midi_events(track, tempos: list) -> tuple[str, list[tuple[int, int, bool]]]:
+    """(track name, (tick, note, on) events); tempo changes are appended to `tempos`."""
+    tick = 0
+    name = ""
+    events: list[tuple[int, int, bool]] = []
+    for msg in track:
+        tick += msg.time
+        if msg.type == "set_tempo":
+            tempos.append((tick, msg.tempo / 1e6))
+        elif msg.type == "track_name" and not name:
+            name = msg.name.strip()
+        elif msg.type in ("note_on", "note_off"):
+            events.append((tick, msg.note, msg.type == "note_on" and msg.velocity > 0))
+    return name, events
+
+
+def _midi_gem(inst: str, n: int, start: int, toms: list) -> tuple[str, str] | None:
+    """(difficulty, lane) of MIDI note `n`, or None when it is not a gem."""
+    for base, d in _MIDI_DIFF_BASE.items():
+        if inst == "drums" and n == base - 1 and d == "X":
+            return d, "2x"
+        if base <= n < base + 5:
+            lane = str(n - base)
+            is_tom = any(x <= start < y and ln == lane for x, y, ln in toms)
+            if inst == "drums" and toms and lane in ("2", "3", "4") and not is_tom:
+                lane += "c"
+            return d, lane
+    return None
 
 
 def _note_spans(events: list[tuple[int, int, bool]]) -> list[tuple[int, int, int]]:

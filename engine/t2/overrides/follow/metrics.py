@@ -231,21 +231,9 @@ def part_metrics(
     placed = np.array([np.nan if x.placed_s is None else x.placed_s for x in matches])
     pred = np.array([x.predicted_s for x in matches])
     profiles: dict[int, np.ndarray] = {}
-    audio_ok = np.zeros(n, dtype=bool)
-    for i in np.flatnonzero(m):
-        j = matches[i].audio_index
-        assert j is not None
-        if j not in profiles:
-            profiles[j] = onset_evidence(evidence, audio[j].time_s, part, s.fps)
-        audio_ok[i] = _audio_agrees(tab[i], profiles[j], part)
-    ok_by: dict[str, np.ndarray] = {"audio": audio_ok}
+    ok_by = {"audio": _audio_ok(tab, audio, matches, m, profiles, evidence, part, s)}
     for name, src in (("detector", detector), ("chart", reference)):
-        # a source that carries no content for this part (5-fret gems have no pitch) is not a content
-        # source: counting it would read as 0% agreement and make every section uncovered (R18b-run)
-        speaks = src is not None and (
-            bool(src.hits) if is_drums(part) else any(n_.pitch is not None for n_ in src.notes)
-        )
-        if speaks:
+        if _speaks(src, part):
             ok_by[name] = np.array(
                 [
                     bool(m[i]) and _source_agrees(tab[i], float(placed[i]), src, part)
@@ -260,67 +248,12 @@ def part_metrics(
     kappa = (agreement["audio"] - chance) / (1.0 - chance) if chance < 1.0 else 0.0
 
     # interval agreement: pitched parts with a pitch source only (detector, else chart)
-    ex = e12 = pairs = 0
     ivals_src = detector if detector is not None else reference
-    if not is_drums(part) and ivals_src is not None:
-        for i in range(n - 1):
-            if not (m[i] and m[i + 1]) or not tab[i].pitches or not tab[i + 1].pitches:
-                continue
-            a, b = _source_pitch(ivals_src, placed[i]), _source_pitch(ivals_src, placed[i + 1])
-            if a is None or b is None:
-                continue
-            d_tab = min(tab[i + 1].pitches) - min(tab[i].pitches)
-            d_src = b - a
-            pairs += 1
-            ex += d_tab == d_src
-            e12 += (d_tab - d_src) % 12 == 0
-    iv_exact = ex / pairs if pairs else None
-    iv_12 = e12 / pairs if pairs else None
-
-    # rhythm-ratio agreement over adjacent triples that are all matched (score vs placed audio time)
-    tol = np.log2(s.rhythm_ratio_tol)
-    rr_ok = rr_n = 0
-    for i in range(n - 2):
-        if m[i] and m[i + 1] and m[i + 2]:
-            r_tab = (tab[i + 1].score_s - tab[i].score_s) / max(
-                tab[i + 2].score_s - tab[i + 1].score_s, 1e-6
-            )
-            r_aud = (placed[i + 1] - placed[i]) / max(placed[i + 2] - placed[i + 1], 1e-6)
-            rr_n += 1
-            rr_ok += abs(np.log2(max(r_aud, 1e-6) / max(r_tab, 1e-6))) <= tol
-    rhythm = rr_ok / rr_n if rr_n else 0.0
+    iv_exact, iv_12, pairs = _intervals(tab, m, placed, None if is_drums(part) else ivals_src)
 
     # section coverage on the most specific content source available
     primary = "chart" if "chart" in ok_by else "detector" if "detector" in ok_by else "audio"
-    sec_out: list[SectionMetrics] = []
-    eligible = covered = 0
-    for a, b, lab, idx in _sections_of(tab, sections):
-        cnt = len(idx)
-        pl = float(m[idx].mean()) if cnt else 0.0
-        ag = float(ok_by[primary][idx].mean()) if cnt else 0.0
-        cov = (
-            cnt >= _MIN_SECTION_EVENTS
-            and pl >= s.section_min_placement
-            and ag >= s.section_min_agreement
-        )
-        eligible += cnt >= _MIN_SECTION_EVENTS
-        covered += cov
-        sec_out.append(SectionMetrics(lab, float(a), float(b), cnt, pl, ag, bool(cov)))
-
-    # diagnostics only: never a quality measure, never a gate
-    diag: dict[str, Any] = {}
-    if n_m:
-        diag["median_abs_placed_minus_predicted_s"] = float(np.median(np.abs(placed[m] - pred[m])))
-    if reference is not None and n_m:
-        ref_t = np.array([h.time for h in reference.hits] or [n_.onset for n_ in reference.notes])
-        if len(ref_t):
-            d = np.abs(placed[m][:, None] - ref_t[None, :]).min(axis=1)
-            diag["placed_on_reference_onset_35ms"] = float((d <= _PAIR_S).mean())
-    if warp is not None:
-        r = warp.local_ratio(8.0)
-        if len(r):
-            diag["local_ratio_min_med_max"] = [float(r.min()), float(np.median(r)), float(r.max())]
-            diag["pinned_share"] = float(((r < _PINNED_LO) | (r > _PINNED_HI)).mean())
+    sec_out, coverage = _section_coverage(tab, sections, m, ok_by[primary], s)
     return PartMetrics(
         part=part,
         events=n,
@@ -332,9 +265,125 @@ def part_metrics(
         interval_exact=iv_exact,
         interval_mod12=iv_12,
         interval_pairs=pairs,
-        rhythm_ratio=rhythm,
-        section_coverage=covered / eligible if eligible else 0.0,
+        rhythm_ratio=_rhythm_ratio(tab, m, placed, s),
+        section_coverage=coverage,
         sections=sec_out,
         audio_only_spans=_audio_only_spans(placed, audio),
-        diagnostics=diag,
+        diagnostics=_diagnostics(m, placed, pred, reference, warp),
     )
+
+
+def _audio_ok(
+    tab: list[TabEvent],
+    audio: list[AudioEvent],
+    matches: list[Match],
+    m: np.ndarray,
+    profiles: dict[int, np.ndarray],
+    evidence: np.ndarray,
+    part: str,
+    s: FollowSettings,
+) -> np.ndarray:
+    """Per tab event: it is matched and the audio evidence there agrees. Fills `profiles`."""
+    ok = np.zeros(len(tab), dtype=bool)
+    for i in np.flatnonzero(m):
+        j = matches[i].audio_index
+        assert j is not None
+        if j not in profiles:
+            profiles[j] = onset_evidence(evidence, audio[j].time_s, part, s.fps)
+        ok[i] = _audio_agrees(tab[i], profiles[j], part)
+    return ok
+
+
+def _speaks(src: Track | None, part: str) -> bool:
+    """A source that carries no content for this part (5-fret gems have no pitch) is not a content
+    source: counting it would read as 0% agreement and make every section uncovered (R18b-run)."""
+    if src is None:
+        return False
+    return bool(src.hits) if is_drums(part) else any(n.pitch is not None for n in src.notes)
+
+
+def _intervals(
+    tab: list[TabEvent], m: np.ndarray, placed: np.ndarray, source: Track | None
+) -> tuple[float | None, float | None, int]:
+    """(exact agreement, agreement mod 12, pairs compared) of adjacent matched events."""
+    ex = e12 = pairs = 0
+    if source is not None:
+        for i in range(len(tab) - 1):
+            if not (m[i] and m[i + 1]) or not tab[i].pitches or not tab[i + 1].pitches:
+                continue
+            a, b = _source_pitch(source, placed[i]), _source_pitch(source, placed[i + 1])
+            if a is None or b is None:
+                continue
+            d_tab = min(tab[i + 1].pitches) - min(tab[i].pitches)
+            d_src = b - a
+            pairs += 1
+            ex += d_tab == d_src
+            e12 += (d_tab - d_src) % 12 == 0
+    return (ex / pairs if pairs else None), (e12 / pairs if pairs else None), pairs
+
+
+def _rhythm_ratio(
+    tab: list[TabEvent], m: np.ndarray, placed: np.ndarray, s: FollowSettings
+) -> float:
+    """Rhythm-ratio agreement over adjacent triples that are all matched (score vs placed time)."""
+    tol = np.log2(s.rhythm_ratio_tol)
+    rr_ok = rr_n = 0
+    for i in range(len(tab) - 2):
+        if m[i] and m[i + 1] and m[i + 2]:
+            r_tab = (tab[i + 1].score_s - tab[i].score_s) / max(
+                tab[i + 2].score_s - tab[i + 1].score_s, 1e-6
+            )
+            r_aud = (placed[i + 1] - placed[i]) / max(placed[i + 2] - placed[i + 1], 1e-6)
+            rr_n += 1
+            rr_ok += abs(np.log2(max(r_aud, 1e-6) / max(r_tab, 1e-6))) <= tol
+    return rr_ok / rr_n if rr_n else 0.0
+
+
+def _section_coverage(
+    tab: list[TabEvent],
+    sections: list[tuple[float, float, str]] | None,
+    m: np.ndarray,
+    ok: np.ndarray,
+    s: FollowSettings,
+) -> tuple[list[SectionMetrics], float]:
+    """The per-section table and the share of big-enough sections that are covered."""
+    out: list[SectionMetrics] = []
+    eligible = covered = 0
+    for a, b, lab, idx in _sections_of(tab, sections):
+        cnt = len(idx)
+        pl = float(m[idx].mean()) if cnt else 0.0
+        ag = float(ok[idx].mean()) if cnt else 0.0
+        cov = (
+            cnt >= _MIN_SECTION_EVENTS
+            and pl >= s.section_min_placement
+            and ag >= s.section_min_agreement
+        )
+        eligible += cnt >= _MIN_SECTION_EVENTS
+        covered += cov
+        out.append(SectionMetrics(lab, float(a), float(b), cnt, pl, ag, bool(cov)))
+    return out, (covered / eligible if eligible else 0.0)
+
+
+def _diagnostics(
+    m: np.ndarray,
+    placed: np.ndarray,
+    pred: np.ndarray,
+    reference: Track | None,
+    warp: Warp | None,
+) -> dict[str, Any]:
+    """Diagnostics only: never a quality measure, never a gate."""
+    diag: dict[str, Any] = {}
+    matched = bool(m.any())
+    if matched:
+        diag["median_abs_placed_minus_predicted_s"] = float(np.median(np.abs(placed[m] - pred[m])))
+    if reference is not None and matched:
+        ref_t = np.array([h.time for h in reference.hits] or [n.onset for n in reference.notes])
+        if len(ref_t):
+            d = np.abs(placed[m][:, None] - ref_t[None, :]).min(axis=1)
+            diag["placed_on_reference_onset_35ms"] = float((d <= _PAIR_S).mean())
+    if warp is not None:
+        r = warp.local_ratio(8.0)
+        if len(r):
+            diag["local_ratio_min_med_max"] = [float(r.min()), float(np.median(r)), float(r.max())]
+            diag["pinned_share"] = float(((r < _PINNED_LO) | (r > _PINNED_HI)).mean())
+    return diag

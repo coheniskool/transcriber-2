@@ -63,6 +63,9 @@ _SECTION_RE = re.compile(r"^\[?(?:section|prc)[ _](.*?)\]?$", re.IGNORECASE)
 _FRETS = (0, 1, 2, 3, 4, OPEN)
 _CYMBAL_MARKERS = {66: 2, 67: 3, 68: 4}  # marker note -> yellow / blue / green lane
 _VERSUS = {0: "1", 1: "2"}
+_DRUM_GEMS = (0, 1, 2, 3, 4, 5, 32)
+#: gems, accents (34-39), ghosts (40-45) and cymbal markers
+_DRUM_KNOWN = (*_DRUM_GEMS, *range(34, 46), *_CYMBAL_MARKERS)
 
 
 def read_chart_file(path: Path | str, ini: Mapping[str, object] | None = None) -> Chart:
@@ -84,8 +87,21 @@ def read_chart_file(path: Path | str, ini: Mapping[str, object] | None = None) -
     chart.audio_offset = _to_float(song.get("Offset"), 0.0)
     chart.meta = {k: v for k, v in song.items() if k not in ("Resolution", "Offset")}
 
-    sync = _events(sections.get("synctrack", []))[0]
-    for tick, kind, rest in sync:
+    _read_sync(sections.get("synctrack", []), tempo)
+    clock = _Clock(tempo)
+    for c in tempo.tempos:
+        c.time = clock.seconds_at(c.tick)
+    for s in tempo.time_signatures:
+        s.time = clock.seconds_at(s.tick)
+
+    coda_tick = _read_global_events(sections.get("events", []), chart, clock)
+    _read_tracks(sections, chart, clock, coda_tick, ini)
+    return chart
+
+
+def _read_sync(lines: list[str], tempo: TempoMap) -> None:
+    """`[SyncTrack]` tempos and time signatures, with ticks only (seconds are filled in after)."""
+    for tick, kind, rest in _events(lines)[0]:
         parts = rest.split()
         if kind == "B" and parts and parts[0].isdigit():
             tempo.tempos.append(TempoChange(time=0.0, bpm=int(parts[0]) / 1000, tick=tick))
@@ -94,14 +110,12 @@ def read_chart_file(path: Path | str, ini: Mapping[str, object] | None = None) -
             tempo.time_signatures.append(
                 TimeSignature(time=0.0, numerator=int(parts[0]), denominator=2**exp, tick=tick)
             )
-    clock = _Clock(tempo)
-    for c in tempo.tempos:
-        c.time = clock.seconds_at(c.tick)
-    for s in tempo.time_signatures:
-        s.time = clock.seconds_at(s.tick)
 
+
+def _read_global_events(lines: list[str], chart: Chart, clock: _Clock) -> int | None:
+    """`[Events]` into sections and text events; returns the tick of the first coda."""
     coda_tick = None
-    for tick, kind, rest in _events(sections.get("events", []))[0]:
+    for tick, kind, rest in _events(lines)[0]:
         if kind != "E":
             continue
         text = _unquote(rest)
@@ -115,7 +129,17 @@ def read_chart_file(path: Path | str, ini: Mapping[str, object] | None = None) -
     chart.sections.sort(key=lambda s: s.tick or 0)
     for cur, nxt in zip(chart.sections, chart.sections[1:], strict=False):
         cur.end = nxt.start
+    return coda_tick
 
+
+def _read_tracks(
+    sections: dict[str, list[str]],
+    chart: Chart,
+    clock: _Clock,
+    coda_tick: int | None,
+    ini: Mapping[str, object],
+) -> None:
+    """One `Track` per instrument section that holds anything."""
     parsed: dict[tuple[str, str], tuple[list, int]] = {}
     for name, lines in sections.items():
         m = _TRACK_RE.match(name)
@@ -135,7 +159,6 @@ def read_chart_file(path: Path | str, ini: Mapping[str, object] | None = None) -
         if unparsed:
             track.settings["unparsed_lines"] = track.settings.get("unparsed_lines", 0) + unparsed
         chart.tracks.append(track)
-    return chart
 
 
 # ── Text parsing ────────────────────────────────────────────────────────────────
@@ -314,11 +337,8 @@ def _walk(track: Track, events: list[tuple[int, str, str]], clock: _Clock, phr: 
 
 
 def _frets(part: str, diff: str, events, clock: _Clock, ini: Mapping[str, object]) -> Track | None:
-    res = clock.resolution or _DEFAULT_RESOLUTION
     track = Track(part=part, difficulty=diff)  # type: ignore[arg-type]
-    threshold = _ini_int(ini, "hopo_frequency") or (
-        (1 + res // 2) if _ini_bool(ini, "eighthnote_hopo") else (65 * res) // 192
-    )
+    threshold = _hopo_threshold(clock.resolution or _DEFAULT_RESOLUTION, ini)
     cutoff = _ini_int(ini, "sustain_cutoff_threshold")
     track.settings.update(
         hopo_threshold_ticks=threshold,
@@ -330,43 +350,71 @@ def _frets(part: str, diff: str, events, clock: _Clock, ini: Mapping[str, object
         gems = sorted((n, ln) for n, ln in items if n in _FRETS)
         flip = any(n == 5 for n, _ in items)
         tap = any(n == 6 for n, _ in items)
-        for n, ln in items:
-            if n not in _FRETS and n not in (5, 6):
-                track.spans.append(_span(SpanKind.RAW_NOTE, tick, tick + ln, clock, f"{n}:{ln}"))
+        _add_raw_notes(track, tick, items, (*_FRETS, 5, 6), clock)
         if not gems:
             orphans += flip + tap
             continue
         lanes = frozenset(n for n, _ in gems)
-        natural = False
-        if prev is not None and tick - prev[0] <= threshold and len(lanes) == 1:
-            natural = not (len(prev[1]) == 1 and lanes == prev[1])
+        natural = _natural_hopo(prev, tick, lanes, threshold)
         kind = "tap" if tap else ("hopo" if natural != flip else "strum")
-        for lane, ln in gems:
-            flags = [
-                f
-                for f, on in (
-                    (NoteFlag.OPEN, lane == OPEN),
-                    (NoteFlag.FORCE_FLIP, flip),
-                    (NoteFlag.TAP, tap),
-                )
-                if on
-            ]
-            track.notes.append(
-                Note(
-                    onset=clock.seconds_at(tick),
-                    offset=clock.seconds_at(tick + ln),
-                    lane=lane,
-                    kind=kind,  # type: ignore[arg-type]
-                    flags=tuple(flags),
-                    tick=tick,
-                    tick_end=tick + ln,
-                )
-            )
+        track.notes += _fret_notes(tick, gems, kind, flip, tap, clock)
         prev = (tick, lanes)
     if orphans:
         track.settings["orphan_modifiers"] = orphans
     _walk(track, events, clock, _Phrases(clock, track, False, None))
     return track if (track.notes or track.spans or track.text_events) else None
+
+
+def _hopo_threshold(res: int, ini: Mapping[str, object]) -> int:
+    return _ini_int(ini, "hopo_frequency") or (
+        (1 + res // 2) if _ini_bool(ini, "eighthnote_hopo") else (65 * res) // 192
+    )
+
+
+def _add_raw_notes(
+    track: Track, tick: int, items: list[tuple[int, int]], known: tuple[int, ...], clock: _Clock
+) -> None:
+    """Note numbers with no meaning for this track become `RAW_NOTE` spans."""
+    for n, ln in items:
+        if n not in known:
+            track.spans.append(_span(SpanKind.RAW_NOTE, tick, tick + ln, clock, f"{n}:{ln}"))
+
+
+def _natural_hopo(
+    prev: tuple[int, frozenset[int]] | None, tick: int, lanes: frozenset[int], threshold: int
+) -> bool:
+    """A single note close after a different one, before any forcing."""
+    if prev is None or tick - prev[0] > threshold or len(lanes) != 1:
+        return False
+    return not (len(prev[1]) == 1 and lanes == prev[1])
+
+
+def _fret_notes(
+    tick: int, gems: list[tuple[int, int]], kind: str, flip: bool, tap: bool, clock: _Clock
+) -> list[Note]:
+    notes = []
+    for lane, ln in gems:
+        flags = [
+            f
+            for f, on in (
+                (NoteFlag.OPEN, lane == OPEN),
+                (NoteFlag.FORCE_FLIP, flip),
+                (NoteFlag.TAP, tap),
+            )
+            if on
+        ]
+        notes.append(
+            Note(
+                onset=clock.seconds_at(tick),
+                offset=clock.seconds_at(tick + ln),
+                lane=lane,
+                kind=kind,  # type: ignore[arg-type]
+                flags=tuple(flags),
+                tick=tick,
+                tick_end=tick + ln,
+            )
+        )
+    return notes
 
 
 # ── Drums ───────────────────────────────────────────────────────────────────────
@@ -423,7 +471,7 @@ def _drums(diff, events, clock, drum_type, mix, coda_tick, ini) -> Track | None:
     orphans = 0
     for tick, items in sorted(_by_tick(events).items()):
         gems = sorted(
-            (n for n, _ in items if n in (0, 1, 2, 3, 4, 5, 32)),
+            (n for n, _ in items if n in _DRUM_GEMS),
             key=lambda n: (0 if n == 32 else n, n != 32),
         )
         markers = {_CYMBAL_MARKERS[n] for n, _ in items if n in _CYMBAL_MARKERS}
@@ -431,54 +479,36 @@ def _drums(diff, events, clock, drum_type, mix, coda_tick, ini) -> Track | None:
         ghosts = {n - 40 for n, _ in items if 40 <= n <= 45}
         lanes = {0 if n == 32 else n for n in gems}
         orphans += len(markers - lanes) + len(accents - lanes) + len(ghosts - lanes)
-        for n, ln in items:
-            if n not in (
-                0,
-                1,
-                2,
-                3,
-                4,
-                5,
-                32,
-                34,
-                35,
-                36,
-                37,
-                38,
-                39,
-                40,
-                41,
-                42,
-                43,
-                44,
-                45,
-                *_CYMBAL_MARKERS,
-            ):
-                track.spans.append(_span(SpanKind.RAW_NOTE, tick, tick + ln, clock, f"{n}:{ln}"))
+        _add_raw_notes(track, tick, items, _DRUM_KNOWN, clock)
         for n in gems:  # a 2x kick sorts before the plain kick, as in the .mid decoder
-            lane = 0 if n == 32 else n
-            flags: list[NoteFlag] = []
-            if n == 32:
-                flags.append(NoteFlag.DOUBLE_KICK)
-            if lane in markers:
-                flags.append(NoteFlag.CYMBAL_MARKER)
-            if lane in accents:
-                flags.append(NoteFlag.ACCENT)
-            if lane in ghosts:
-                flags.append(NoteFlag.GHOST)
             disco = _state_at(mix[diff], tick)
-            if disco is not None and lane in (1, 2):
-                flags.append(disco)
             track.hits.append(
-                DrumHit(
-                    time=clock.seconds_at(tick),
-                    lane=lane,
-                    cymbal=_cymbal(lane, drum_type, NoteFlag.CYMBAL_MARKER in flags),
-                    flags=tuple(flags),
-                    tick=tick,
-                )
+                _drum_hit(n, tick, markers, accents, ghosts, disco, drum_type, clock)
             )
     if orphans:
         track.settings["orphan_modifiers"] = orphans
     _walk(track, events, clock, _Phrases(clock, track, True, coda_tick))
     return track if (track.hits or track.spans or track.text_events) else None
+
+
+def _drum_hit(n, tick, markers, accents, ghosts, disco, drum_type, clock) -> DrumHit:
+    lane = 0 if n == 32 else n
+    flags = [
+        f
+        for f, on in (
+            (NoteFlag.DOUBLE_KICK, n == 32),
+            (NoteFlag.CYMBAL_MARKER, lane in markers),
+            (NoteFlag.ACCENT, lane in accents),
+            (NoteFlag.GHOST, lane in ghosts),
+        )
+        if on
+    ]
+    if disco is not None and lane in (1, 2):
+        flags.append(disco)
+    return DrumHit(
+        time=clock.seconds_at(tick),
+        lane=lane,
+        cymbal=_cymbal(lane, drum_type, NoteFlag.CYMBAL_MARKER in flags),
+        flags=tuple(flags),
+        tick=tick,
+    )

@@ -1,7 +1,7 @@
 import type { Song } from '../../../shared/types'
 import { fmtTime } from '../lib/format'
 import { SongThumb } from '../lib/thumbs'
-import { LogoMark, TrashIcon, PlusIcon, GearIcon } from './Icons'
+import { LogoMark, TrashIcon, PlusIcon, GearIcon } from '../lib/Icons'
 
 interface Props {
   songs: Song[]

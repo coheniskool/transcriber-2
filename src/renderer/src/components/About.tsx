@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LogoMark, XIcon } from './Icons'
+import { LogoMark, XIcon } from '../lib/Icons'
 
 interface Props {
   version?: string

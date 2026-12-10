@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { StemId } from '../../../shared/types'
-import { DownloadIcon } from './Icons'
+import { DownloadIcon } from '../lib/Icons'
 import { PanKnob } from './PanKnob'
 
 export interface StemMeta {
