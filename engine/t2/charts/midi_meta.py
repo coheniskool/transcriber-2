@@ -142,23 +142,7 @@ def _read_events(track: mido.MidiTrack, chart: Chart) -> None:
 
 def _read_vocals(track: mido.MidiTrack, part: str, tm: TempoMap) -> Track:
     out = Track(part=part)  # type: ignore[arg-type]
-    open_notes: dict[int, list[int]] = {}
-    pending_lyrics: list[tuple[int, str]] = []
-    closed: list[tuple[int, int, int]] = []  # (pitch, start, end)
-    for tick, msg in _absolute(track):
-        if msg.type == "lyrics" or (msg.type == "text" and not msg.text.startswith("[")):
-            pending_lyrics.append((tick, msg.text))
-        elif _is_text(msg):
-            out.text_events.append(TextEvent(time=tm.seconds_at(tick), text=msg.text, tick=tick))
-        elif msg.type == "note_on" and msg.velocity > 0:
-            open_notes.setdefault(msg.note, []).append(tick)
-        elif msg.type in ("note_off", "note_on"):
-            starts = open_notes.get(msg.note)
-            if starts:
-                closed.append((msg.note, starts.pop(0), tick))
-    for pitch, starts in open_notes.items():  # unterminated notes: zero length
-        closed.extend((pitch, s, s) for s in starts)
-
+    pending_lyrics, closed = _pair_vocals(track, tm, out)
     lyric_at = {tick: text for tick, text in pending_lyrics}
     for pitch, start, end in sorted(closed, key=lambda x: (x[1], x[0])):
         if pitch in _PHRASE_NOTES or pitch == _STAR_POWER_NOTE:
@@ -173,25 +157,49 @@ def _read_vocals(track: mido.MidiTrack, part: str, tm: TempoMap) -> Track:
                 )
             )
         elif pitch in _PITCHED or pitch in _PERCUSSION:
-            flags: list[NoteFlag] = []
-            text = lyric_at.get(start, "")
-            if text.endswith("+"):
-                flags.append(NoteFlag.SLIDE)
-            if text.endswith(("#", "^")) or pitch in _PERCUSSION:
-                flags.append(NoteFlag.PITCHLESS)
-            out.notes.append(
-                Note(
-                    onset=tm.seconds_at(start),
-                    offset=tm.seconds_at(end),
-                    pitch=None if pitch in _PERCUSSION else pitch,
-                    flags=tuple(flags),
-                    tick=start,
-                    tick_end=end,
-                )
-            )
+            out.notes.append(_vocal_note(pitch, start, end, lyric_at.get(start, ""), tm))
     note_end = {n.tick: n.offset for n in out.notes}
     for tick, text in pending_lyrics:
         out.lyrics.append(
             Lyric(time=tm.seconds_at(tick), text=text, end=note_end.get(tick), tick=tick)
         )
     return out
+
+
+def _pair_vocals(
+    track: mido.MidiTrack, tm: TempoMap, out: Track
+) -> tuple[list[tuple[int, str]], list[tuple[int, int, int]]]:
+    """(lyrics as (tick, text), notes as (pitch, start, end)); bracketed text goes onto `out`."""
+    open_notes: dict[int, list[int]] = {}
+    pending_lyrics: list[tuple[int, str]] = []
+    closed: list[tuple[int, int, int]] = []
+    for tick, msg in _absolute(track):
+        if msg.type == "lyrics" or (msg.type == "text" and not msg.text.startswith("[")):
+            pending_lyrics.append((tick, msg.text))
+        elif _is_text(msg):
+            out.text_events.append(TextEvent(time=tm.seconds_at(tick), text=msg.text, tick=tick))
+        elif msg.type == "note_on" and msg.velocity > 0:
+            open_notes.setdefault(msg.note, []).append(tick)
+        elif msg.type in ("note_off", "note_on"):
+            starts = open_notes.get(msg.note)
+            if starts:
+                closed.append((msg.note, starts.pop(0), tick))
+    for pitch, starts in open_notes.items():  # unterminated notes: zero length
+        closed.extend((pitch, s, s) for s in starts)
+    return pending_lyrics, closed
+
+
+def _vocal_note(pitch: int, start: int, end: int, lyric: str, tm: TempoMap) -> Note:
+    flags: list[NoteFlag] = []
+    if lyric.endswith("+"):
+        flags.append(NoteFlag.SLIDE)
+    if lyric.endswith(("#", "^")) or pitch in _PERCUSSION:
+        flags.append(NoteFlag.PITCHLESS)
+    return Note(
+        onset=tm.seconds_at(start),
+        offset=tm.seconds_at(end),
+        pitch=None if pitch in _PERCUSSION else pitch,
+        flags=tuple(flags),
+        tick=start,
+        tick_end=end,
+    )
