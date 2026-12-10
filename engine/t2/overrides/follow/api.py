@@ -17,6 +17,7 @@ noise. Tempo is never a reason to refuse.
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -240,12 +241,7 @@ def follow_tab(
 
     Returns one `PartFollow` per part in `refs`. Nothing here writes to an analysis file."""
     s = s or FollowSettings()
-    events: dict[str, list[TabEvent]] = {}
-    sections: dict[str, list[tuple[float, float, str]]] = {}
-    for part, ref in refs.items():
-        ev = tab_events(ref.track, s.cluster_s)
-        sec = tab_sections(ref, ev)
-        events[part], sections[part] = assign_sections(ev, sec), sec
+    events, sections = _tab_side(refs, s)
     parts: dict[str, PartFollow] = {}
     usable = [p for p in refs if events[p] and p in stems]
     for p in refs:
@@ -265,31 +261,10 @@ def follow_tab(
     # trailing silence and the tab's leading gap before the DTW: `t0` score seconds off the tab front,
     # fine frames [fa, fb) of the audio kept. The warp is fitted on the trimmed grids and mapped back, so
     # every later step (matching, nulls, merge) works on original times only.
-    feats: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
-    onsets: dict[str, np.ndarray] = {}
-    wins: list[tuple[int, int]] = []
-    for p in usable:
-        y = _load_stem(stems[p], s)
-        feats[p] = audio_features_with_evidence(y, p, s)
-        onsets[p] = _stem_onsets(y, s.sr)
-        wins.append(audible_window(y, s))
-    n_aud = min(f[0].shape[1] for f in feats.values())
-    fa = min(a for a, _ in wins)  # union over the stems: one audio clock
-    fb = min(max(b for _, b in wins), n_aud)
-    if fb - fa < 2 * s.coarse:
-        fa, fb = 0, n_aud
+    feats, onsets, fa, fb = _audio_side(usable, stems, s)
     t0 = tab_lead_in([e for p in usable for e in events[p]], s)
     n_tab = int(np.ceil((max(e.end_s for p in usable for e in events[p]) - t0) * s.fps)) + 2
-
-    def shifted_by_t0(evs: list[TabEvent]) -> list[TabEvent]:
-        if t0 == 0.0:
-            return evs
-        return [dataclasses.replace(e, score_s=e.score_s - t0, end_s=e.end_s - t0) for e in evs]
-
-    def untrim(w: Warp) -> Warp:
-        if t0 == 0.0 and fa == 0:
-            return w
-        return Warp(w.tab_s + t0, w.audio_s + fa / s.fps, w.transposition)
+    shifted_by_t0, untrim = _trim_maps(t0, fa, s)
 
     warp_parts = [p for p in usable if s.warp_parts is None or p in s.warp_parts] or usable
     layers = [
@@ -309,16 +284,7 @@ def follow_tab(
             parts[p] = PartFollow(p, None, False, why)
         return FollowResult(None, parts, 0.0, False, why)
 
-    # a transposed recording: compare content in the recording's key (the tab's own pitches are emitted)
-    shifted = {
-        p: events[p]
-        if warp.transposition == 0 or p == "drums"
-        else [
-            dataclasses.replace(e, pitches=tuple(x + warp.transposition for x in e.pitches))
-            for e in events[p]
-        ]
-        for p in usable
-    }
+    shifted = _transposed(events, usable, warp)
     metrics: dict[str, PartMetrics] = {}
     matches: dict[str, list[Match]] = {}
     aud: dict[str, list[AudioEvent]] = {}
@@ -352,3 +318,68 @@ def follow_tab(
             )
         parts[p] = res
     return FollowResult(warp, parts, mean, ok, reason, song_null)
+
+
+def _tab_side(
+    refs: dict[str, TabRef], s: FollowSettings
+) -> tuple[dict[str, list[TabEvent]], dict[str, list[tuple[float, float, str]]]]:
+    """Events (with their section ids) and sections per part."""
+    events: dict[str, list[TabEvent]] = {}
+    sections: dict[str, list[tuple[float, float, str]]] = {}
+    for part, ref in refs.items():
+        ev = tab_events(ref.track, s.cluster_s)
+        sec = tab_sections(ref, ev)
+        events[part], sections[part] = assign_sections(ev, sec), sec
+    return events, sections
+
+
+def _audio_side(
+    usable: list[str], stems: dict[str, Path], s: FollowSettings
+) -> tuple[dict, dict[str, np.ndarray], int, int]:
+    """Features and onsets per part, and the audible frame window [fa, fb) of the shared clock."""
+    feats: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+    onsets: dict[str, np.ndarray] = {}
+    wins: list[tuple[int, int]] = []
+    for p in usable:
+        y = _load_stem(stems[p], s)
+        feats[p] = audio_features_with_evidence(y, p, s)
+        onsets[p] = _stem_onsets(y, s.sr)
+        wins.append(audible_window(y, s))
+    n_aud = min(f[0].shape[1] for f in feats.values())
+    fa = min(a for a, _ in wins)  # union over the stems: one audio clock
+    fb = min(max(b for _, b in wins), n_aud)
+    if fb - fa < 2 * s.coarse:
+        fa, fb = 0, n_aud
+    return feats, onsets, fa, fb
+
+
+def _trim_maps(t0: float, fa: int, s: FollowSettings) -> tuple[Callable, Callable]:
+    """(tab events -> trimmed score time, warp on the trimmed grids -> original times)."""
+
+    def shifted_by_t0(evs: list[TabEvent]) -> list[TabEvent]:
+        if t0 == 0.0:
+            return evs
+        return [dataclasses.replace(e, score_s=e.score_s - t0, end_s=e.end_s - t0) for e in evs]
+
+    def untrim(w: Warp) -> Warp:
+        if t0 == 0.0 and fa == 0:
+            return w
+        return Warp(w.tab_s + t0, w.audio_s + fa / s.fps, w.transposition)
+
+    return shifted_by_t0, untrim
+
+
+def _transposed(
+    events: dict[str, list[TabEvent]], usable: list[str], warp: Warp
+) -> dict[str, list[TabEvent]]:
+    """A transposed recording: compare content in the recording's key (the tab's own pitches are
+    still the ones emitted)."""
+    return {
+        p: events[p]
+        if warp.transposition == 0 or p == "drums"
+        else [
+            dataclasses.replace(e, pitches=tuple(x + warp.transposition for x in e.pitches))
+            for e in events[p]
+        ]
+        for p in usable
+    }
