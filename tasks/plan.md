@@ -584,6 +584,7 @@ Rules for this stage: no scored run before R5 exists, except R6's repair check; 
 ### Wave 6
 
 #### R13 Calibrate gate, freeze sets
+- **Ratings are sampled (Aaron, 2026-12-10):** they did not play songs through and missed all three damaged charts, so "trust yes" means the sampled parts looked right. If the gate rejects a real chart Aaron trusted, list it for Aaron to play in full before counting it against the gate. Note: `T2_DATA/ratings/r12/r12-rating-method-note.md`. R05 and R06 sync and trust were revised on Aaron's word (own calibration).
 - **Needs:** R11, R12 · **Model:** Opus 5.5 · **Effort:** high · **Size:** S
 - **Build:** set thresholds on half of Aaron's ratings, test on the other half; run the gate; score a sample of rejects to size the selection bias; freeze **dev** and **locked** sets per benchmark (drums, guitar, bass, vocals, keys, tempo, reducer), artist-disjoint and with STRUM-train songs excluded from any STRUM comparison.
 - **Selection bias (from R12, 2026-12-05):** 13 of Aaron's 38 rated-pool songs were chosen for familiarity, not drawn at random (familiar songs are likely better charted); record this in R13's findings and account for it when sizing the bias from rejects.

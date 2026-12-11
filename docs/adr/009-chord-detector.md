@@ -1,6 +1,6 @@
 # ADR-009: Chord detector (chroma by default, Chordino optional)
 
-Status: **Proposed** (T9, 2026-11-11). Answers SPEC §10 open question 1. Aaron confirms at Checkpoint 2.
+Status: **Accepted** (T9, 2026-11-11; Aaron accepted 2026-12-10). Answers SPEC §10 open question 1.
 Code: `engine/t2/detect/` (v1 copies and `song.py`, the T8c stages). Serves: SPEC F2.2, AC7, AC11.
 
 ## Context
