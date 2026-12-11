@@ -53,7 +53,10 @@ def rate_ratio(cand: np.ndarray, ref: np.ndarray) -> float:
 
 
 def beat_metrics(cand: np.ndarray, ref: np.ndarray, lo: float, hi: float) -> dict:
-    """hit35, prec35, folded hit35, worst10, octave class and octave seconds over [lo, hi]."""
+    """hit35, prec35, folded hit35, worst10, octave class and octave seconds over [lo, hi].
+
+    `worst10_hit35` counts reference beats only, so a double-rate candidate scores 1.00 on it. `worst10_f35` is
+    the lowest window F of that hit share and the share of the window's candidate beats within 35 ms."""
     c = cand[(cand >= lo - 0.5) & (cand <= hi + 0.5)]
     r = ref[(ref >= lo) & (ref <= hi)]
     rd = nearest_abs(r, c) * 1000
@@ -72,6 +75,8 @@ def beat_metrics(cand: np.ndarray, ref: np.ndarray, lo: float, hi: float) -> dic
         folded = float(np.mean(rd <= HIT_MS))
     # worst 10 s window (hit share of reference beats)
     worst, worst_at, wins_oct_bad = 1.0, None, 0
+    worst_f, worst_f_at = 1.0, None  # R22: the same windows, scored on hits and precision together
+    in_span = c[(c >= lo) & (c <= hi)]
     n_win = 0
     t = lo
     while t + WIN_S <= hi + 1e-9:
@@ -81,6 +86,11 @@ def beat_metrics(cand: np.ndarray, ref: np.ndarray, lo: float, hi: float) -> dic
             h = float(np.mean(rd[m] <= HIT_MS))
             if h < worst:
                 worst, worst_at = h, round(t, 1)
+            cm = (in_span >= t) & (in_span < t + WIN_S)
+            p = float(np.mean(cd[cm] <= HIT_MS)) if cm.any() else 0.0
+            f = 2 * p * h / (p + h) if p + h else 0.0
+            if f < worst_f:
+                worst_f, worst_f_at = f, round(t, 1)
             cw = c[(c >= t) & (c < t + WIN_S)]
             if octave_class(rate_ratio(cw, r[m])) != "ok":
                 wins_oct_bad += 1
@@ -94,10 +104,42 @@ def beat_metrics(cand: np.ndarray, ref: np.ndarray, lo: float, hi: float) -> dic
         "folded_hit35": None if folded is None else round(folded, 3),
         "worst10_hit35": round(worst, 3),
         "worst10_at_s": worst_at,
+        "worst10_f35": round(worst_f, 3),
+        "worst10_f35_at_s": worst_f_at,
         "windows": n_win,
         "windows_octave_wrong": wins_oct_bad,
         "n_ref_beats": len(r),
     }
+
+
+def tap_level(cand: np.ndarray, taps: Sequence[float], half_s: float = 4.0) -> dict:
+    """A candidate's metrical level against Aaron's tapped one (R20t). Only tap intervals matter, so the
+    player's and the keyboard's constant delay do not.
+
+    Per tap interval, the median tap and candidate intervals within +-`half_s` give a ratio (2.0: the candidate
+    runs at double the tapped rate). Pauses longer than 2.5 median intervals are left out. `ratio`/`octave` are
+    over the whole song, `ok_share` is the share of tapped time at the tapped level."""
+    t = np.sort(np.asarray(taps, float))
+    iv = np.diff(t)
+    ci = np.diff(cand)
+    if len(iv) < 4 or len(ci) < 2:
+        return {"n_taps": len(t), "ratio": None, "octave": None, "ok_share": None}
+    keep = iv <= 2.5 * np.median(iv)
+    mid, cmid = (t[:-1] + t[1:]) / 2, (cand[:-1] + cand[1:]) / 2
+    ratios, weights = [], []
+    for m, own in zip(mid[keep], iv[keep], strict=True):
+        near = np.abs(cmid - m) <= half_s
+        if near.any():
+            ratios.append(
+                float(np.median(iv[keep & (np.abs(mid - m) <= half_s)]) / np.median(ci[near]))
+            )
+            weights.append(float(own))
+    if not ratios:
+        return {"n_taps": len(t), "ratio": None, "octave": None, "ok_share": None}
+    med = float(np.median(ratios))
+    ok = sum(w for r, w in zip(ratios, weights, strict=True) if octave_class(r) == "ok")
+    return {"n_taps": len(t), "ratio": round(med, 3), "octave": octave_class(med),
+            "ok_share": round(ok / sum(weights), 3)}  # fmt: skip
 
 
 def implausible(lines: np.ndarray, lo: float, hi: float, tempos: Sequence[float] = ()) -> dict:

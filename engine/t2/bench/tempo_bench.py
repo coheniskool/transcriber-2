@@ -19,6 +19,11 @@ Reference: the chart's tempo events converted by `TempoMap.seconds_at`, shifted 
 of the chart's drum notes against the arm's audio (cached in `offsets.json`, keyed like R20's cache by the
 chart folder unless `--offset-per-arm`).
 
+Frozen sets (`--set <manifest>`, R13/R22): only the manifest's songs are scored; one without a run is listed.
+A locked manifest additionally needs, before anything is read: a run for every song, Aaron's taps for every song
+(`--taps`, R20t; R20.md section 4.3), `--locked-log`, `--run-id`, `--purpose` and `--decision-rule`, and an empty
+`--out`. With taps, every method (and the chart) also gets its level against the tapped one (`tap` block).
+
 Evaluation span (`--span`):
 - `protocol` (default, R20.md section 4): first chart note of any part to the last chart note or the audio
   end, whichever comes first.
@@ -40,6 +45,8 @@ from typing import Any
 
 import numpy as np
 
+from t2.bench import eval_report as rep
+from t2.bench import sets
 from t2.bench import tempo_metrics as M
 from t2.charts.midi_meta import read_midi_meta
 from t2.overrides import align
@@ -266,6 +273,7 @@ def run_arm(
     refit_settings: Any = None,
     cache_dir: Path | None = None,
     drums_v5: Path | None = None,
+    taps: Sequence[float] | None = None,
 ) -> dict:
     af = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
     tm = chart_tempo(chart_folder)
@@ -379,6 +387,10 @@ def run_arm(
     for name, cand in lines.items():
         row = out[ROW_KEY.get(name, name)] = M.beat_metrics(cand, ref, lo, hi)
         row["implausible"] = M.implausible(cand, lo, hi, tempo_bpms.get(name, ()))
+    if taps is not None:
+        out["tap"] = {
+            name: M.tap_level(cand, taps) for name, cand in {**lines, "chart": ref}.items()
+        }
     if "strum" in lines:
         truth = M.bad_spans(ref, strum, lo, hi)
         out["flags_vs_strum_truth"] = M.flag_scores(review, truth, lo, hi)
@@ -517,14 +529,14 @@ def markdown(rows: Sequence[dict]) -> str:
         lines += [
             f"## {name}",
             "",
-            "| arm | song | hit35 | prec35 | folded | worst10 | at s | octave | oct s |",
-            "|---|---|---|---|---|---|---|---|---|",
+            "| arm | song | hit35 | prec35 | folded | worst10 | at s | worst10 F | at s | octave | oct s |",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for r in arms:
             m = r[name]
             cells = (
                 m["hit35"], m["prec35"], m["folded_hit35"], m["worst10_hit35"], m["worst10_at_s"],
-                m["octave"], m["windows_octave_wrong"],
+                m.get("worst10_f35"), m.get("worst10_f35_at_s"), m["octave"], m["windows_octave_wrong"],
             )  # fmt: skip
             lines.append(
                 f"| {r['arm']} | {r['slug']} | " + " | ".join(_fmt(c) for c in cells) + " |"
@@ -538,6 +550,22 @@ def markdown(rows: Sequence[dict]) -> str:
             ),
             "",
         ]
+    tapped = [r for r in ok if "tap" in r]
+    if tapped:
+        lines += [
+            "## Level against Aaron's taps (ratio 2.0 = double the tapped rate)",
+            "",
+            "| arm | song | method | ratio | octave | share at tapped level |",
+            "|---|---|---|---|---|---|",
+        ]
+        lines += [
+            f"| {r['arm']} | {r['slug']} | {n} | "
+            + " | ".join(_fmt(v[k]) for k in ("ratio", "octave", "ok_share"))
+            + " |"
+            for r in tapped
+            for n, v in r["tap"].items()
+        ]
+        lines.append("")
     for r in rows:
         if "blocked" in r:
             lines.append(f"- blocked: {r['arm']} {r['slug']}: {r['blocked']}")
@@ -558,11 +586,32 @@ def run_cli(args: argparse.Namespace) -> int:
     songs = dict(DEV_SONGS)
     if args.songs:
         songs.update(json.loads(Path(args.songs).read_text(encoding="utf-8")))
+    manifest = None
+    wanted: dict[str, str] = {}  # slug -> song id, for --set
+    if args.set:
+        manifest = sets.load_manifest(args.set)
+        names = {i.split("/", 1)[-1]: i for i in manifest["ids"]}
+        songs.update({sets.slug(i): n for n, i in names.items()})
+        wanted = {s: names[n] for s, n in songs.items() if n in names}
+    found = discover(args.runs, songs)
+    if manifest:
+        found = [f for f in found if f[1] in wanted]
+    taps = load_taps(args.taps, wanted.values()) if args.taps else {}
+    if manifest and manifest["set"] == "locked":
+        refusal = locked_refusal(args, manifest, found, wanted, taps)
+        if refusal:
+            print(f"NOT SCORED: {refusal}", file=sys.stderr)
+            return 3
+        start_locked_run(args, manifest, methods)
     args.out.mkdir(parents=True, exist_ok=True)
     cache_path = args.offsets or args.out / "offsets.json"
     offsets = json.loads(cache_path.read_text()) if cache_path.is_file() else {}
     rows = []
-    for arm, slug, chart_name, d in discover(args.runs, songs):
+    if manifest:
+        have = {songs[f[1]] for f in found}
+        rows += [{"arm": "-", "slug": sets.slug(i), "blocked": "no run for this set song"}
+                 for i in manifest["ids"] if i.split("/", 1)[-1] not in have]  # fmt: skip
+    for arm, slug, chart_name, d in found:
         if chart_name is None:
             rows.append(
                 {"arm": arm, "slug": slug, "blocked": "no chart folder for this slug (--songs)"}
@@ -573,6 +622,7 @@ def run_cli(args: argparse.Namespace) -> int:
                 arm, slug, args.charts / chart_name, d, offsets,
                 methods=methods, span=args.span, offset_per_arm=args.offset_per_arm,
                 cache_dir=args.out / "onsets", drums_v5=args.drums_v5,
+                taps=taps.get(wanted.get(slug, "")),
             )  # fmt: skip
         except Exception as e:  # noqa: BLE001 - report and continue
             rows.append({"arm": arm, "slug": slug, "blocked": f"{type(e).__name__}: {e}"})
@@ -584,6 +634,52 @@ def run_cli(args: argparse.Namespace) -> int:
     (args.out / "tempo-bench.md").write_text(markdown(rows), encoding="utf-8")
     print(f"wrote {args.out / 'tempo-bench.json'} ({len(rows)} rows)")
     return 0
+
+
+# -- frozen sets ----------------------------------------------------------------------------------
+
+MIN_TAPS = 16
+
+
+def load_taps(folder: Path, ids) -> dict[str, list[float]]:
+    """id -> tap times (audio seconds) from `<folder>/<slug>.json` (`scripts/r20t_tap.py`), if usable."""
+    out = {}
+    for i in ids:
+        p = Path(folder) / f"{sets.slug(i)}.json"
+        if p.is_file():
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            if rec.get("id") == i and len(rec.get("taps", [])) >= MIN_TAPS:
+                out[i] = rec["taps"]
+    return out
+
+
+def locked_refusal(args, manifest: dict, found, wanted: dict, taps: dict) -> str | None:
+    """Why a locked set must not be scored yet (nothing has been read at this point), or None."""
+    missing_taps = [i for i in manifest["ids"] if i not in taps]
+    if missing_taps:
+        return (f"{len(missing_taps)} of {manifest['n']} locked songs have no taps (--taps): "
+                + "; ".join(i.split('/', 1)[-1] for i in missing_taps))  # fmt: skip
+    no_run = set(manifest["ids"]) - {wanted[f[1]] for f in found}
+    if no_run:
+        return f"no run for {sorted(no_run)}"
+    if not all((args.locked_log, args.run_id, args.purpose, args.decision_rule)):
+        return "a locked set needs --locked-log, --run-id, --purpose and --decision-rule"
+    if (args.out / "tempo-bench.json").exists():
+        return f"{args.out} already holds a locked result; a locked set is scored once"
+    return None
+
+
+def start_locked_run(args, manifest: dict, methods: list[str]) -> None:
+    """Log the run before any score exists (R4 section 6.2); a crashed run resumes on its own line."""
+    log = rep.LockedRunLog(args.locked_log)
+    if any(e.get("run_id") == args.run_id for e in log.entries()):
+        return
+    log.start({
+        "run_id": args.run_id, "purpose": args.purpose, "decision_rule": args.decision_rule,
+        "written_before_run": True, "milestone": "CP2", "benchmark": "tempo",
+        "manifest_sha256": manifest["sha256"], "methods": methods,
+        "t2_commit": rep._git(["rev-parse", "HEAD"], rep.repo_root()),
+    })  # fmt: skip
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -629,5 +725,15 @@ def register(sub: argparse._SubParsersAction) -> None:
         default=None,
         help="R21g backfill root (<slug>-<arm>/drums-v5.json): adds a `drums_v5` block per arm",
     )
+    p.add_argument(
+        "--set", type=Path, default=None, help="frozen set manifest (R13); score only its songs"
+    )
+    p.add_argument(
+        "--taps", type=Path, default=None, help="folder of tap files (required for a locked set)"
+    )
+    p.add_argument("--locked-log", type=Path, default=None)
+    p.add_argument("--run-id", default=None)
+    p.add_argument("--purpose", default=None)
+    p.add_argument("--decision-rule", default=None)
     p.add_argument("--out", type=Path, required=True)
     p.set_defaults(func=run_cli)
