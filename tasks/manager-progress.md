@@ -240,3 +240,4 @@ R13 done (c243504). R15 and R22 runs queued in nightq for 23:17 (1210-4fab, 1210
 
 R20t note: Aaron taps double-time by habit; read F:/transcriber-2/ratings/r20t/tapping-note.md before R22.
 2026-12-10 22:50: all 21 taps done; nightq started early; R22 requeued as 1210-f447 (run) and 1210-8b2d (bench), right after R15. 1210-6561/be85 cancelled.
+Aaron 2026-12-10: use a better model (worker-opus) to overcome any roadblock.
