@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 
@@ -27,6 +28,11 @@ PASSING = ("verified", "screened")
 
 def _body(m: Mapping) -> dict:
     return {k: v for k, v in m.items() if k != "sha256"}
+
+
+def slug(song_id: str) -> str:
+    """Folder name for one song's run outputs: `Songs/A - B (x)` -> `a-b-x`."""
+    return re.sub(r"[^a-z0-9]+", "-", song_id.split("/", 1)[-1].lower()).strip("-")[:60]
 
 
 def manifest_sha(m: Mapping) -> str:

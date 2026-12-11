@@ -4,8 +4,13 @@ Nothing here runs a detector: predictions are read from the `analysis.json` each
 run (T11's, say) re-scores for free. The independent offsets come from the chart and the audio only (never the
 analysis) and are cached in `offsets.jsonl`.
 
-Pairs file: `[{id, chart, analysis, mix?, slug?, tier?, leakage_tag?, artist_in_strum_train?, in_envelope?}]`
-(T11's `f1_pairs.json` has `id`, `chart`, `mix`, `analysis`).
+Pairs file: `[{id, chart, analysis, mix?, slug?, tier?, leakage_tag?, artist_in_strum_train?, in_envelope?,
+parts?, offset_record?}]` (T11's `f1_pairs.json` has `id`, `chart`, `mix`, `analysis`).
+
+`parts` limits which instruments are scored (a locked set is per instrument); the offset still uses the whole chart.
+`offset_record` is a registered `OffsetRecord` dict (real-release arm, R4 section 1 first signal): it is used as is,
+and the prediction is moved into the chart clock by it before scoring, so the +-200 ms searched offset and STRUM's
+own search work on a recording that starts seconds away from the chart audio.
 """
 
 from __future__ import annotations
@@ -14,6 +19,7 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 
 from t2.bench import eval_report as rep
@@ -53,6 +59,18 @@ def load_pred_track(analysis: Path, part: str) -> Track | None:
     )
 
 
+def shift_clock(track: CanonTrack, a: float) -> CanonTrack:
+    """`track` (audio seconds) with `a` taken off every time, notes and gems alike."""
+    return replace(
+        track,
+        gems=[
+            replace(g, time=g.time - a, end=None if g.end is None else g.end - a)
+            for g in track.gems
+        ],
+        notes=[replace(n, onset=n.onset - a, offset=n.offset - a) for n in track.notes],
+    )
+
+
 def song_offset(
     chart_dir: Path,
     refs: dict[str, CanonTrack],
@@ -85,22 +103,34 @@ def score_pair(
     """Rows (one per part) for one song. No detector is run."""
     chart_dir = Path(pair["chart"])
     refs: dict[str, CanonTrack] = {}
-    for p in parts:
+    for p in PARTS if pair.get("parts") else parts:
         if p in SUPPORTED:
             try:
                 refs[p] = canonicalise(read_chart_part(chart_dir, p, raw_sustains=True).track)  # type: ignore[arg-type]
             except (FileNotFoundError, ValueError):
                 continue
     mix = Path(pair["mix"]) if pair.get("mix") else None
-    rec = song_offset(chart_dir, refs, mix, cache, arm)
+    registered = pair.get("offset_record")
+    if registered is None and arm == "release":
+        raise ValueError(f"{pair['id']}: the release arm needs a registered offset_record")
+    rec = (
+        OffsetRecord(**registered) if registered else song_offset(chart_dir, refs, mix, cache, arm)
+    )
+    clock = rec.a if registered and rec.a is not None else 0.0
     beat_of = read_beat_fn(chart_dir)
     rows = []
     for p, ref in refs.items():
+        if p not in (pair.get("parts") or parts):
+            continue
         pred_track = load_pred_track(Path(pair["analysis"]), p)
         pred = (
             canonicalise(pred_track, side="prediction") if pred_track else CanonTrack(p, ref.kind)
         )
-        score = score_part(ref, pred, rec.a, beat_of=beat_of)
+        if clock:
+            pred = shift_clock(pred, clock)
+        score = score_part(ref, pred, None if rec.a is None else rec.a - clock, beat_of=beat_of)
+        if clock:
+            score["offset_s"] = rec.a
         rows.append(
             {
                 "song": pair["id"],
@@ -110,7 +140,7 @@ def score_pair(
                 "leakage_tag": pair.get("leakage_tag", "unknown"),
                 "artist_in_strum_train": pair.get("artist_in_strum_train"),
                 "in_envelope": pair.get("in_envelope", True),
-                "offset": rec.to_dict(),
+                "offset": {**rec.to_dict(), "clock_s": clock},
                 "score": score,
                 "strum": strum_method(ref, pred) if use_strum and score.get("scored") else None,
                 "n_dropped": {"ref": ref.dropped, "pred": pred.dropped},

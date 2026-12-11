@@ -148,6 +148,15 @@ def t1_headline(rows: Sequence[dict]) -> list[dict]:
     return out
 
 
+def t1_envelope(rows: Sequence[dict]) -> list[dict]:
+    """T1 again, in-envelope and out-of-envelope songs apart (R4 section 11; AC9)."""
+    out = []
+    for label, inside in (("in", True), ("out", False)):
+        sel = [r for r in rows if bool(r.get("in_envelope", True)) is inside]
+        out += [{**r, "envelope": label} for r in t1_headline(sel)]
+    return out
+
+
 def _gate_text(inst: str, scored: Sequence[dict]) -> str:
     if inst == "keys" and len(scored) < MIN_N_KEYS:
         return KEYS_GATE_NOTE
@@ -157,13 +166,25 @@ def _gate_text(inst: str, scored: Sequence[dict]) -> str:
 
 
 def t2_strum(rows: Sequence[dict], published: Mapping[str, float] | None = None) -> list[dict]:
-    """AC9: in-envelope, leakage-screened rows only; pooled STRUM-method F1 against STRUM's published figure."""
+    """AC9: in-envelope, leakage-screened rows only; pooled STRUM-method F1 against STRUM's published figure.
+
+    One line per arm (a song is never pooled twice). With two arms there is also `per song`: each song once,
+    its release row where it has one, else its summed row; AC9 asks for one set that includes real releases."""
     published = published or {}
+    arms = [a for a in ARMS if any(r["arm"] == a for r in rows)]
+    views = [(a, [r for r in rows if r["arm"] == a]) for a in arms]
+    if len(arms) > 1:
+        best: dict = {}
+        for a in reversed(arms):  # ARMS lists release first, so it is written last and wins
+            best.update({(r["song"], r["instrument"]): r for r in rows if r["arm"] == a})
+        views.insert(0, ("per song", list(best.values())))
     out = []
-    for inst in ("drums", "guitar", "bass", "vocals"):
+    for view, rows_v, inst in [
+        (v, rs, i) for v, rs in views for i in ("drums", "guitar", "bass", "vocals")
+    ]:
         pool = [
             r
-            for r in rows
+            for r in rows_v
             if r["instrument"] == inst
             and r.get("in_envelope", True)
             and r.get("strum")
@@ -185,6 +206,7 @@ def t2_strum(rows: Sequence[dict], published: Mapping[str, float] | None = None)
             out.append(
                 {
                     "instrument": inst,
+                    "arm": view,
                     "set": label,
                     "n": len(sel),
                     "n_holdout": sum(r.get("leakage_tag") == "strum-holdout" for r in sel),
@@ -211,6 +233,7 @@ def t3_offsets(rows: Sequence[dict]) -> list[dict]:
             continue
         s = sc.get("searched") or {}
         a = o.get("a")
+        clock = o.get("clock_s") or 0.0  # the searched offset is relative to a registered clock
         out.append(
             {
                 "song": r["song"],
@@ -228,7 +251,7 @@ def t3_offsets(rows: Sequence[dict]) -> list[dict]:
                 "searched_ms": _ms(s.get("offset_s")),
                 "abs_delta_ms": None
                 if a is None or s.get("offset_s") is None
-                else abs(s["offset_s"] + a) * 1000,
+                else abs(s["offset_s"] + a - clock) * 1000,
                 "edge": [f for f in s.get("flags", []) if f == "search_edge"],
                 "f1_at_0": sc.get("f1_at_0"),
                 "f1_indep": _get(sc, "onset", "50", "f1"),
@@ -584,6 +607,7 @@ def build_report(
             "bench_fails": bench_fails(t7),
         },
         "T1": t1,
+        "T1_envelope": t1_envelope(rows),
         "T2": t2_strum(rows, strum_published),
         "T3": t3_offsets(rows),
         "drift_check_weak": drift_check_weak_parts(rows),
@@ -626,10 +650,15 @@ def render_markdown(rep: Mapping) -> str:
           "BLOCKED" if r["blocked"] else fmt(r["onset_f1_50"]), fmt(r["p_50"]), fmt(r["r_50"]), fmt(r["f1_25"]),
           fmt(r["f1_100"]), fmt(r["lane_f1_50"]), fmt(r["median_abs_ms"], 1), fmt(r["bias_ms"], 1),
           r["no_offset"], r["gate"]] for r in rep["T1"]]), ""]  # fmt: skip
+    if rep.get("T1_envelope"):
+        md += ["## T1 by envelope (drum-stem RMS >= 0.018)", _table(
+            ["Instrument", "Arm", "Envelope", "n", "F1 +-50", "Lane F1 +-50", "Median abs e ms"],
+            [[r["instrument"], r["arm"], r["envelope"], r["n_scored"], fmt(r["onset_f1_50"]),
+              fmt(r["lane_f1_50"]), fmt(r["median_abs_ms"], 1)] for r in rep["T1_envelope"]]), ""]  # fmt: skip
     md += ["## T2 STRUM comparison (AC9)", _table(
-        ["Instrument", "Set", "n (holdout/unknown)", "Ours, STRUM method (pooled, +-100, searched)",
+        ["Instrument", "Arm", "Set", "n (holdout/unknown)", "Ours, STRUM method (pooled, +-100, searched)",
          "STRUM published", "Pass (STRUM <= our upper bound)", "Ours, headline (+-50, independent)"],
-        [[r["instrument"], r["set"], f"{r['n']} ({r['n_holdout']}/{r['n_unknown']})",
+        [[r["instrument"], r["arm"], r["set"], f"{r['n']} ({r['n_holdout']}/{r['n_unknown']})",
           "-" if r["pooled_f1"] is None else f"{r['pooled_f1']:.3f} [{_f(r['ours_strum_method']['lo'], 3)}, "
           f"{_f(r['ours_strum_method']['hi'], 3)}]", _f(r["strum_published"], 3), r["pass"],
           fmt(r["ours_headline"])] for r in rep["T2"]]), "", rep["footnotes"]["strum"], ""]  # fmt: skip
@@ -642,7 +671,9 @@ def render_markdown(rep: Mapping) -> str:
           ",".join(r["edge"]) or "-", _f(r["f1_at_0"], 3), _f(r["f1_indep"], 3), _f(r["f1_searched"], 3),
           _f(r["search_gain"], 3)] for r in rep["T3"]]), ""]  # fmt: skip
     md += ["## drift_check_weak (sparse parts, < 96 hits; the 10 ms drift check is weak there)"]
-    md += [f"- {r['song']} / {r['instrument']} / {r['arm']}" for r in rep.get("drift_check_weak", [])] or ["none"]
+    md += [
+        f"- {r['song']} / {r['instrument']} / {r['arm']}" for r in rep.get("drift_check_weak", [])
+    ] or ["none"]
     md += [""]
     md += ["## T4 Drum lanes", _table(
         ["Arm", "Kick", "Snare", "Yellow", "Blue", "Green", "Lane acc", "K", "S", "T", "C", "Tom/cym acc (n pro)"],
