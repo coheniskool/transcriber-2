@@ -237,3 +237,5 @@ Wake-ups cut to two a day per boss (~07:30 checks R12 sheet + overnight results;
 
 ## 2026-12-10 side session (replaces manager for R13/R15/R22)
 R13 done (c243504). R15 and R22 runs queued in nightq for 23:17 (1210-4fab, 1210-e01d first; 1210-6561, 1210-be85 may slip a night); prep commits e57a116 4b7e0f4 fa3bbff. NEXT: check nightq, write tasks/findings/R15.md from F:/transcriber-2/out/r15/report/report.md (one logged locked run), fill R13.md section 8 from 1210-4396/a91e; then, after Aaron taps (F:/transcriber-2/ratings/r20t/README.txt), run engine/scripts/r22_run.py bench and have Opus update ADR-010. Checkpoint 2 stays for Aaron.
+
+R20t note: Aaron taps double-time by habit; read F:/transcriber-2/ratings/r20t/tapping-note.md before R22.
