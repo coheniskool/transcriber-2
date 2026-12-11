@@ -54,3 +54,17 @@ Bon Jovi's cached cells left blank were cache hits under 0.01 s. Every cached st
 ## What Aaron reviews
 
 Open the three `analysis.json` files, or load them in the app once T24 exists. For the Checkpoint 2 sign-off, the questions are: do the fields look like the song (tempo, key, chords, sections, notes per stem), and are the timings acceptable.
+
+## Addendum (2026-12-11, 4:50 PM): full-length YouTube song
+
+Aaron approved the download of Cancer Bats "Dead Wrong" (`https://www.youtube.com/watch?v=fLpZTfPDUlY`, 160.8 s), the pick from R14. It ran through nightq (cold job `1211-5761`, cached job `1211-682b`) under the same cold data root. This one **includes** the download, unlike the Baltic Levity cold time above.
+
+| | analysis.json | Validates | Cold | Cached |
+|---|---|---|---|---|
+| YouTube, full song | `F:\transcriber-2\out\cp2-packet\youtube-dead-wrong\analysis.json` | 0 errors | 244.2 s | 5.4 s |
+
+Per stage (seconds, cold / cached): input.youtube 7.98 / 3.96 (the download happens here), ingest 0.08 / 0.01, separate.htdemucs_ft 38.9 / 0.02, separate.htdemucs_6s 13.1 / 0.01, separate.melband_roformer 26.6 / 0.01, separate.htdemucs 12.4 / 0.01, detect.strum_tempo 4.9, tuning 1.1, key 1.8, rhythm 1.7, chords 1.9, tempo 0.03, sections 8.3, drums 28.1, guitar 4.2, bass 3.1, vocals 65.3, keys 23.5 (every detector 0.01 or less cached).
+
+Fields: 113.5 BPM, 4/4, 394 beats; key D major; 29 chords; 1 section; all six parts `ok`. Review flags: beat-this vs STRUM grid disagree on bpm (worst window 13.7-17.3 s); beat-this downbeats give 2 beats per bar against 4/4; no keyboard detected by STRUM's presence check, 28 notes kept.
+
+AC5 and AC6 still pass (244 s cold, 5.4 s cached). The cached run again spends about 4 s in `input.youtube`, so the per-run metadata call to YouTube is confirmed on a second song. Aaron to check: does 113 BPM in D major sound right for the song?
