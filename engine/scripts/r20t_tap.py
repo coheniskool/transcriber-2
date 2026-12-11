@@ -119,7 +119,9 @@ def tap_song(path: Path, length_s: float, player, key: Callable[[], str | None],
                 taps.append(round(t, 3))
                 if len(taps) % 4 == 0:
                     ready = "  ENTER to save" if len(taps) >= MIN_TAPS else ""
-                    say(f"  {bpm(taps)} BPM  ({len(taps)} taps, {int(t)} of {int(length_s)} s){ready}")
+                    say(
+                        f"  {bpm(taps)} BPM  ({len(taps)} taps, {int(t)} of {int(length_s)} s){ready}"
+                    )
             elif k == "c":
                 changes.append(round(t, 3))
                 say(f"  change marked at {int(t)} s")
