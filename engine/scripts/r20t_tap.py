@@ -12,7 +12,9 @@ taps stay independent of the chart. Windows only (winsound, msvcrt).
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
+import statistics
 import sys
 import time
 from collections.abc import Callable
@@ -89,6 +91,13 @@ def duration_s(path: Path) -> float:
     return float(sf.info(str(path)).duration)
 
 
+def bpm(taps: list[float]) -> int:
+    """Tempo of the last 8 tap intervals (median, so one fumbled tap does not move it)."""
+    recent = taps[-9:]
+    iv = [b - a for a, b in itertools.pairwise(recent)]
+    return round(60 / statistics.median(iv))
+
+
 def tap_song(path: Path, length_s: float, player, key: Callable[[], str | None],
              clock: Callable[[], float] = time.perf_counter, say: Callable[[str], None] = print,
              ) -> tuple[str, dict]:  # fmt: skip
@@ -108,8 +117,9 @@ def tap_song(path: Path, length_s: float, player, key: Callable[[], str | None],
             k = key()
             if k == " " and (not taps or t - taps[-1] >= DEBOUNCE_S):
                 taps.append(round(t, 3))
-                if len(taps) % 8 == 0:
-                    say(f"  {len(taps)} taps, {int(t)} of {int(length_s)} s")
+                if len(taps) % 4 == 0:
+                    ready = "  ENTER to save" if len(taps) >= MIN_TAPS else ""
+                    say(f"  {bpm(taps)} BPM  ({len(taps)} taps, {int(t)} of {int(length_s)} s){ready}")
             elif k == "c":
                 changes.append(round(t, 3))
                 say(f"  change marked at {int(t)} s")
