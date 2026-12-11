@@ -214,7 +214,7 @@ def register(sub) -> None:
     ds = getattr(data_p, "_t2_sub", None)
     if ds is None:
         ds = data_p.add_subparsers(dest="data_command", required=True)
-    p = ds.add_parser("gate", help="chart-quality gate over a set of songs (gate-v1, CPU only)")
+    p = ds.add_parser("gate", help="chart-quality gate over a set of songs (gate-v2, CPU only)")
     p.add_argument("--split", default="test_frozen", help="test_frozen (default), train, val, test, all")
     p.add_argument("--ids", nargs="+", help="specific ch-index ids (overrides --split)")
     p.add_argument("--limit", type=int, help="seeded sample of this many songs")
@@ -223,7 +223,7 @@ def register(sub) -> None:
     p.add_argument("--out", help=f"default: datasets/{DEFAULT_OUT}")
     p.add_argument("--cache", help="per-song result cache folder (default beside --out)")
     p.add_argument("--no-resume", dest="resume", action="store_false")
-    p.add_argument("--thresholds", help="thresholds JSON (default: data/gate_thresholds_v1.1.json)")
+    p.add_argument("--thresholds", help="thresholds JSON (default: data/gate_thresholds_v2.json)")
     p.add_argument("--ratings", help="rating CSV file or folder (default T2_DATA/ratings)")
     p.add_argument("--charters", help="autogen charter list (default datasets/autogen-charters.txt)")
     p.set_defaults(func=run_cli)

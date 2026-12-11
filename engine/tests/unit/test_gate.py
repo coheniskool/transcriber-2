@@ -66,7 +66,7 @@ def test_gate_instrument_row(case, thr):
     song = {"id": "synth/3", "path": str(case.folder), "match_pass": True, "tier": 1}
     row = gate_instrument(song, "drums", thr, tag={"tag": "unknown"}, scan=None, scan_error=None)
     assert row["status"] == "screened"
-    assert row["gate_version"] == "gate-v1.1" and row["thresholds_sha256"] == thr.sha256
+    assert row["gate_version"] == "gate-v2" and row["thresholds_sha256"] == thr.sha256
     assert row["n_events"] == len(case.ev) and row["mix_only"] is False
     rated = gate_instrument(song, "drums", thr, tag={}, scan=None, rating="yes")
     assert rated["status"] == "verified"
@@ -249,13 +249,20 @@ def test_fret_refusal_rule_is_per_instrument(tmp_path, thr):
 def test_thresholds_v1_1_records_q3_and_v1_is_kept():
     from t2.gate.config import DEFAULT_THRESHOLDS
 
-    assert DEFAULT_THRESHOLDS.name == "gate_thresholds_v1.1.json"
-    v11 = load_thresholds()
+    assert DEFAULT_THRESHOLDS.name == "gate_thresholds_v2.json"
+    v2 = load_thresholds()
+    v11 = load_thresholds(DEFAULT_THRESHOLDS.with_name("gate_thresholds_v1.1.json"))
     v1 = load_thresholds(DEFAULT_THRESHOLDS.with_name("gate_thresholds_v1.json"))
     assert v11["sync"]["fret_refusal_fails"] == {"guitar": True, "bass": True, "keys": False, "rhythm": False}
     assert v1["sync"]["fret_refusal_fails"] is False
     assert "5/231" in v11.values["change_note"]
     assert v1.sha256 != v11.sha256
+    # R13 (gate-v2) kept every v1.1 threshold value; only the kick-stem statistic changed
+    strip = ("gate", "change_note")
+    assert {k: v for k, v in v2.values.items() if k not in strip} == {
+        k: v for k, v in v11.values.items() if k not in strip
+    }
+    assert v2.values["gate"] == "gate-v2" and "R13" in v2.values["change_note"]
 
 
 def test_mix_only_makes_lanes_phantom_missing_untestable(case, thr):

@@ -62,6 +62,30 @@ def auc(pos: np.ndarray, neg: np.ndarray) -> float | None:
     return float(mannwhitneyu(pos, neg).statistic / (len(pos) * len(neg)))
 
 
+ACTIVE_DB = -30.0  # frames within 30 dB of the stem's loudest frame count for its centroid
+
+
+def active_centroid(y: np.ndarray, librosa=None) -> float:
+    """Median spectral centroid over the stem's active frames (gate-v2, R13).
+
+    gate-v1 took the median over every frame. A sparse piece stem (the snare file of a Rock Band kit) is
+    digital silence most of the time, where the centroid is 0 Hz, so its median fell below the kick's and it
+    was taken for the kick stem. That inverted the per-piece kick/snare verdict: on the R12 rated set it
+    passed a kick/snare-swapped chart (Oasis, `c_ks` +0.98 against `auc_ks` 0.00) and rejected a trusted one
+    (Maroon 5, `c_ks` -0.92 against `auc_ks` 1.00). Frames are judged against the stem's own peak frame, not a
+    percentile, because a snare stem can be silent in more than 95 % of its frames."""
+    if librosa is None:
+        import librosa
+    cent = librosa.feature.spectral_centroid(y=y, sr=SR)[0]
+    rms = librosa.feature.rms(y=y)[0]
+    n = min(len(cent), len(rms))
+    cent, rms = cent[:n], rms[:n]
+    if n == 0 or rms.max() <= 0:
+        return float("inf")
+    act = rms >= rms.max() * 10 ** (ACTIVE_DB / 20)
+    return float(np.median(cent[act]))
+
+
 def lane_features(ev: Events, a: float, sig: Signal) -> LaneFeatures:
     at = ev.t + a
     feats = LaneFeatures(band_features(sig.y, at))
@@ -74,9 +98,7 @@ def lane_features(ev: Events, a: float, sig: Signal) -> LaneFeatures:
                 cents.append(np.inf)
                 hits.append(np.zeros(len(at), bool))
                 continue
-            cents.append(
-                float(np.median(librosa.feature.spectral_centroid(y=y[: SR * 180], sr=SR)[0]))
-            )
+            cents.append(active_centroid(y[: SR * 180], librosa))
             ons = align.audio_onsets(align.onset_envelope(y))
             hits.append(np.abs(nearest_diff(at, ons)) <= 0.030)
         feats.piece_hit = hits

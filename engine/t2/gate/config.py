@@ -7,8 +7,8 @@ import hashlib
 import json
 from pathlib import Path
 
-GATE_VERSION = "gate-v1.1"
-DEFAULT_THRESHOLDS = Path(__file__).resolve().parent.parent / "data" / "gate_thresholds_v1.1.json"
+GATE_VERSION = "gate-v2"
+DEFAULT_THRESHOLDS = Path(__file__).resolve().parent.parent / "data" / "gate_thresholds_v2.json"
 
 
 class Thresholds:
