@@ -90,10 +90,10 @@ atings
 - [x] W6 R21i D1 fit fix on dev songs (plausibility clamp, raw-beat-this+D4a baseline arm; D3 not adopted) · R21h · Sonnet 5.5 / medium · S (boss 2026-12-04; see plan.md R21) (DONE 2026-12-04: drop D1 fit; baseline + plausibility rule; 0 octave s, 0 implausible tempi, hit35 0.947 vs raw 0.956 within MDE; tasks/findings/R21i.md)
 - [x] W6 R21j Diagnose worst10 drop (0.526 vs raw beat-this 0.696) on the R21i baseline: fold parity / phase / tracker miss; fix with failing test first if a bug · R21i · Sonnet 5.5 / medium · S (boss 2026-12-04; dev-only, defaults unchanged) (DONE 2026-12-04: fold_beats parity bug fixed, worst10 0.526->0.725 vs raw 0.696; tasks/findings/R21j.md)
 - [x] W6 R20t (done 2026-12-10, all 21 songs; likely double-time, see `ratings\r20t\tapping-note.md`) Aaron taps quarter-note level (+ per-section changes) for dev and R13 tempo songs · R13 · Aaron ≈2 min/song · S
-- [ ] W7 R15 Headline drums/guitar/bass run, both arms · R13 R14 R6 · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S
-- [ ] W7 R22 Tempo run + ADR-010 · R21 R13 · Haiku 5.5 / low run, Opus 5.5 / high decision · S
-- [ ] W8 R28a Section-wise tempo arbitration design (D7) — only if R22 triggers · R22 · Opus 5.5 / high · S
-- [ ] W8 R28b Section-wise tempo arbitration build + locked test — only if R22 triggers · R28a · Sonnet 5.5 / medium · M
+- [x] W7 R15 Headline drums/guitar/bass run, both arms · R13 R14 R6 · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S
+- [x] W7 R22 Tempo run + ADR-010 · R21 R13 · Haiku 5.5 / low run, Opus 5.5 / high decision · S
+- [ ] W8 R28a Section-wise tempo arbitration design (D7) — only if R22 triggers · R22 · Opus 5.5 / high · S · not triggered (ADR-010, 2026-12-11; Aaron may overrule at CP2)
+- [ ] W8 R28b Section-wise tempo arbitration build + locked test — only if R22 triggers · R28a · Sonnet 5.5 / medium · M · not triggered (ADR-010)
 - [ ] **CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs, ADR-009, R15, R22 (ADR-010) and R13
 
 ## Stage 2.5: Chart style analysis (S1–S3 may run alongside Stage 2)
