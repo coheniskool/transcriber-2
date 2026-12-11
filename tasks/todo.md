@@ -92,9 +92,14 @@ atings
 - [x] W6 R20t (done 2026-12-10, all 21 songs; likely double-time, see `ratings\r20t\tapping-note.md`) Aaron taps quarter-note level (+ per-section changes) for dev and R13 tempo songs · R13 · Aaron ≈2 min/song · S
 - [x] W7 R15 Headline drums/guitar/bass run, both arms · R13 R14 R6 · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S
 - [x] W7 R22 Tempo run + ADR-010 · R21 R13 · Haiku 5.5 / low run, Opus 5.5 / high decision · S
-- [ ] W8 R28a Section-wise tempo arbitration design (D7) — only if R22 triggers · R22 · Opus 5.5 / high · S · not triggered (ADR-010, 2026-12-11; Aaron may overrule at CP2)
-- [ ] W8 R28b Section-wise tempo arbitration build + locked test — only if R22 triggers · R28a · Sonnet 5.5 / medium · M · not triggered (ADR-010)
-- [ ] **CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs, ADR-009, R15, R22 (ADR-010) and R13
+- [ ] W8 R28s Score sections per method from the existing R22 bench and dev runs (CPU only, no reruns, no tuning); report whether any method wins by section · R22 · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11: score first, build nothing yet)
+- [ ] W8 R28a Section-wise tempo arbitration design (D7) — only if R28s shows section winners and Aaron agrees · R28s · Opus 5.5 / high · S · on hold (ADR-010)
+- [ ] W8 R28b Section-wise tempo arbitration build + locked test — only after R28a · R28a · Sonnet 5.5 / medium · M · on hold (ADR-010)
+- [ ] W8 R29 Wire `baseline_clamp` as `detect.tempo` default, one tempo event per clamped beat (stage version bump); test that rendering the map back to beats keeps hit35 within 0.01 of `baseline_clamp` on the dev tempo set · ADR-010 · Sonnet 5.5 / medium · M (Aaron accepted ADR-010 at CP2 2026-12-11)
+- [ ] W8 R30 Tempo level: target the chart's convention; octave-ambiguity review flag; persisted per-song level override (D5, on R21a's `t2.tempo.scale`); manual override for Underoath "In Division" (x0.5) · R29 R21a · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11)
+- [ ] W8 R31 Guitar and bass lane models: research task to improve lane assignment (R15: lane accuracy 0.17-0.43, near chance); design first, GPU runs through nightq · R15 · Opus 5.5 / high design, Sonnet 5.5 / medium build · L (Aaron, CP2 2026-12-11)
+- [ ] W8 R32 Guitar and bass sit 15-19 ms late against the drum-derived offset (R15 section 1): find the cause (detector latency, onset definition, chart convention) and report; fix only if the cause is clear · R15 · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11)
+- [ ] **CHECKPOINT 2:** Aaron reviews `analysis.json` for 3 songs, ADR-009, R15, R22 (ADR-010) and R13 (R15 and ADR-010 decided 2026-12-11; analysis.json for 3 songs and R13 still open)
 
 ## Stage 2.5: Chart style analysis (S1–S3 may run alongside Stage 2)
 v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes in `plan.md`.

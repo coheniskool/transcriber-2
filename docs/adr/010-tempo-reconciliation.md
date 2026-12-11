@@ -1,11 +1,14 @@
 # ADR-010: Tempo map comes from beat-this beats (R21i baseline with the plausibility rule)
 
-Status: **Decided by R22** (Opus 5.5, 2026-12-11; for Aaron at Checkpoint 2). Replaces the T13a proposal
-(2026-11-11), which is kept below as history.
+Status: **Accepted** (Aaron, Checkpoint 2, 2026-12-11, relayed by the go-between session; proposed from R22's
+locked run by Opus 5.5 the same day). Replaces the T13a proposal (2026-11-11), which is kept below as history.
+Review: `tasks/findings/R22.md` (section 7's three wording fixes are applied below; the decision is unchanged).
 Evidence: locked run `cp2-r22-tempo-locked-1` (logged once in `F:\transcriber-2\bench\locked-runs.jsonl`, decision
 rule written before the run), `F:\transcriber-2\out\r22\tempo-locked\tempo-bench.md` and `.json`; R13 tempo-locked
 manifest (12 songs, 3 per class, sha256 `0a0e5bcf...`); dev work in `tasks/findings/R20.md`, `R21h.md`, `R21i.md`,
-`R21j.md`. Thresholds are the R21h/R21i dev values; nothing was tuned on the locked set.
+`R21j.md`. The plausibility rule (R21i) and fold tolerance (R21j) are the dev values; D4a/D1 ran at the code
+defaults (`max_err_ms` 20, `min_switch_s` 4), not R21h's dev-tuned 10 ms / 2 s, which were never run on the locked
+set. Nothing was tuned on the locked set.
 
 ## Decision
 
@@ -57,9 +60,11 @@ Paired differences, `baseline_clamp` minus the other method (per song, 12 songs;
 | | mix | -0.001 [-0.025, +0.017] | +0.024 [-0.010, +0.078] | +0.063 [+0.011, +0.119] | 4 / 1 |
 | baseline (no clamp) | both | within +-0.003 | within +-0.003 | within +-0.011 | 1 / 2 pooled |
 
-**Dev findings re-confirmed, not re-tuned.** R21i's dev result (drop the D1 fit; the clamped baseline beats it by
+**Dev findings partly re-confirmed, not re-tuned.** R21h's dev-tuned D1 values (10 ms, 2 s) were not run; the
+locked result confirms the 4 s `min_switch_s` default that R21i and R21j also used, and says nothing about 2 s.
+R21i's dev result (drop the D1 fit; the clamped baseline beats it by
 0.038 hit35) holds on the locked set (+0.046 stems, +0.040 mix, intervals above zero). The plausibility rule leaves
-zero implausible intervals on every locked arm, against 323 per arm for raw beat-this. R21j's fold-parity fix holds:
+zero implausible intervals on every locked arm, against 323 per 12-song arm for raw beat-this. R21j's fold-parity fix holds:
 the clamped baseline's worst window beats raw beat-this's (+0.06 F) instead of losing to it as before the fix.
 
 **Why STRUM loses, beyond octave.** Level explains part of it (6 to 7 songs at half or double the chart), but STRUM's
@@ -75,15 +80,23 @@ STRUM's wrong seconds at 93% precision, but STRUM is wrong for most of most song
 
 The metric scores against the chart's level, and that level is a charting convention, not a fact about the song:
 
-- On the "2x bass pedal" and fast songs (Andy Timmons 238, Cauldron 256, Lucy Seven 170, Free Electric State 165,
-  Hyperdrive 156 BPM in the chart) the chart runs at double STRUM's tempo. beat-this's level matches the chart; STRUM
+- On the "2x bass pedal" and fast songs (Andy Timmons 238, Cauldron 256, Free Electric State 165, Hyperdrive 156
+  BPM in the chart, and Lucy Seven 170 on the mix arm only; on stems STRUM's 170 equals the chart) the chart runs at
+  double STRUM's tempo. beat-this's level matches the chart; STRUM
   is "half".
 - On the three half-time-candidate songs the chart sits at the slow level (Jonathan Lee 87, Mada 80, Underoath 90).
   beat-this matches the chart on Jonathan Lee and Mada (STRUM is at double); on Underoath every beat-this method runs
-  at double (176) and only STRUM's mix arm matches the chart.
+  at double (176); STRUM is at the chart's 90 BPM on both arms, with the right phase only on the mix arm.
 - Aaron's taps match the chart's level on 9 of 12 songs and run at double it on exactly those three half-time
   candidates. Aaron says he taps double time by habit (`F:\transcriber-2\ratings\r20t\tapping-note.md`), so the
   taps are weak evidence on level and are reported per song, not used to halve anything.
+
+Folded to the chart's level, STRUM scores 0.232 / 0.317 against 0.940 / 0.947, so the decision does not rest on
+the level convention. R20's D4b revisit rule is formally met (Jonathan Lee and Mada disagree with the taps) but in
+the direction of Aaron's double-time habit; D4b is not revisited.
+
+**Aaron's call (Checkpoint 2):** the target is the chart's convention; octave-ambiguous songs get a review flag;
+a per-song level override (D5) is added, and Underoath gets a manual override.
 
 So the remaining level miss of the chosen method is one song in twelve (Underoath), a whole-song level question. It is
 what D5's level override (R21a) and an octave review flag are for, not a reason to change the map method.
@@ -101,8 +114,8 @@ The three exceptions:
   and is far behind on the set (mix mean 0.351), so a combiner could not pick it reliably.
 
 No other method wins any song, so a section-wise combiner has nothing consistent to combine. Sections were not scored
-per method; the worst-window positions in `tempo-bench.md` are where to look if Aaron wants that checked. R28a and
-R28b are skipped unless Aaron decides otherwise at Checkpoint 2.
+per method. **Aaron's call (Checkpoint 2):** score sections per method first (CPU only, no new runs) and report
+whether any method wins by section; build nothing for R28 until that report is read.
 
 ## Consequences
 
