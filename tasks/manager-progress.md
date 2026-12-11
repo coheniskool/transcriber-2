@@ -231,3 +231,9 @@ Merged into t2/build since Dec 4 (suite 1439 pass, 3 skip, ruff clean, nothing p
 Waits on Aaron: R12 ratings (daytime, ~20 plays) before R13; by-ear checks (R14: Cancer Bats, Hyperdrive, Redemption; optional Gallows Pole 227-306 s tail and late drum entry); R20t tempo taps; CP2 review (3 analysis.json, ADR-009, R15, R22, R13); R18b-run decisions (drop pitchless gems in covered spans + pitch-to-lane task; thresholds; single-part files).
 Open CP2 items: tab interval agreement unmeasured (needs a pitch source); part-level accept/refuse margin thin (single-part files risky, re-confirm on more songs); D2 repeat signs untested; R21 thresholds dev-tuned, re-confirm on R13 locked set before R22; trim settings tuned on Stairway only; R12 selection bias (13/38 familiar) and R14 redraw bias in R13 limitations; library charts Viva/Bat Country/Pearl Jam refused (follow-aligner recall gap).
 Not started (gated): S4a, S5, S7a and later, Stage 3. Mode now: night-only; nothing queued for 23:17.
+Wake 13:40 Dec 6: idle, night-only mode. No workers; nothing queued; waiting on Aaron.
+Wake 14:39 Dec 6: idle, no change.
+Wake-ups cut to two a day per boss (~07:30 checks R12 sheet + overnight results; ~23:30 checks nightq queue, F:/M: mounted). Back to hourly when Aaron returns ratings, approves new work or starts CP2. Sessions cron: 07:33 (a2adde86), 23:33 (77461dd4), actual runs shift up to 30 min late.
+
+## 2026-12-10 side session (replaces manager for R13/R15/R22)
+R13 done (c243504). R15 and R22 runs queued in nightq for 23:17 (1210-4fab, 1210-e01d first; 1210-6561, 1210-be85 may slip a night); prep commits e57a116 4b7e0f4 fa3bbff. NEXT: check nightq, write tasks/findings/R15.md from F:/transcriber-2/out/r15/report/report.md (one logged locked run), fill R13.md section 8 from 1210-4396/a91e; then, after Aaron taps (F:/transcriber-2/ratings/r20t/README.txt), run engine/scripts/r22_run.py bench and have Opus update ADR-010. Checkpoint 2 stays for Aaron.
