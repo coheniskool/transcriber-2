@@ -304,6 +304,19 @@ def t4_drums(rows: Sequence[dict]) -> list[dict]:
     return out
 
 
+#: R31a lane diagnostics shown in T5b, in column order
+LANE_COLUMNS = {
+    "lane_null": "Shuffled-lane null",
+    "lane_lift": "Lift over null",
+    "one_stage": "One-stage acc",
+    "within_one": "Within 1 lane",
+    "best_shift_accuracy": "Best-shift acc (one-stage)",
+    "spearman": "Spearman",
+    "lane_share_l1": "Lane-share L1",
+    "open_recall": "Open recall",
+}
+
+
 def t5_fret(rows: Sequence[dict]) -> list[dict]:
     out = []
     for inst in ("guitar", "bass", "keys"):
@@ -341,6 +354,7 @@ def t5_fret(rows: Sequence[dict]) -> list[dict]:
                     "sustain_f1": cell(_g("sustain", "tap_f1", "f1")),
                     "len_within": cell(_g("sustain", "length_within")),
                     "iou": cell(_g("sustain", "iou")),
+                    **{k: cell(_g("lane_stats", k)) for k in LANE_COLUMNS},
                 }
             )
     return out
@@ -686,6 +700,9 @@ def render_markdown(rep: Mapping) -> str:
                                        for k in ("G", "R", "Y", "B", "O", "Open")],
           fmt(r["lane_acc"]), f"{fmt(r['direction'])} ({_f(r['direction_chance']['mean'], 2)})", fmt(r["chord"]),
           fmt(r["sustain_f1"]), fmt(r["len_within"]), fmt(r["iou"])] for r in rep["T5"]]), ""]  # fmt: skip
+    md += ["## T5b Lane diagnostics (R31a; lane acc in T5 is read against the null)", _table(
+        ["Instrument", "Arm", *LANE_COLUMNS.values()],
+        [[r["instrument"], r["arm"], *[fmt(r[k]) for k in LANE_COLUMNS]] for r in rep["T5"]]), ""]  # fmt: skip
     md += ["## T6 Vocals", _table(
         ["Arm", "COnP", "COnP folded", "COn +-100", "Pitchless agr", "Phrase F1", "Word err ms", "<=0.3 s", "Aligned"],
         [[r["arm"], fmt(r["conp"]), fmt(r["conp_folded"]), fmt(r["con100"]), fmt(r["pitchless"]),

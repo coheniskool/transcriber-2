@@ -24,6 +24,12 @@ F1 over the two-stage pairs, the share of both-sustained pairs whose length agre
 
 Five-fret (guitar set, used for 5-lane keys): lane-agnostic onset F1 at several tolerances, lane-correct F1,
 two-stage lane accuracy, per-lane F1, chord agreement and fret-direction agreement (R4 §3).
+
+R31a lane diagnostics (`lane_stats`): two-stage accuracy pairs same-lane notes first, so it has a chance level
+far above 0.2. `lane_null` is that accuracy with the predicted lanes shuffled within the song (marginals kept,
+mean of `NULL_DRAWS` seeded draws) and `lane_lift` is accuracy minus null. The other numbers use one-stage
+(lane-blind) pairs: exact and within-one-lane accuracy, the best constant lane shift (register error), and
+Spearman of the lanes. `lane_share_l1` compares lane marginals; `open_recall` is over reference open notes.
 """
 
 from __future__ import annotations
@@ -38,8 +44,9 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import maximum_bipartite_matching
+from scipy.stats import spearmanr
 
-from t2.schema.events import Lyric, Note, NoteFlag, Span, SpanKind, Track
+from t2.schema.events import OPEN, Lyric, Note, NoteFlag, Span, SpanKind, Track
 
 EPS = 1e-9
 CONP_ONSET_S = 0.050
@@ -53,6 +60,9 @@ SUSTAIN_MIN_GAP_S = 0.040
 SUSTAIN_MIN_LEN_S = 0.100
 SIXTEENTH_BEATS = 0.25
 CHORD_JOIN_S = 0.005
+NULL_DRAWS = 20
+NULL_SEED = 31
+MAX_SHIFT = 4  # lanes 0..4
 
 _MARKUP = set("-#^=+$%/")
 
@@ -401,6 +411,82 @@ def _position(ev: list[Note]) -> float | None:
 
 def _direction(a: float, b: float) -> int:
     return (b > a + 1e-9) - (b < a - 1e-9)
+
+
+def _shifted(lane: int, k: int) -> int:
+    """`lane` moved by `k` frets, clipped to green..orange; open notes do not move."""
+    return lane if lane == OPEN else min(4, max(0, lane + k))
+
+
+def lane_stats(
+    ref: Sequence[Note],
+    pred: Sequence[Note],
+    offset_s: float = 0.0,
+    *,
+    null_draws: int = NULL_DRAWS,
+    seed: int = NULL_SEED,
+) -> dict:
+    """R31a lane diagnostics (module docstring). Notes without a lane are ignored; `None` = no cases."""
+    key = lambda n: (n.onset, n.lane)
+    r = sorted((n for n in ref if n.lane is not None), key=key)
+    p = sorted((n for n in pred if n.lane is not None), key=key)
+    out: dict = dict.fromkeys(LANE_STAT_KEYS)
+    n_open = sum(n.lane == OPEN for n in r)
+    if n_open:
+        rt = [n.onset for n in r if n.lane == OPEN]
+        pt = [n.onset - offset_s for n in p if n.lane == OPEN]
+        out["open_recall"] = len(sweep_pairs(rt, pt, LANE_TOL_S)) / n_open
+    if r and p:
+        cr, cp = Counter(n.lane for n in r), Counter(n.lane for n in p)
+        out["lane_share_l1"] = sum(
+            abs(cr[x] / len(r) - cp[x] / len(p)) for x in sorted(set(cr) | set(cp))
+        )
+    pairs, n1 = pair_notes(r, p, LANE_TOL_S, offset_s)
+    if not pairs:
+        return out
+    out["lane_accuracy"] = n1 / len(pairs)
+
+    rng = np.random.default_rng(seed)
+    lanes = [n.lane for n in p]
+    nulls = []
+    for _ in range(null_draws):
+        perm = rng.permutation(len(p))
+        sp = [Note(n.onset, n.offset, lane=lanes[k]) for n, k in zip(p, perm, strict=True)]
+        q, m1 = pair_notes(r, sp, LANE_TOL_S, offset_s)
+        nulls.append(m1 / len(q))
+    out["lane_null"] = float(np.mean(nulls))
+    out["lane_lift"] = out["lane_accuracy"] - out["lane_null"]
+
+    blind = sweep_pairs([n.onset for n in r], [n.onset - offset_s for n in p], LANE_TOL_S)
+    both = [(r[i].lane, p[j].lane) for i, j in blind]
+    out["one_stage"] = sum(a == b for a, b in both) / len(both)
+    out["within_one"] = sum(
+        a == b if OPEN in (a, b) else abs(a - b) <= 1 for a, b in both
+    ) / len(both)
+    acc = {
+        k: sum(a == _shifted(b, k) for a, b in both) / len(both)
+        for k in sorted(range(-MAX_SHIFT, MAX_SHIFT + 1), key=abs)  # ties: smallest shift
+    }
+    best = max(acc, key=acc.__getitem__)
+    out["best_shift"], out["best_shift_accuracy"] = best, acc[best]
+    fretted = [(a, b) for a, b in both if OPEN not in (a, b)]
+    if len({a for a, _ in fretted}) > 1 and len({b for _, b in fretted}) > 1:
+        out["spearman"] = float(spearmanr(*zip(*fretted, strict=True)).statistic)
+    return out
+
+
+LANE_STAT_KEYS = (
+    "lane_accuracy",
+    "lane_null",
+    "lane_lift",
+    "one_stage",
+    "within_one",
+    "best_shift",
+    "best_shift_accuracy",
+    "spearman",
+    "lane_share_l1",
+    "open_recall",
+)
 
 
 @dataclass(slots=True)
