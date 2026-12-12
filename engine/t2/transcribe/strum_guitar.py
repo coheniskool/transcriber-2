@@ -18,6 +18,10 @@ Calls `BatchPipeline.transcribe_guitar` / `transcribe_bass` from the vendored ST
   top of the real decoder, so its second `from __future__` is a SyntaxError and STRUM always falls back
   to the rule mapper. `_install_viterbi()` registers the real decoder (the source below the shim) as
   `viterbi_fret_decode` before the call; if upstream fixes the file, it is imported as is.
+- **Latency.** STRUM's hybrid onset detector adds `STRUM_GUITAR_LATENCY_MS` (default 25) to every CRNN peak
+  time, guitar and bass alike, which left both late (`tasks/findings/R32.md`). We set it to `LATENCY_MS`
+  (8, so onset = peak time + 8 ms) for the duration of the call, over any value in the environment, and
+  record it as `latency_ms` in `settings` (None for backends that do not use it). Drums do not use this path.
 - **Fail loudly.** STRUM returns None on any error and silently swaps the learned fret mapper for a rule
   mapper. We check the checkpoints first, capture STRUM's warnings (importing the hybrid module sets the
   root logger to ERROR, which would hide them), retry once on CPU after a CUDA out-of-memory, report a
@@ -57,7 +61,7 @@ from t2.transcribe.note_types import NoteResult
 
 #: Bumped whenever the mapping or the call changes what the notes mean (cache key input).
 #: 2: the learned fret mapper runs (`_install_viterbi`); 1 always fell back to the rule mapper.
-ADAPTER_VERSION = "3"  # 3: confidence from strum_probe (R23)
+ADAPTER_VERSION = "4"  # 4: latency 8 ms, not STRUM's 25 (R32); 3: confidence from strum_probe (R23)
 
 LANES = (GREEN, RED, YELLOW, BLUE, ORANGE)
 BACKENDS = ("hybrid", "basicpitch", "rule")
@@ -66,6 +70,9 @@ ENV_VARS = {"guitar": "STRUM_GUITAR_BACKEND", "bass": "STRUM_BASS_BACKEND"}
 #: hybrid writes `duration_ms = 100` unless basic-pitch heard a sustain of at least this many seconds.
 HYBRID_MIN_SUSTAIN_S = 0.40
 PLACEHOLDER_MS = 100.0
+#: Milliseconds STRUM's hybrid detector adds to each onset peak time (R32; its own default is 25).
+LATENCY_MS = 8.0
+LATENCY_ENV = "STRUM_GUITAR_LATENCY_MS"  # one variable for guitar and bass
 #: Env vars that override the backend name behind our back (STRUM legacy flags).
 LEGACY_OVERRIDES = ("STRUM_GUITAR_RULE", "STRUM_BASS_NEURAL")
 
@@ -366,7 +373,8 @@ def _run_once(part, stem, tempo_bpm, backend, device, ckpts):
                 if backend == "hybrid"
                 else contextlib.nullcontext(trace)
             )
-            with _env(ENV_VARS[part], backend), probe as trace:
+            latency = _env(LATENCY_ENV, f"{LATENCY_MS:g}")  # the probe reads it too
+            with _env(ENV_VARS[part], backend), latency, probe as trace:
                 chart = call(Path(stem).resolve(), tempo_bpm)
         except NoteTranscriptionError:
             raise
@@ -452,6 +460,7 @@ def _result_settings(
 ) -> dict[str, Any]:
     settings: dict[str, Any] = {
         "backend": backend,
+        "latency_ms": LATENCY_MS if backend == "hybrid" else None,
         "tempo_bpm": round(float(tempo_bpm), 3),
         "checkpoints": ckpts,
         "strum_env": strum_env(),

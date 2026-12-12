@@ -180,11 +180,28 @@ def test_plan_scores_each_instrument_only_on_its_set_and_release_ids(tmp_path):
 def test_locked_run_line_is_written_once(tmp_path):
     plan = r15_run.build_plan("locked", _r15_sets(tmp_path, "locked"), tmp_path / "rows")
     log = rep.LockedRunLog(tmp_path / "log.jsonl")
-    first = r15_run.locked_entry(plan, log)
-    assert r15_run.locked_entry(plan, log) == first and len(log.entries()) == 1
-    assert first["n_songs"] == {"drums": 2, "guitar": 1, "bass": 1}
+    with pytest.raises(ValueError, match="nothing to rerun"):
+        r15_run.locked_entry(plan, log)
+    log.start({"run_id": r15_run.RERUN_OF, "purpose": "run 1", "decision_rule": "AC9", "benchmark": "charts",
+               "written_before_run": True, "milestone": "CP2", "manifest_sha256": plan["manifest_sha256"]})  # fmt: skip
+    second = r15_run.locked_entry(plan, log)
+    assert r15_run.locked_entry(plan, log) == second and len(log.entries()) == 2  # a resume logs nothing
+    assert second["prior_locked_runs_on_set"] == 1 and second["rerun_of"] == r15_run.RERUN_OF
+    assert second["rerun_reason"] and "rerun" in second["decision_rule"]
+    assert second["n_songs"] == {"drums": 2, "guitar": 1, "bass": 1}
     with pytest.raises(ValueError):
         r15_run.locked_entry({**plan, "manifest_sha256": "other"}, log)
+
+
+def test_first_runs_mix_is_reused_not_rebuilt(tmp_path):
+    prior, dst = tmp_path / "r15", tmp_path / "r15b"
+    prior.mkdir()
+    dst.mkdir()
+    r15_run.reuse_mix(prior, dst)
+    assert not (dst / "mix.flac").exists()  # no first-run mix: `summed_mix` builds it
+    (prior / "mix.flac").write_bytes(b"mix")
+    r15_run.reuse_mix(prior, dst)
+    assert (dst / "mix.flac").read_bytes() == b"mix"
 
 
 def test_finished_needs_every_scored_detector(tmp_path):
