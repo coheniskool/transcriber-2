@@ -1,0 +1,15 @@
+{"slug": "blink182-stay-together", "n_ref": 785, "n_pred": 1221, "off_ms": 15, "acc2": 0.056, "null2": 0.065, "acc1": 0.056, "best_shift": 2, "acc_shift": 0.31, "spearman": 0.037, "ref_marg": [0.07, 0.43, 0.44, 0.06, 0.01, 0.0], "pred_marg": [0.61, 0.01, 0.02, 0.2, 0.17]}
+{"slug": "bon-jovi-lay-your-hands", "n_ref": 550, "n_pred": 720, "off_ms": 30, "acc2": 0.186, "null2": 0.166, "acc1": 0.182, "best_shift": -2, "acc_shift": 0.324, "spearman": -0.114, "ref_marg": [0.18, 0.2, 0.37, 0.18, 0.07, 0.0], "pred_marg": [0.05, 0.08, 0.28, 0.03, 0.56]}
+{"slug": "brmc-weapon-of-choice", "n_ref": 580, "n_pred": 1005, "off_ms": 50, "acc2": 0.11, "null2": 0.177, "acc1": 0.11, "best_shift": 2, "acc_shift": 0.527, "spearman": 0.311, "ref_marg": [0.17, 0.16, 0.18, 0.31, 0.18, 0.0], "pred_marg": [0.4, 0.36, 0.09, 0.07, 0.08]}
+{"slug": "direct-johnny", "n_ref": 314, "n_pred": 520, "off_ms": 50, "acc2": 0.114, "null2": 0.169, "acc1": 0.114, "best_shift": 1, "acc_shift": 0.407, "spearman": 0.463, "ref_marg": [0.14, 0.14, 0.3, 0.18, 0.04, 0.2], "pred_marg": [0.24, 0.32, 0.26, 0.06, 0.13]}
+{"slug": "doors-when-im-gone", "n_ref": 519, "n_pred": 1274, "off_ms": 25, "acc2": 0.104, "null2": 0.178, "acc1": 0.104, "best_shift": 2, "acc_shift": 0.357, "spearman": 0.192, "ref_marg": [0.11, 0.34, 0.28, 0.17, 0.11, 0.0], "pred_marg": [0.61, 0.25, 0.01, 0.1, 0.02]}
+{"slug": "def-leppard-foolin", "n_ref": 617, "n_pred": 810, "off_ms": 25, "acc2": 0.299, "null2": 0.207, "acc1": 0.299, "best_shift": 2, "acc_shift": 0.41, "spearman": 0.542, "ref_marg": [0.07, 0.15, 0.35, 0.21, 0.22, 0.0], "pred_marg": [0.15, 0.41, 0.29, 0.08, 0.07]}
+{"slug": "kings-and-queens-neversoft", "n_ref": 1019, "n_pred": 1922, "off_ms": 50, "acc2": 0.104, "null2": 0.161, "acc1": 0.104, "best_shift": -1, "acc_shift": 0.392, "spearman": 0.348, "ref_marg": [0.2, 0.19, 0.25, 0.08, 0.07, 0.22], "pred_marg": [0.05, 0.46, 0.22, 0.22, 0.05]}
+bass MEAN {'acc2': 0.139, 'null2': 0.16, 'acc1': 0.138, 'acc_shift': 0.39, 'spearman': 0.254}
+confusion ref(rows G R Y B O .. open=7) x pred(cols G..O), lane-blind pairs:
+0 [155, 156, 119, 77, 88]
+1 [405, 136, 195, 105, 161]
+2 [446, 313, 130, 231, 217]
+3 [2, 366, 147, 100, 54]
+4 [4, 82, 208, 62, 55]
+7 [84, 53, 70, 41, 34]
