@@ -1,0 +1,82 @@
+# Conditioning bins for priors (S4a; SPEC-chart-style 4.2.4 "song-dependent targets"). S4c builds
+# priors.json on these; helpers in t2/style/bins.py (tempo_bin, genre_family, activity_bin, energy_bin).
+#
+# Fallback (S4c): pooled Tier 1 is the default prior. A slice (one bin, or a cross of two dimensions) with
+# fewer than `min_songs` songs in the train split after the artist cap falls back to the pooled Tier 1 prior
+# and says so in priors.json (`fallback: pooled_tier1`, with the song count). Cross only two dimensions at a
+# time; never tune bin edges on val/test (dev split only, SPEC A1).
+version: 1
+min_songs: 30           # the section 4 era threshold; one song = one sample (4.2.5)
+fallback: pooled_tier1
+
+dimensions:
+  tempo:
+    measure: "song_bpm: S3 `_song` row `bpm_median` (chart tempo as written; a half- or double-time map is kept as written, because the C3 thresholds refer to the chart's tempo)"
+    edges: [100, 120, 140, 160]      # bins are [lo, hi); below the first edge and at/above the last are open
+    labels: [lt100, "100_120", "120_140", "140_160", ge160]
+    anchors:
+      "100": "C3 guitar/bass/keys: sustain only notes longer than a dotted 8th over 100 BPM, an 8th under (pub.gb.expert.sustain_min_length)"
+      "120": "C3 keys sustain-gap table: 61-120 BPM an 8th-note gap, 121-160 a dotted 8th"
+      "140": "C3 drums: Medium time-keeping in quarters from 140 BPM; Hard no 16th-note rolls from 140 BPM"
+      "160": "C3 guitar/bass/keys Hard: no continuous 8th notes over 160 BPM; keys table 161-239 a quarter-note gap"
+    counts_songs:
+      measured: "2026-12-11, features.parquet `_song` rows, all splits, before the artist cap"
+      tier1: [397, 335, 425, 240, 246]
+      tier2: [294, 317, 521, 429, 564]
+    notes: "170 BPM (C3 drums: Hard 8th-note stream limit 'about 170', Medium/Easy one kick per measure) sits inside ge160; S4c may split ge160 at 170 when both halves keep min_songs on the train split."
+
+  genre:
+    measure: "song.ini `genre` from ch-index.parquet (colour tags stripped), lower-cased and trimmed"
+    # First family whose keyword is a substring of the genre wins; order matters ("pop punk" -> punk_emo,
+    # "nu-metal" -> metal, "pop-rock" -> pop_dance_urban, "blues rock" -> country_blues_folk).
+    order: [metal, punk_emo, prog_psych, alternative, country_blues_folk, pop_dance_urban, rock]
+    families:
+      metal: [metal, deathcore, metalcore, mathcore, electronicore, easycore, thrash, djent, grindcore]
+      punk_emo: [punk, emo, hardcore]
+      prog_psych: [prog, psychedelic, math rock, math pop, experimental, fusion]
+      alternative: [alternative, indie, grunge, new wave, dark wave, goth, industrial, modern rock, neue deutsche welle]
+      country_blues_folk: [country, blues, folk, rockabilly, celtic, acoustic]
+      pop_dance_urban: [pop, dance, disco, urban, "r&b", soul, funk, hip, rap, reggae, ska, electronic, synth, house, motown, latin, denpa, chiptune]
+      rock: [rock, glam]
+    unmatched: other          # "", "other", novelty, classical, jazz, swing, big band, gospel, ...
+    counts_songs:
+      measured: "2026-12-11, tiers 1-2 gold set (3,774 songs), all splits, before the artist cap"
+      tier1: {metal: 258, punk_emo: 112, prog_psych: 41, alternative: 350, country_blues_folk: 88, pop_dance_urban: 238, rock: 538, other: 24}
+      tier12: {metal: 867, punk_emo: 280, prog_psych: 141, alternative: 666, country_blues_folk: 143, pop_dance_urban: 508, rock: 1031, other: 138}
+      tier1_train: {rock: 429, alternative: 271, metal: 204, pop_dance_urban: 169, punk_emo: 95, country_blues_folk: 54, prog_psych: 41, other: 16}
+    notes: "Genre is the uploader's label, not curated; 'other' and empty are a bin of their own, not dropped. On Tier 1 train (before the artist cap) 'other' (16) is already under min_songs, so it falls back; prog_psych (41) and country_blues_folk (54) are thin and most of their tempo crosses will fall back."
+
+  stem_activity:
+    status: provisional
+    measure: >-
+      Per part, on that part's own stem (S3's STEM_OF mapping and its rhythm-as-bass fallback; several drum
+      files summed). RMS envelope as S3 audio_align (librosa rms, frame 2048, hop 512 at the analysis rate).
+      `active_share`: share of frames between the song's first and last note whose RMS is within 30 dB of the
+      stem's 95th-percentile frame; a stem whose 95th percentile is below -60 dBFS is silent (share 0).
+      `section_energy_db`: per section (features-sections), mean RMS of active frames in dB relative to the
+      song-wide median of active frames.
+    activity_edges: [0.4, 0.75]
+    activity_labels: [sparse, partial, full]
+    energy_edges: [-4.0, 2.0]
+    energy_labels: [quiet, normal, loud]
+    no_stem: unknown          # songs without separate stems (204 of 3,774 in tiers 1-2; 8 in Tier 1)
+    notes: >-
+      Not in features.parquet: S4c computes it (CPU, about the cost of S3's --audio pass, so it belongs in a
+      nightq job). The 30 dB window, the -60 dBFS floor and the edges are guesses written down before any
+      data was seen; S4c reports the counts per bin on the train split and may move edges on dev only,
+      saying so. Song-level priors use `active_share`; section-level priors (density per section) use
+      `section_energy_db`.
+
+# Strata for S4b's per-lineage and per-era mining (section 4 table, A1). Not conditioning bins for priors.
+strata:
+  lineage:
+    rock_band: "Tier 1 charter harmonix, or a Rock Band disc/DLC icon (tiers.yaml tier1.icons); Tier 2 rbn"
+    guitar_hero: "Tier 1 charter neversoft"
+    custom: "Tier 2 ccc, csc, C3 and edited-official"
+  era:
+    from_icon: {rb1: rb1, rb1dlc: rb1, rb2: rb2, rb2dlc: rb2, rb3: rb3, rb3dlc: rb3, rb4: rb4, rb4dlc: rb4,
+                rbn: rbn, rbdlc: rb_dlc, rbacdc: rb_acdc, rbbeatles: rb_beatles, rbtbr: rb_beatles,
+                rbgreenday: rb_greenday, rblego: rb_lego, rbtp: rb_trackpack}
+    neversoft: gh
+    otherwise: unknown
+    notes: "Harmonix charts without a disc icon (charter only) are era unknown; S4b reports their count."
