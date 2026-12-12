@@ -554,3 +554,74 @@ def test_real_charts_identity_delete_and_lane_swap(part):
         rs = score_part(ref, from_gems(part, sw), 0.0)
         assert f1(rs, "50") == 1.0
         assert rs["lane_accuracy"]["value"] == pytest.approx(1 - frac, abs=0.03)
+
+
+# ── R31a lane diagnostics ───────────────────────────────────────────────────────
+
+
+def _lane_chart(top: int = 4) -> list[Note]:
+    """Single notes and adjacent chords on lanes 0..`top`, uneven shares, a few opens."""
+    rng = random.Random(31)
+    notes = []
+    for k in range(1200):
+        t = k * BEAT / 2
+        if rng.random() < 0.05:
+            notes.append(Note(t, t, lane=OPEN))
+            continue
+        lane = rng.choices(range(top + 1), weights=range(top + 1, 0, -1))[0]
+        notes.append(Note(t, t, lane=lane))
+        if lane < top and rng.random() < 0.15:
+            notes.append(Note(t, t, lane=lane + 1))
+    return notes
+
+
+def test_lane_stats_identity():
+    ref = _lane_chart()
+    s = a2.lane_stats(ref, ref)
+    for k in ("lane_accuracy", "one_stage", "within_one", "best_shift_accuracy", "open_recall"):
+        assert s[k] == 1.0, k
+    assert s["spearman"] == pytest.approx(1.0)
+    assert (s["best_shift"], s["lane_share_l1"]) == (0, 0.0)
+    assert s["lane_lift"] > 0.6
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_lane_permutation_keeps_lift_near_zero(seed):
+    ref = _lane_chart()
+    lanes = [n.lane for n in ref]
+    random.Random(seed).shuffle(lanes)
+    pred = [Note(n.onset, n.offset, lane=x) for n, x in zip(ref, lanes, strict=True)]
+    s = a2.lane_stats(ref, pred)
+    assert abs(s["lane_lift"]) < 0.04
+    assert s["lane_accuracy"] > 0.2  # marginals are kept, so chance is not 0
+    assert s["lane_share_l1"] == pytest.approx(0.0)
+    assert abs(s["spearman"]) < 0.1
+
+
+def test_constant_shift_lowers_accuracy_not_order():
+    ref = _lane_chart(top=3)  # room to shift up without clipping
+    pred = [Note(n.onset, n.offset, lane=n.lane if n.lane == OPEN else n.lane + 1) for n in ref]
+    s = a2.lane_stats(ref, pred)
+    assert s["one_stage"] < 0.1
+    assert s["lane_accuracy"] < 0.3
+    assert s["spearman"] == pytest.approx(1.0)
+    assert (s["best_shift"], s["best_shift_accuracy"]) == (-1, 1.0)
+    assert s["within_one"] == 1.0
+    assert s["lane_share_l1"] > 0.3
+    assert a2.five_fret_metrics(ref, pred).direction_agreement == 1.0
+
+
+def test_open_recall_and_empty_cases():
+    ref = _lane_chart()
+    no_open = [n for n in ref if n.lane != OPEN]
+    assert a2.lane_stats(ref, no_open)["open_recall"] == 0.0
+    assert a2.lane_stats(no_open, no_open)["open_recall"] is None
+    empty = a2.lane_stats(ref, [])
+    assert all(empty[k] is None for k in a2.LANE_STAT_KEYS if k != "open_recall")
+
+
+def test_lane_stats_reach_score_part():
+    ref = tr("guitar", guitar_chart())
+    res = score_part(ref, ref, 0.0)
+    assert res["lane_stats"]["one_stage"] == 1.0
+    assert res["lane_stats"]["lane_accuracy"] == res["lane_accuracy"]["value"]

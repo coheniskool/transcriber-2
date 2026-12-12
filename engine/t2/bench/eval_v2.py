@@ -162,6 +162,7 @@ def score_part(
             "chance": ff.direction_chance,
             "n": ff.direction_n,
         }
+        res["lane_stats"] = a2.lane_stats(ref.notes, pred.notes, offset_s=a)
         res["chord"] = {
             "agreement": ff.chord_agreement,
             "share_ref": ff.chord_share_ref,
