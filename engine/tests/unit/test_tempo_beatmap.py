@@ -239,7 +239,7 @@ def run_stage(method: str):
 
 def test_stage_beatmap_outputs_and_provenance():
     stage, out = run_stage("beatmap")
-    assert stage.version == "3" and stage.settings["method"] == "beatmap"
+    assert stage.version == "4" and stage.settings["method"] == "beatmap"
     assert out["method"] == "beatmap" and out["level"]["switches"]
     assert any(r["flags"][0] == "tempo_level" for r in out["review"])
     tm = tempo_map.tempo_map_from_dict(out["tempo_map"])

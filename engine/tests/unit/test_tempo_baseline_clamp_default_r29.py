@@ -35,10 +35,10 @@ def test_default_is_baseline_clamp_and_strum_stays_selectable() -> None:
 
 
 def test_stage_version_bumped_and_method_keys_the_cache() -> None:
-    assert tempo_map.STAGE_VERSION == "3"
+    assert tempo_map.STAGE_VERSION == "4"
     a, b = tempo_map.tempo_stage(), tempo_map.tempo_stage("strum")
     assert a.settings != b.settings
-    assert a.version == "3"
+    assert a.version == "4"
 
 
 def test_one_event_per_clamped_interval_no_smoothing() -> None:
@@ -64,8 +64,8 @@ def test_stage_outputs_and_flags_do_not_crash() -> None:
     assert out["confidence"] == 1.0
     assert out["review"] == []  # clean 120 BPM song agrees with STRUM: no tempo_level flag
     half = reconcile.StrumGrid(tempo_bpm=60.0, phase_offset_ms=0.0)
-    flags = [tuple(r["flags"]) for r in tempo_map._baseline_clamp_outputs(half, _beats())["review"]]
-    assert flags == [("tempo_level", "ambiguous")]
+    # R30: STRUM at half the map's level no longer raises the octave flag
+    assert tempo_map._baseline_clamp_outputs(half, _beats())["review"] == []
 
 
 @pytest.mark.skipif(

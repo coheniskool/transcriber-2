@@ -36,6 +36,16 @@ TARGET = "song.tempo"
 LEVEL_FLAG = "tempo_level"
 
 
+# Level target (ADR-010, Aaron's call at Checkpoint 2, R30). The map's level is the CHART's convention,
+# which is a charting choice and not a fact about the song: Andy Timmons 238, Cauldron 256 and Hyperdrive
+# 156 BPM are charted fast, Jonathan Lee 87, Mada 80 and Underoath 90 slow. `choose_level` implements it
+# as the duration-weighted dominant beat-this level (it matched the chart on 15 of 15 dev arms and on 11
+# of 12 locked songs; the miss is Underoath, whose beat-this level is double the chart's). No automatic
+# rescale and no tempo-range prior: the data cannot say which octave a chart picked. The song is instead
+# flagged `tempo_level` / `ambiguous` (`_level_review`) and a persisted per-song override
+# (`t2.tempo.level_override`, D5) fixes it for good.
+
+
 @dataclass(frozen=True, slots=True)
 class MapSettings:
     smooth: Literal["bar", "section"] = "bar"  # knots on any downbeat, or only at section starts
@@ -48,6 +58,10 @@ class MapSettings:
     level_window_s: float = 10.0  # window for local level classes (1 s hop)
     min_switch_s: float = 4.0  # a level switch shorter than this is left alone (noise)
     ambiguous_share: float = 0.75  # flag when the dominant level covers less than this share
+    #: BPM band in which the dominant level is taken as the chart's. Outside it, half or double the
+    #: level would sit in the usual 85 to 170 BPM range, so the octave is a coin toss the data cannot
+    #: settle (R30). A prior, not a fit.
+    level_band: tuple[float, float] = (60.0, 170.0)
 
 
 DEFAULT = MapSettings()
@@ -134,10 +148,16 @@ def _ibi_class(ibi: float, dominant: float, tol: float) -> float | None:
     return 1.0 if abs(r - 1) <= tol else None
 
 
-def choose_level(beats: Sequence[Beat], *, settings: MapSettings = DEFAULT) -> LevelReport:
-    """Dominant metrical level (each IBI weighted by its own length) and its switched stretches."""
+def choose_level(
+    beats: Sequence[Beat], *, settings: MapSettings = DEFAULT, level_factor: float = 1.0
+) -> LevelReport:
+    """Dominant metrical level (each IBI weighted by its own length) and its switched stretches.
+
+    `level_factor` (0.5 or 2, R30 override) moves the target level an octave from the detected one: at
+    0.5 the dominant IBI is doubled, so the whole song reads as a double-rate stretch and is folded.
+    """
     times = [b.time for b in sorted(beats, key=lambda b: b.time)]
-    dom = _dominant_ibi(times)
+    dom = _dominant_ibi(times) / level_factor
     bpm = 60.0 / dom
     total = times[-1] - times[0]
     ibis = [b - a for a, b in pairwise(times)]
@@ -264,14 +284,14 @@ def fold_beats(beats: Sequence[Beat], level: LevelReport) -> tuple[list[Beat], i
 
 
 def baseline(
-    beats: Sequence[Beat], *, settings: MapSettings = DEFAULT
+    beats: Sequence[Beat], *, settings: MapSettings = DEFAULT, level_factor: float = 1.0
 ) -> tuple[list[Beat], LevelReport, int, int]:
     """R21i baseline: raw beat-this beats with only the D4a level choice and fold, no fit.
 
     Returns `(folded beats, level, dropped, inserted)`. The folded beats are the method's beat lines.
     """
     srt = sorted(beats, key=lambda b: b.time)
-    level = choose_level(srt, settings=settings)
+    level = choose_level(srt, settings=settings, level_factor=level_factor)
     folded, dropped, inserted = fold_beats(srt, level)
     return folded, level, dropped, inserted
 
@@ -452,8 +472,14 @@ def _level_review(
             )
         )
     why = None
+    lo, hi = settings.level_band
     if level.share < settings.ambiguous_share:
         why = f"the dominant {level.bpm:.1f} BPM level covers only {level.share:.0%} of the song"
+    elif not lo <= level.bpm <= hi:
+        why = (
+            f"the {level.bpm:.1f} BPM level lies outside {lo:.0f} to {hi:.0f} BPM, so the chart may "
+            f"use {'half' if level.bpm > hi else 'double'} of it"
+        )
     elif strum is not None and total > 0:
         lv = reconcile.metrical_level([b.time for b in folded], strum, settings.level_tol)
         if lv != 1.0:
@@ -487,8 +513,8 @@ def build_map(
 ) -> BeatMap:
     """Level choice, fold, fit, time signatures and `tempo_level` flags, in one call.
 
-    `strum` (optional) adds the second `ambiguous` trigger: STRUM's metrical level against the map
-    is 0.5 or 2. `duration` is accepted for the stage's sake and not otherwise needed.
+    `strum` (optional, D1 `beatmap` only) adds a third `ambiguous` trigger: STRUM's metrical level
+    against the map is 0.5 or 2. `duration` is accepted for the stage's sake and not otherwise needed.
     """
     srt = sorted(beats, key=lambda b: b.time)
     level = choose_level(srt, settings=settings)
@@ -555,6 +581,7 @@ def build_baseline_clamp(
     *,
     settings: MapSettings = DEFAULT,
     strum: reconcile.StrumGrid | None = None,
+    level_factor: float = 1.0,
 ) -> BeatMap:
     """`baseline_clamp` (R21i, ADR-010): level choice, fold, plausibility clamp, one event per interval.
 
@@ -562,12 +589,15 @@ def build_baseline_clamp(
     passes through every beat) and `outliers` is 0.
     """
     srt = sorted(beats, key=lambda b: b.time)
-    folded, level, d_fold, i_fold = baseline(srt, settings=settings)
+    # `strum` is accepted for call compatibility and never used: STRUM's grid is wrong on about half
+    # the songs (R22), so it must not drive the octave flag (R30).
+    del strum
+    folded, level, d_fold, i_fold = baseline(srt, settings=settings, level_factor=level_factor)
     clamped, d_clamp, f_clamp = clamp_beats(folded)
     tm = interval_map(clamped)
     sigs, _ = reconcile.time_signatures(clamped, 1.0, clamped[0].time, reconcile.DEFAULT)
     tm.time_signatures = sigs
     t0, t1 = srt[0].time, srt[-1].time
     total = clamped[-1].time - clamped[0].time if len(clamped) > 1 else 0.0
-    review = _level_review(level, folded, t0, t1, total, max(t1 - t0, 1e-9), settings, strum)
+    review = _level_review(level, folded, t0, t1, total, max(t1 - t0, 1e-9), settings, None)
     return BeatMap(tm, level, d_fold + d_clamp, i_fold + f_clamp, 0.0, review, 0)
