@@ -1,0 +1,22 @@
+{
+ "drums": {
+  "hard": "strum",
+  "medium": "strum",
+  "easy": "strum"
+ },
+ "guitar": {
+  "hard": "strum",
+  "medium": "strum",
+  "easy": "strum"
+ },
+ "bass": {
+  "hard": "strum",
+  "medium": "strum",
+  "easy": "strum"
+ },
+ "keys": {
+  "hard": "strum",
+  "medium": "strum",
+  "easy": "strum"
+ }
+}

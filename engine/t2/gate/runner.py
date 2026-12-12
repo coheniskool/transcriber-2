@@ -23,7 +23,7 @@ ROW_FIELDS = [
     "leakage_basis", "artist_in_strum_train", "rating_status", "gate_version", "thresholds_sha256",
     "sync_signal", "mix_only", "a_ms", "n_ok", "dev_run", "slope", "drift_total", "P",
     "phantom_run", "silent_run", "U", "sparse_run", "auc_ks", "auc_ct", "c_ks", "kick_stem",
-    "aligner_version", "n_events", "seconds", "error",
+    "aligner_version", "n_events", "seconds", "error", "scan_errors_other",
 ]  # fmt: skip
 
 
