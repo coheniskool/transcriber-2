@@ -116,6 +116,9 @@ VOCAB: dict[str, dict[str, str]] = {
         "between_timekeeping": "the onset falls strictly between two consecutive cymbal onsets of a "
         "steady cymbal pattern (heuristic; see the rule)",
         "has_cymbal": "the onset has a cymbal gem",
+        "hands_in_20ms": "non-kick gems from this onset through every onset starting within 20 ms",
+        "hands_in_40ms": "the same within 40 ms",
+        "hands_in_60ms": "the same within 60 ms",
         # vocals
         "pitch": "MIDI pitch of a vocal note",
         "pitched": "the vocal note is pitched (not a talkie)",

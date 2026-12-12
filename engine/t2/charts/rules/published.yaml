@@ -434,7 +434,7 @@ rules:
       - ref: scan_chart
         section: chart-scanner.ts chartIssueDescriptions
         quote: "invalidChord: 'The use of this type of chord is strongly discouraged.',"
-    notes: "Playable (hold all five), so a warning here; R7's scan.py maps invalidChord to error."
+    notes: "Playable (hold all five), so a warning (decided by Aaron, 2026-12-12; t2/charts/scan.py agrees)."
     support: null
     template: chord_size_max_by_difficulty
     examples:
@@ -1329,7 +1329,7 @@ rules:
       - ref: scan_chart
         section: chart-scanner.ts chartIssueDescriptions
         quote: "difficultyForbiddenNote: \"This is a note that isn't allowed on the track's difficulty.\","
-    notes: "R7's scan.py maps difficultyForbiddenNote to error; the kick is still playable, so a warning here."
+    notes: "The kick is still playable, so a warning (decided by Aaron, 2026-12-12; t2/charts/scan.py agrees)."
     support: null
     template: drum_kick_rate_by_tempo
     examples:

@@ -86,7 +86,7 @@ def _vocals_row(song, thr, tag, scan, scan_error, ratings) -> dict:
         fails = [
             f"scan_error:{i.code}"
             for i in scan.issues
-            if i.severity == "error"
+            if (i.severity == "error" or i.code == "invalidChord")
             and not (i.code == "invalidChart" and "is not named" in (i.description or ""))  # stray extra file
             and (i.code in ("noChart", "invalidChart", "badChart") or (i.instrument or "") == "vocals")
         ]

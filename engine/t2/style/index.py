@@ -262,6 +262,9 @@ def register(sub: Any) -> None:
     from t2.style import features
 
     features.register(ss)
+    from t2.style import mine
+
+    mine.register(ss)
 
 
 def _cmd(args: Any) -> int:
