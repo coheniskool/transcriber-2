@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 from pathlib import Path
 from types import SimpleNamespace
@@ -66,7 +67,7 @@ def test_gate_instrument_row(case, thr):
     song = {"id": "synth/3", "path": str(case.folder), "match_pass": True, "tier": 1}
     row = gate_instrument(song, "drums", thr, tag={"tag": "unknown"}, scan=None, scan_error=None)
     assert row["status"] == "screened"
-    assert row["gate_version"] == "gate-v2" and row["thresholds_sha256"] == thr.sha256
+    assert row["gate_version"] == "gate-v3" and row["thresholds_sha256"] == thr.sha256
     assert row["n_events"] == len(case.ev) and row["mix_only"] is False
     rated = gate_instrument(song, "drums", thr, tag={}, scan=None, rating="yes")
     assert rated["status"] == "verified"
@@ -249,8 +250,8 @@ def test_fret_refusal_rule_is_per_instrument(tmp_path, thr):
 def test_thresholds_v1_1_records_q3_and_v1_is_kept():
     from t2.gate.config import DEFAULT_THRESHOLDS
 
-    assert DEFAULT_THRESHOLDS.name == "gate_thresholds_v2.json"
-    v2 = load_thresholds()
+    assert DEFAULT_THRESHOLDS.name == "gate_thresholds_v3.json"
+    v2 = load_thresholds(DEFAULT_THRESHOLDS.with_name("gate_thresholds_v2.json"))
     v11 = load_thresholds(DEFAULT_THRESHOLDS.with_name("gate_thresholds_v1.1.json"))
     v1 = load_thresholds(DEFAULT_THRESHOLDS.with_name("gate_thresholds_v1.json"))
     assert v11["sync"]["fret_refusal_fails"] == {"guitar": True, "bass": True, "keys": False, "rhythm": False}
@@ -263,6 +264,13 @@ def test_thresholds_v1_1_records_q3_and_v1_is_kept():
         k: v for k, v in v11.values.items() if k not in strip
     }
     assert v2.values["gate"] == "gate-v2" and "R13" in v2.values["change_note"]
+    # R33 (gate-v3) moved exactly one value: phantom.run_s.drums 12 -> 18 s
+    v3 = load_thresholds()
+    assert v3.values["gate"] == "gate-v3" and "R33" in v3.values["change_note"]
+    assert v2["phantom"]["run_s"]["drums"] == 12 and v3["phantom"]["run_s"]["drums"] == 18
+    v3_same = copy.deepcopy(v3.values)
+    v3_same["phantom"]["run_s"]["drums"] = 12
+    assert {k: v for k, v in v3_same.items() if k not in strip} == {k: v for k, v in v2.values.items() if k not in strip}
 
 
 def test_mix_only_makes_lanes_phantom_missing_untestable(case, thr):
