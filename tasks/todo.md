@@ -92,7 +92,7 @@ atings
 - [x] W6 R20t (done 2026-12-10, all 21 songs; likely double-time, see `ratings\r20t\tapping-note.md`) Aaron taps quarter-note level (+ per-section changes) for dev and R13 tempo songs · R13 · Aaron ≈2 min/song · S
 - [x] W7 R15 Headline drums/guitar/bass run, both arms · R13 R14 R6 · Haiku 5.5 / low run, Sonnet 5.5 / medium report · S
 - [x] W7 R22 Tempo run + ADR-010 · R21 R13 · Haiku 5.5 / low run, Opus 5.5 / high decision · S
-- [ ] W8 R28s Score sections per method from the existing R22 bench and dev runs (CPU only, no reruns, no tuning); report whether any method wins by section · R22 · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11: score first, build nothing yet)
+- [x] W8 R28s Score sections per method from the existing R22 bench and dev runs (CPU only, no reruns, no tuning); report whether any method wins by section · R22 · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11: score first, build nothing yet)
 - [ ] W8 R28a Section-wise tempo arbitration design (D7) — only if R28s shows section winners and Aaron agrees · R28s · Opus 5.5 / high · S · on hold (ADR-010)
 - [ ] W8 R28b Section-wise tempo arbitration build + locked test — only after R28a · R28a · Sonnet 5.5 / medium · M · on hold (ADR-010)
 - [ ] W8 R29 Wire `baseline_clamp` as `detect.tempo` default, one tempo event per clamped beat (stage version bump); test that rendering the map back to beats keeps hit35 within 0.01 of `baseline_clamp` on the dev tempo set · ADR-010 · Sonnet 5.5 / medium · M (Aaron accepted ADR-010 at CP2 2026-12-11)
