@@ -423,30 +423,17 @@ def fit_map(
     return _fit(beats, knots_at, settings)[0]
 
 
-def build_map(
-    beats: Sequence[Beat],
-    *,
-    sections: Sequence[Section] = (),
-    duration: float | None = None,
-    settings: MapSettings = DEFAULT,
-    strum: reconcile.StrumGrid | None = None,
-) -> BeatMap:
-    """Level choice, fold, fit, time signatures and `tempo_level` flags, in one call.
-
-    `strum` (optional) adds the second `ambiguous` trigger: STRUM's metrical level against the map
-    is 0.5 or 2. `duration` is accepted for the stage's sake and not otherwise needed.
-    """
-    srt = sorted(beats, key=lambda b: b.time)
-    level = choose_level(srt, settings=settings)
-    folded, dropped, inserted = fold_beats(srt, level)
-    knots = [s.start for s in sections] if settings.smooth == "section" else None
-    tm, max_err_ms, outliers = _fit(folded, knots, settings)
-    sigs, _ = reconcile.time_signatures(folded, 1.0, folded[0].time, reconcile.DEFAULT)
-    tm.time_signatures = sigs
-    total = folded[-1].time - folded[0].time if len(folded) > 1 else 0.0
-    t0, t1 = srt[0].time, srt[-1].time
-    total_in = max(t1 - t0, 1e-9)
-
+def _level_review(
+    level: LevelReport,
+    folded: Sequence[Beat],
+    t0: float,
+    t1: float,
+    total: float,
+    total_in: float,
+    settings: MapSettings,
+    strum: reconcile.StrumGrid | None,
+) -> list[ReviewSpan]:
+    """The `tempo_level` review spans (`switch` per folded stretch, `ambiguous` per song), sorted."""
     review: list[ReviewSpan] = []
     for sp in level.switches:
         word = "double" if sp.factor == 2.0 else "half"
@@ -487,6 +474,34 @@ def build_map(
             )
         )
     review.sort(key=lambda r: (r.start, r.flags))
+    return review
+
+
+def build_map(
+    beats: Sequence[Beat],
+    *,
+    sections: Sequence[Section] = (),
+    duration: float | None = None,
+    settings: MapSettings = DEFAULT,
+    strum: reconcile.StrumGrid | None = None,
+) -> BeatMap:
+    """Level choice, fold, fit, time signatures and `tempo_level` flags, in one call.
+
+    `strum` (optional) adds the second `ambiguous` trigger: STRUM's metrical level against the map
+    is 0.5 or 2. `duration` is accepted for the stage's sake and not otherwise needed.
+    """
+    srt = sorted(beats, key=lambda b: b.time)
+    level = choose_level(srt, settings=settings)
+    folded, dropped, inserted = fold_beats(srt, level)
+    knots = [s.start for s in sections] if settings.smooth == "section" else None
+    tm, max_err_ms, outliers = _fit(folded, knots, settings)
+    sigs, _ = reconcile.time_signatures(folded, 1.0, folded[0].time, reconcile.DEFAULT)
+    tm.time_signatures = sigs
+    total = folded[-1].time - folded[0].time if len(folded) > 1 else 0.0
+    t0, t1 = srt[0].time, srt[-1].time
+    total_in = max(t1 - t0, 1e-9)
+
+    review = _level_review(level, folded, t0, t1, total, total_in, settings, strum)
     return BeatMap(tm, level, dropped, inserted, round(max_err_ms, 3), review, outliers)
 
 
@@ -518,3 +533,41 @@ def map_beat_lines(tm: TempoMap, end: float, sub: int = 1) -> list[float]:
             lines.append(round(c.time + k * p, 6))
             k += 1
     return lines
+
+
+def interval_map(beats: Sequence[Beat]) -> TempoMap:
+    """One tempo event per beat interval (ADR-010 decision 2): no smoothing.
+
+    Event k sits on beat k and carries `60 / (t[k+1] - t[k])` BPM, so `map_beat_lines` renders the
+    beats back exactly (bpm is stored unrounded). `beats` are the map's beats, as given.
+    """
+    src = sorted(beats, key=lambda b: b.time)
+    tempos = [
+        TempoChange(time=a.time, bpm=60.0 / (b.time - a.time))
+        for a, b in pairwise(src)
+        if b.time > a.time
+    ]
+    return TempoMap(tempos=tempos, time_signatures=[], beats=list(src))
+
+
+def build_baseline_clamp(
+    beats: Sequence[Beat],
+    *,
+    settings: MapSettings = DEFAULT,
+    strum: reconcile.StrumGrid | None = None,
+) -> BeatMap:
+    """`baseline_clamp` (R21i, ADR-010): level choice, fold, plausibility clamp, one event per interval.
+
+    `BeatMap.dropped` / `inserted` count the fold and the clamp together; `max_err_ms` is 0 (the map
+    passes through every beat) and `outliers` is 0.
+    """
+    srt = sorted(beats, key=lambda b: b.time)
+    folded, level, d_fold, i_fold = baseline(srt, settings=settings)
+    clamped, d_clamp, f_clamp = clamp_beats(folded)
+    tm = interval_map(clamped)
+    sigs, _ = reconcile.time_signatures(clamped, 1.0, clamped[0].time, reconcile.DEFAULT)
+    tm.time_signatures = sigs
+    t0, t1 = srt[0].time, srt[-1].time
+    total = clamped[-1].time - clamped[0].time if len(clamped) > 1 else 0.0
+    review = _level_review(level, folded, t0, t1, total, max(t1 - t0, 1e-9), settings, strum)
+    return BeatMap(tm, level, d_fold + d_clamp, i_fold + f_clamp, 0.0, review, 0)

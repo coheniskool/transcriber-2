@@ -11,6 +11,7 @@ Methods:
 - `baseline` (R21i): raw beat-this beats with only the D4a level choice and fold (`beatmap.baseline`),
   no D1 fit. Row key `baseline`.
 - `baseline_clamp` (R21i): `baseline` plus the plausibility rule on its beat lines (`beatmap.clamp_beats`).
+- `baseline_clamp_map` (R29): `baseline_clamp` as the shipped `detect.tempo` map, rendered back to beat lines.
 - `beatmap`: D1 (`t2.tempo.beatmap.build_map`, R21b), default settings (the "old D1" of R21i). A D1 with a plausibility clamp
   inside the fit (`beatmap_fixed`) was measured in R21i and removed; its numbers are in R21i.md.
 - `refit`: D3 (R21c). Blocked until it exists.
@@ -54,7 +55,7 @@ from t2.overrides.chart_ref import SUPPORTED, read_chart_part
 from t2.schema.events import SNARE, Beat, TempoChange, TempoMap
 from t2.tempo import reconcile
 
-METHODS = ("strum", "beat_this_raw", "baseline", "baseline_clamp", "beatmap", "refit", "reference")
+METHODS = ("strum", "beat_this_raw", "baseline", "baseline_clamp", "baseline_clamp_map", "beatmap", "refit", "reference")
 ROW_KEY = {"beat_this_raw": "beat_this"}  # the R20 row names the raw beat-this arm `beat_this`
 SPAN_MODES = ("protocol", "drums", "audio")
 ARM_DIRS = ("stems", "mix")
@@ -372,6 +373,14 @@ def run_arm(
         kept, n_drop, n_fill = _beatmap.clamp_beats(folded)
         lines["baseline_clamp"] = np.array([b.time for b in kept])
         out["baseline_clamp_info"] = {"dropped": n_drop, "filled": n_fill}
+    if "baseline_clamp_map" in methods and _beatmap is not None:
+        # R29: the shipped `detect.tempo` map (one event per clamped interval) rendered back to beat lines
+        bmc = _beatmap.build_baseline_clamp(_beats_from_analysis(tv["beats"]))
+        first, last = bmc.tempo_map.beats[0].time, bmc.tempo_map.beats[-1].time
+        lines["baseline_clamp_map"] = np.array(
+            [t for t in map_beat_lines(bmc.tempo_map, last) if t >= first - 1e-6]
+        )
+        out["baseline_clamp_map_info"] = {"tempo_events": len(bmc.tempo_map.tempos)}
     if "refit" in methods:
         rl, rf_review, why = _refit_lines(bm, af, run_dir, hi + 5, cache_dir, refit_settings)
         if rl is None:

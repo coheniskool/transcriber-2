@@ -239,18 +239,18 @@ def run_stage(method: str):
 
 def test_stage_beatmap_outputs_and_provenance():
     stage, out = run_stage("beatmap")
-    assert stage.version == "2" and stage.settings["method"] == "beatmap"
+    assert stage.version == "3" and stage.settings["method"] == "beatmap"
     assert out["method"] == "beatmap" and out["level"]["switches"]
     assert any(r["flags"][0] == "tempo_level" for r in out["review"])
     tm = tempo_map.tempo_map_from_dict(out["tempo_map"])
     assert tm.tempos and tm.beats
 
 
-def test_stage_strum_default_unchanged_shape():
+def test_stage_strum_shape_unchanged_when_selected():
     stage, out = run_stage("strum")
     assert out["method"] == "strum" and out["level"] is None
     assert stage.settings["method"] == "strum"
-    assert tempo_map.tempo_stage().settings["method"] == "strum"
+    assert tempo_map.tempo_stage().settings["method"] == "baseline_clamp"
 
 
 def test_stage_rejects_unbuilt_and_unknown_methods():

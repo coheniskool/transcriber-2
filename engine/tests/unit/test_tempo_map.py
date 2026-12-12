@@ -95,7 +95,7 @@ def run_tempo(tmp_path, times, strum=STRUM_CONSTANT, sections_adapter=None):
         pipeline.ingest_stage(),
         strum_stage(strum),
         fake_rhythm_stage(),
-        tempo_map.tempo_stage(),
+        tempo_map.tempo_stage("strum"),
         tempo_map.sections_stage(sections_adapter or _one_section),
     ]
     return wav, run_stages(stages, wav, tmp_path / "cache", emit_done=False)
@@ -186,7 +186,7 @@ def test_cache_round_trip_keeps_the_spans(tmp_path):
         pipeline.ingest_stage(),
         strum_stage(STRUM_CONSTANT),
         fake_rhythm_stage(),
-        tempo_map.tempo_stage(),
+        tempo_map.tempo_stage("strum"),
         tempo_map.sections_stage(_one_section),
     ]
     rec = run_stages(stages, wav, tmp_path / "cache", emit_done=False)
@@ -207,7 +207,7 @@ def test_failed_rhythm_falls_back_to_strum_map_without_spans(tmp_path):
         pipeline.ingest_stage(),
         strum_stage(STRUM_CONSTANT),
         Stage(song_detect.RHYTHM, "1", boom, deps=("ingest",)),
-        tempo_map.tempo_stage(),
+        tempo_map.tempo_stage("strum"),
         tempo_map.sections_stage(_one_section),
     ]
     rec = run_stages(stages, wav, tmp_path / "cache", emit_done=False)
@@ -231,7 +231,7 @@ def test_failed_strum_tempo_marks_both_fields_skipped(tmp_path):
         pipeline.ingest_stage(),
         strum_tempo.strum_tempo_stage(bad),
         fake_rhythm_stage(),
-        tempo_map.tempo_stage(),
+        tempo_map.tempo_stage("strum"),
         tempo_map.sections_stage(_one_section),
     ]
     rec = run_stages(stages, wav, tmp_path / "cache", emit_done=False)
