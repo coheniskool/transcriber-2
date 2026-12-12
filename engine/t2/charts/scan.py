@@ -101,7 +101,19 @@ class ScanResult:
         return dict(Counter(i.code for i in self.issues))
 
 
-def severity_of(code: str) -> str:
+# Aaron, 2026-12-12: five-note chords, and 2x kicks on Hard and below, are playable, so warnings.
+# scan-chart reports both under broader codes: on a 5-fret part `invalidChord` is only the five-note chord;
+# on lower-difficulty drums `difficultyForbiddenNote` is the 2x kick (or, on Easy, a kick with two hands,
+# also a warning in the published rules). Drum `invalidChord` (three hands) stays an error.
+_FIVE_FRET = ("guitar", "guitarcoop", "rhythm", "bass", "keys")
+
+
+def severity_of(code: str, instrument: str | None = None, difficulty: str | None = None) -> str:
+    inst, diff = (instrument or "").lower(), (difficulty or "").lower()
+    if code == "invalidChord" and inst in _FIVE_FRET:
+        return "warning"
+    if code == "difficultyForbiddenNote" and inst == "drums" and diff in ("hard", "medium", "easy"):
+        return "warning"
     return SEVERITY.get(code, "warning")
 
 
@@ -145,7 +157,7 @@ def scan_chart_folder(
     issues = [
         Issue(
             code=i["code"],
-            severity=severity_of(i["code"]),
+            severity=severity_of(i["code"], i["instrument"], i["difficulty"]),
             scope=i["scope"],
             instrument=i["instrument"],
             difficulty=i["difficulty"],

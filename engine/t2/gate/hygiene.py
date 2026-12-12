@@ -104,7 +104,8 @@ def _scan_findings(scan, instrument: str, fails: list[str], vals: dict) -> None:
     """scan-chart errors: those on this instrument's Expert (or the whole folder) fail."""
     recorded = 0
     for i in scan.issues:
-        if i.severity != "error":
+        # invalidChord stays fatal here whatever its lint severity: gate-v3 is frozen (R13).
+        if i.severity != "error" and i.code != "invalidChord":
             continue
         if i.code == "invalidChart" and "is not named" in (i.description or ""):
             # A stray extra .mid/.chart (original.mid, a backup) beside the real chart: not a defect of it.

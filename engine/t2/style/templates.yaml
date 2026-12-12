@@ -470,12 +470,12 @@ templates:
     instrument: [drums]
     difficulty: [expert]
     scope: onset
-    applies_when: "has_prev and hands >= 1"
-    expression: "ioi_prev_ms > {window_ms} or hands <= 1"
+    applies_when: "hands >= 1"
+    expression: "hands_in_{window_ms}ms <= 2"
     sweep:
       window_ms: [20, 40, 60]
     strum_claims: [strum.pp_close_hands]
-    notes: "Approximation: S4b should count hand gems inside the window, not only at the two onsets."
+    notes: "S4b counts hand gems inside the window (vocabulary hands_in_*ms)."
     needs: event
 
   # ------------------------------------------------------------------ section 3.4 keys
