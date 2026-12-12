@@ -32,7 +32,7 @@ from t2.util.errors import StageError
 
 TEMPO_STAGE = "detect.tempo"
 SECTIONS_STAGE = "detect.sections"
-STAGE_VERSION = "3"  # v3: default method baseline_clamp (R29, ADR-010); v2: outputs gain `method`, `level` (R21b)
+STAGE_VERSION = "4"  # v4: octave flag no longer uses STRUM (R30); v3: default method baseline_clamp (R29, ADR-010); v2: outputs gain `method`, `level` (R21b)
 METHODS = ("baseline_clamp", "strum", "beatmap", "refit", "reference")
 BUILT_METHODS = ("baseline_clamp", "strum", "beatmap")
 DEFAULT_METHOD = "baseline_clamp"  # ADR-010 decision 2 (R29); `strum` stays selectable  # refit (D3) and reference (D6) are other tasks

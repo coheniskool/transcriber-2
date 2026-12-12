@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "songs": [
+    {
+      "id": "underoath-in-division",
+      "audio_sha256": [
+        "9303d995eca3e54408b65ea07b47a8a4540b19b6246cc805879ac63abf5554ca",
+        "faed705c9951950e0ba831c16451c3a465123f8d02bd4b58fafa77b8b3cf28c5"
+      ],
+      "factor": 0.5,
+      "note": "Underoath - In Division: beat-this runs at 176 BPM, the chart is at 90 (R22 section 2, ADR-010). Hashes: R22 mix arm, R22 stems arm."
+    }
+  ]
+}

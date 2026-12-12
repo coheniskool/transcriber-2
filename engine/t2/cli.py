@@ -109,6 +109,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     override_cli.add_run_args(run_p)
     tempo_reference.add_run_args(run_p)
+    run_p.add_argument(
+        "--level-overrides",
+        type=Path,
+        default=None,
+        help="per-song tempo level override file (default: env T2_LEVEL_OVERRIDES or <data>/tempo_level_overrides.json)",
+    )
     run_p.set_defaults(func=_run)
     separate_cli.add_parser(sub)
     data_p = sub.add_parser("data", help="reference datasets and library index")
@@ -166,6 +172,7 @@ def _run(args: argparse.Namespace) -> int:
         overrides=override_cli.specs_from_run_args(args),
         reference_tempo=args.reference_tempo,
         reference_part=args.reference_part,
+        level_overrides=args.level_overrides,
     )
 
 

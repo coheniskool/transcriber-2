@@ -6,6 +6,9 @@
 `--tempo-scale` scales the whole song. `--section SPEC=FACTOR` scales one stretch: SPEC is a section name
 from `song.sections` or a `START-END` range in seconds (`END` may be empty for "to the end"). Whole-song
 and per-section scales cannot be combined. The tempo field gets `source: override`.
+
+`--remember` (whole song only) saves the scale in the per-song level override file, keyed by the audio's
+sha256, so `t2 run` applies it on every later run (`t2.tempo.level_override`, R30).
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ import re
 from pathlib import Path
 
 from t2.emit import emit
-from t2.tempo import scale
+from t2.tempo import level_override, scale
 
 _RANGE = re.compile(r"^\s*([0-9.]+)\s*-\s*([0-9.]*)\s*$")
 
@@ -53,10 +56,27 @@ def _apply(args: argparse.Namespace) -> int:
     sections = af.song.sections.value or []
     ranges = [parse_section(s, sections) for s in args.section]
     try:
-        info = scale.scale_analysis(af, args.tempo_scale, ranges, version=engine_version())
+        if (
+            args.tempo_scale is not None
+        ):  # whole song: same path as a saved override (rebuilds interval maps)
+            ov = level_override.LevelOverride("manual", (af.source.audio_sha256,), args.tempo_scale)
+            info = level_override.apply_level_override(af, ov, engine_version())
+        else:
+            info = scale.scale_analysis(af, None, ranges, version=engine_version())
     except ValueError as e:
         raise SystemExit(str(e)) from e
     emit(type="info", check="tempo_scale", **info)
+    if args.remember:
+        if args.tempo_scale is None:
+            raise SystemExit("--remember needs a whole-song --tempo-scale")
+        sha = af.source.audio_sha256
+        song_id = args.id or (
+            f"{af.source.artist or ''} {af.source.title or ''}".strip() or sha[:12]
+        )
+        path = level_override.user_path(args.level_overrides)
+        if not args.dry_run:
+            level_override.remember(path, song_id, sha, args.tempo_scale)
+        emit(type="info", check="tempo_level_override_saved", id=song_id, path=str(path))
     if not args.dry_run:
         write_analysis(af, args.out or args.analysis)
         emit(type="done", command="tempo-scale", analysis=str(args.out or args.analysis))
@@ -69,5 +89,14 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--tempo-scale", type=float, choices=[0.5, 2.0], default=None)
     p.add_argument("--section", action="append", default=[], metavar="SPEC=FACTOR")
     p.add_argument("--out", type=Path, default=None, help="default: overwrite --analysis")
+    p.add_argument(
+        "--remember",
+        action="store_true",
+        help="also save this whole-song scale for the song (by audio hash) so every later run applies it",
+    )
+    p.add_argument("--id", default=None, help="name for --remember (default: artist and title)")
+    p.add_argument(
+        "--level-overrides", type=Path, default=None, help="override file for --remember"
+    )
     p.add_argument("--dry-run", action="store_true", help="report only, write nothing")
     p.set_defaults(func=_apply)

@@ -472,6 +472,27 @@ def write_analysis(af: AnalysisFile, path: Path) -> None:
 # -- entry point ---------------------------------------------------------------------------------
 
 
+def _apply_level_override(
+    af: AnalysisFile, explicit: "Path | None", record: "RunRecord | None" = None
+) -> None:
+    """Apply this song's saved tempo level override, if any (`t2.tempo.level_override`)."""
+    from t2.tempo import level_override as lo
+
+    try:
+        ov = lo.find(lo.load_all(explicit), af.source.audio_sha256)
+        if ov is not None:
+            rhythm = _first_record(record, song_detect.RHYTHM) if record is not None else None
+            raw = (
+                song_detect.beats_from_outputs(rhythm.outputs)
+                if rhythm is not None and rhythm.status == "ok" and rhythm.outputs
+                else None
+            )
+            info = lo.apply_level_override(af, ov, engine_version(), raw_beats=raw)
+            emit(type="info", check="tempo_level_override", **info)
+    except ValueError as e:  # a bad file or a tempo that failed: the run still finishes
+        emit(type="info", check="tempo_level_override", error=str(e))
+
+
 def run_song(
     audio: "str | Path",
     out: Path,
@@ -479,6 +500,7 @@ def run_song(
     overrides: "list | tuple" = (),
     reference_tempo: "Path | None" = None,
     reference_part: "str | None" = None,
+    level_overrides: "Path | None" = None,
 ) -> int:
     """Run the pipeline on one input (file, YouTube URL or stems folder); returns the exit code.
 
@@ -548,6 +570,7 @@ def run_song(
         from t2.tempo.reference import apply_to_run
 
         apply_to_run(af, out, reference_tempo, reference_part, engine_version())
+    _apply_level_override(af, level_overrides, record)  # R30 D5: persisted per-song octave override
     target = out / ANALYSIS_FILE
     write_analysis(af, target)
     failed = sorted(n for n, f in af.stems.items() if f.status != "ok")
