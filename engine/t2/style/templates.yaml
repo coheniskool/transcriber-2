@@ -1,0 +1,553 @@
+# Candidate mining templates (S4a; SPEC-chart-style section 3). S4b runs them; S4c reads the `prior` ones.
+#
+# kind: rule  -> `expression` (and `applies_when`) in the rule vocabulary (t2/style/rules.py VOCAB) with
+#                {placeholders}; S4b fills every combination in `sweep` (a cartesian product; for lane pairs,
+#                skip a >= b in G,R,Y,B,O order), measures compliance per opportunity and per chart, and
+#                classifies by the amended section 4 table (opportunities, Wilson lower bound, per lineage).
+# kind: prior -> `features` are S3 columns (features.parquet / features-sections.parquet) whose
+#                distributions become priors, conditioned on `conditioning` (dimensions in bins.yaml).
+# kind: feature_threshold -> one S3 column per chart row compared (`op`) with each `sweep.value`; one row is
+#                one opportunity.
+# `published` lists the published rules a template re-tests (S4d compares); `strum_claims` the STRUM claims it
+# tests. `guidance` keeps published advice too vague for a lint rule, quoted, so mining can test it.
+# `needs`: event (computed from the event model per onset/phrase), features (S3 parquet), audio (S3 aud_*).
+version: 1
+
+do_not_mine:
+  - feature: aud_contour_agreement
+    reason: "Boss ruling 2026-12-01 (tasks/findings/S3.md): yin pitch on distorted or chordal stems is near chance (0.25-0.64). Use only against a monophonic part or MIDI-derived pitch."
+
+templates:
+  # ------------------------------------------------------------------ section 3.1 common
+  - id: density_by_difficulty
+    spec: "3.1 note density (per second, per beat), overall and per section, peak-to-mean"
+    kind: prior
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    features: [density_per_s, density_per_beat, density_peak_to_mean]
+    conditioning: [tempo, genre, stem_activity, section_type]
+    needs: features
+
+  - id: grid_by_difficulty
+    spec: "3.1 grid use: share of notes on 4th/8th/16th/32nd/triplet positions, against tempo"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    expression: 'grid in {allowed}'
+    sweep:
+      allowed: ['("4th",)', '("4th", "8th")', '("4th", "8th", "triplet")', '("4th", "8th", "16th", "triplet")', '("4th", "8th", "16th", "32nd", "triplet")']
+    features: [grid_4th, grid_8th, grid_16th, grid_32nd, grid_triplet, grid_other]
+    conditioning: [tempo]
+    published: [pub.gb.medium.strong_quarter_beats, pub.gb.all.quantized]
+    needs: event
+
+  - id: min_ioi_by_difficulty
+    spec: "3.1 density and grid coarsening per difficulty; C3 spacing advice (Medium quarter, Easy half note)"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: has_prev
+    expression: "ioi_prev_beats >= {min_beats}"
+    sweep:
+      min_beats: [0.125, 0.25, 0.5, 1.0, 2.0]
+    conditioning: [tempo]
+    published: [pub.gb.easy.half_note_spacing, pub.keys.medium.chord_spacing, pub.scan.all.broken_note]
+    needs: event
+
+  - id: note_runs_by_tempo
+    spec: "3.1 grid against tempo; C3 Hard 'no continuous 8th notes over 160 BPM', drums Medium time-keeping"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [hard, medium]
+    scope: onset
+    applies_when: "song_bpm > {bpm}"
+    expression: "eighth_run <= {max_run}"
+    sweep:
+      bpm: [140, 160, 170]
+      max_run: [2, 3, 4, 8]
+    conditioning: [tempo]
+    published: [pub.gb.hard.thin_fast_eighths, pub.drums.medium.quarter_timekeeping_fast]
+    guidance:
+      - ref: c3_drums
+        quote: "The upper threshold for playing a constant stream of 8th notes at this difficulty is about 170bpm."
+    needs: event
+
+  - id: tempo_map_style
+    spec: "3.1 tempo markers per minute, time-signature events"
+    kind: prior
+    instrument: [song]
+    difficulty: [none]
+    features: [tempo_changes_per_min, ts_events, ts_set, bpm_min, bpm_median, bpm_max]
+    conditioning: [genre]
+    needs: features
+
+  - id: star_power_placement
+    spec: "3.1 star power phrases per song, length, spacing, where they fall; v5 (A2) gameplay prior"
+    kind: prior
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums, vocals]
+    difficulty: [expert, hard, medium, easy, none]
+    features: [sp_count, sp_len_beats_mean, sp_gap_beats_mean, sp_time_share, sp_at_section_start_share, sp_with_sustain_share, sp_ends_on_sustain_share]
+    conditioning: [tempo, genre]
+    published: [pub.sp.all.not_empty, pub.sp.all.no_overlap, pub.sp.all.not_near_end, pub.sp.track.has_star_power, pub.drums.all.sp_not_touching_fill, pub.drums.all.solo_max_four_sp]
+    guidance:
+      - ref: c3_od
+        quote: "For bass, guitar, or drums, a good estimate is 1 Overdrive Phrase for every 40 beats, though this number may be less if an instrument is not playing for a large portion of the song."
+      - ref: c3_od
+        quote: "Overdrive/Unison Phrases should be one measure in length. There are obviously exceptions to this rule, but when possible, try and stick to it."
+      - ref: c3_od
+        quote: "Overdrive/Unison Phrases should be evenly spaced throughout the song."
+      - ref: c3_od
+        quote: "For vocals, 1 Overdrive Phrase is recommended for every 5 phrases (instead of 1 for every 40 beats)."
+    notes: "v5 (A2) gameplay prior for T17f also wants phrases per minute, share starting on a downbeat and the gap after a drum fill; S4c derives them at event level (not in features.parquet)."
+    needs: features
+
+  - id: sections
+    spec: "3.1 section events: count and naming"
+    kind: prior
+    instrument: [song]
+    difficulty: [none]
+    features: [n_sections, sections_per_min, section_names]
+    conditioning: [genre]
+    published: [pub.song.has_sections]
+    notes: "v5 (A2) also wants minimum section length (event level)."
+    needs: features
+
+  - id: reduction_by_step
+    spec: "3.1 difficulty reduction: notes kept, which survive (beat strength, duration, extremes), chord collapse, grid coarsening"
+    kind: prior
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [hard, medium, easy]
+    features: [red_kept_share, red_lower_in_upper_share, red_survive_sustained, red_survive_unsustained, red_survive_extreme_lane, red_survive_inner_lane, red_survive_kick, red_chord_kept_share, red_chord_stays_chord_share, red_chord_to_single_share, red_matched_size_ratio, red_grid_fine_delta]
+    conditioning: [tempo, genre]
+    published: [pub.scan.track.difficulty_reduced]
+    guidance:
+      - ref: c3_gb
+        quote: "When a note is removed during difficulty reduction, the preceding note or chord should never be dragged out to fill the empty space."
+      - ref: c3_gb
+        quote: "All chords in Expert should be retained in Hard unless special circumstances prevent that making sense, such as chords being used to represent harmonizing guitar parts or strong harmonics."
+    notes: "red_kept_share runs from 0.002 to 1.19 in S3 (lower difficulty denser than the upper on a few charts); the R13 gate filters first."
+    needs: features
+
+  - id: reduction_subset
+    spec: "3.1 which notes survive: a lower difficulty's onsets sit on the upper one's"
+    kind: feature_threshold
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [hard, medium, easy]
+    features: [red_lower_in_upper_share]
+    op: ">="
+    sweep:
+      value: [0.9, 0.95, 0.99, 1.0]
+    notes: "Per chart (one features.parquet row is one opportunity)."
+    needs: features
+
+  # ------------------------------------------------------------------ section 3.2 guitar and bass
+  - id: chord_size_max_by_difficulty
+    spec: "3.2 chord rate and shapes per difficulty"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    expression: "chord_size <= {max_size}"
+    sweep:
+      max_size: [1, 2, 3, 4]
+    features: [chord_rate, chord_size2_share, chord_size3_share]
+    published: [pub.gb.hard.max_chord_two, pub.gb.medium.max_chord_two, pub.gb.easy.no_chords, pub.keys.medium.max_chord_two, pub.keys.easy.no_chords, pub.scan.fret.max_chord_four]
+    needs: event
+
+  - id: chord_shape_by_difficulty
+    spec: "3.2 chord shapes used per difficulty (e.g. G+O, 3-note chords)"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    expression: 'not (has("{a}") and has("{b}"))'
+    sweep:
+      a: [G, R, Y, B]
+      b: [R, Y, B, O]
+    features: [chord_shapes_json, go_chord_share]
+    published: [pub.gb.expert.no_3chord_green_orange, pub.gb.hard.no_green_orange_chord, pub.gb.medium.no_wide_chords, pub.keys.hard.no_green_orange_chord]
+    notes: "Also measure 3-note shapes with G and O per difficulty (Expert rule)."
+    needs: event
+
+  - id: chord_rate_prior
+    spec: "3.2 chord rate per difficulty"
+    kind: prior
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    features: [chord_rate, chord_span_mean, chord_shapes_json]
+    conditioning: [tempo, genre, stem_activity]
+    needs: features
+
+  - id: lane_use_by_difficulty
+    spec: "3.2 how often the whole range is used; lanes per difficulty"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [hard, medium, easy]
+    scope: onset
+    expression: 'not has("{lane}")'
+    sweep:
+      lane: [G, R, Y, B, O, open]
+    features: [lane_share_G, lane_share_R, lane_share_Y, lane_share_B, lane_share_O, lane_share_open, lanes_used]
+    published: [pub.gb.all.lane_consistency, pub.keys.all.lane_consistency, pub.scan.fret.medium_no_orange, pub.scan.fret.easy_no_orange_blue]
+    notes: "Measure per lineage: the C3 vs scan-chart orange/blue question may be Rock Band vs Guitar Hero."
+    guidance:
+      - ref: c3_gb
+        quote: "In general, the focus for easy players is on the first three colors (Red, Green, Yellow), and the focus for medium players is on the first four (Red, Green, Yellow, Blue) - Table 1."
+    needs: event
+
+  - id: fret_jump_by_difficulty
+    spec: "3.2 fret movement: typical jump size, quick wide jumps"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: 'has_prev and ((has("{a}") and prev_has("{b}")) or (has("{b}") and prev_has("{a}")))'
+    expression: "ioi_prev_beats > {quick_beats}"
+    sweep:
+      a: [G, R]
+      b: [B, O]
+      quick_beats: [0.25, 0.5, 1.0]
+    features: [jump_mean, jump_ge3_share]
+    conditioning: [tempo]
+    published: [pub.gb.hard.quick_green_orange_jump, pub.gb.medium.quick_wide_jump]
+    needs: event
+
+  - id: fret_contour
+    spec: "3.2 fret movement against pitch (contour agreement)"
+    kind: prior
+    instrument: [bass]
+    difficulty: [expert]
+    features: [jump_mean, jump_ge3_share, repeat_rate]
+    conditioning: [genre]
+    notes: "aud_contour_agreement is DO NOT MINE (do_not_mine above). Contour needs a reliable pitch: bass stem or MIDI-derived pitch; until then only lane-movement statistics."
+    needs: features
+
+  - id: sustain_min_length_by_tempo
+    spec: "3.2 sustains: minimum length against tempo"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "sustain_beats > 0"
+    expression: "sustain_beats >= {min_beats}"
+    sweep:
+      min_beats: [0.25, 0.375, 0.5, 0.75, 1.0]
+    features: [sustain_share, sustain_len_beats_min, sustain_len_beats_p05, sustain_len_beats_median, sustain_len_s_min]
+    conditioning: [tempo]
+    published: [pub.gb.expert.sustain_min_length, pub.keys.medium.short_sustain_removed, pub.scan.fret.baby_sustain]
+    notes: "Run with both readings of the C3 rule: written tail length (this expression) and musical length (ioi_next_beats, as the published rule)."
+    guidance:
+      - ref: c3_mistakes
+        quote: "If you can’t reasonably be expected to whammy a note, it probably shouldn’t be a sustain"
+    needs: event
+
+  - id: sustain_gap_by_difficulty
+    spec: "3.2 sustains: release gaps"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "sustain_beats > 0 and has_next"
+    expression: "gap_after_sustain_beats >= {min_gap}"
+    sweep:
+      min_gap: [0.0625, 0.125, 0.25, 0.5, 1.0]
+    features: [release_gap_beats_min, release_gap_beats_p05, release_gap_beats_median]
+    conditioning: [tempo]
+    published: [pub.gb.all.sustain_gap_32nd, pub.gb.all.sustain_gap_16th, pub.gb.medium.sustain_gap_quarter, pub.gb.easy.sustain_gap_quarter, pub.keys.all.sustained_chord_gap, pub.scan.fret.bad_sustain_gap]
+    guidance:
+      - ref: c3_keys
+        quote: "If the standard sustain tail rules still result in the stems being muted between chords/notes, tails may need to be pulled back even further."
+    needs: event
+
+  - id: sustain_overlap
+    spec: "3.2 sustains: overlaps, chord lengths, held notes"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    expression: "held_gems <= {max_held}"
+    sweep:
+      max_held: [1, 2, 3, 4, 5]
+    features: [sustain_touching_next_share]
+    published: [pub.gb.all.no_overlap, pub.gb.all.chord_same_length, pub.keys.all.max_three_held]
+    notes: "Also measure overlaps_next and chord_len_spread_beats per lineage (Guitar Hero charts use extended sustains)."
+    needs: event
+
+  - id: hopo_use_by_difficulty
+    spec: "3.2 HOPO/tap use; forced vs natural HOPO and the threshold used"
+    kind: rule
+    instrument: [guitar, bass, rhythm, guitar_coop]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    expression: 'kind != "{kind}"'
+    sweep:
+      kind: [hopo, tap]
+    features: [strum_share, hopo_share, tap_share, forced_share, hopo_threshold_ticks, hopo_threshold_beats]
+    published: [pub.gb.medium_easy.no_forced_hopo, pub.gb.all.repeat_gem_strummed, pub.gb.hard.no_chord_to_chord_hopo]
+    needs: event
+
+  - id: open_notes
+    spec: "3.2 open notes (bass, GH-style)"
+    kind: prior
+    instrument: [guitar, bass]
+    difficulty: [expert, hard, medium, easy]
+    features: [open_share]
+    conditioning: [genre]
+    notes: "Rock Band has no open notes; expect a Guitar Hero lineage convention."
+    needs: features
+
+  - id: repeats_trills_tremolo
+    spec: "3.2 repeated-note and trill/tremolo markers; solo markers"
+    kind: prior
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard]
+    features: [repeat_rate, tremolo_count, trill_count, solo_count, solo_time_share]
+    conditioning: [tempo, genre]
+    guidance:
+      - ref: c3_gb
+        quote: "Using Trill and Tremolo lanes as opposed to an authored section is a judgement call, but in general if the original playing happens very fast and without regard to tempo, if it would be very difficult to match the audio, or if there would be a very long stretch of 16th or 32nd notes it might be a good candidate for a trill or tremolo section."
+    needs: features
+
+  - id: solo_markers
+    spec: "3.2 solo markers"
+    kind: prior
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    features: [solo_count, solo_time_share]
+    conditioning: [genre]
+    published: [pub.solo.all.not_empty]
+    guidance:
+      - ref: c3_gb
+        quote: "Try to avoid putting solo markers on little guitar fills and repeated lead lines, and use it only when there is an obvious solo."
+    needs: features
+
+  # ------------------------------------------------------------------ section 3.3 drums
+  - id: drum_hands_by_difficulty
+    spec: "3.3 hand limits: maximum simultaneous hand notes, plus kick"
+    kind: rule
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    expression: "hands + (1 if kick else 0) <= {max_gems}"
+    sweep:
+      max_gems: [1, 2, 3]
+    features: [max_hands, hands2_share, hands3_share]
+    published: [pub.drums.all.max_two_hands, pub.drums.medium.max_two_gems]
+    strum_claims: [strum.pp_hand_cap]
+    needs: event
+
+  - id: drum_kick_pairing_by_difficulty
+    spec: "3.3 kick patterns per difficulty (kick with hands)"
+    kind: rule
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    expression: "not (kick and hands >= {min_hands})"
+    sweep:
+      min_hands: [1, 2]
+    features: [kick_snare_same_tick_share]
+    published: [pub.drums.easy.no_kick_with_hands]
+    guidance:
+      - ref: c3_drums
+        quote: "Crashes on downbeats should get a kick gem underneath them. Syncopated or off-beat crashes are trickier, so leave them with no kick gem underneath."
+    needs: event
+
+  - id: drum_kick_grid_by_tempo
+    spec: "3.3 kick patterns per difficulty (thinning rules)"
+    kind: rule
+    instrument: [drums]
+    difficulty: [hard, medium, easy]
+    scope: onset
+    applies_when: "kick and song_bpm >= {bpm}"
+    expression: 'grid in {allowed}'
+    sweep:
+      bpm: [0, 100, 110, 140]
+      allowed: ['("4th",)', '("4th", "8th")']
+    features: [kick_on_beat_share, kick_16th_share, kick_finer_than_8th_share]
+    conditioning: [tempo]
+    published: [pub.drums.medium.no_offbeat_kick]
+    needs: event
+
+  - id: drum_kick_rate_by_tempo
+    spec: "3.3 kick patterns per difficulty, 2x-kick use"
+    kind: prior
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    features: [kick_share, kick_per_beat, kick_gap_beats_min, kick_gap_beats_median, kick_fast_pair_share, double_kick_onsets, double_kick_share]
+    conditioning: [tempo, genre, stem_activity]
+    published: [pub.drums.medium_easy.one_kick_per_measure_fast, pub.drums.lower.no_double_kick]
+    guidance:
+      - ref: c3_drums
+        quote: "Thin out the kicks until they number halfway between Medium and Expert."
+    needs: features
+
+  - id: drum_limb_independence
+    spec: "3.3 kick patterns per difficulty (Medium: nothing between time-keeping gems)"
+    kind: rule
+    instrument: [drums]
+    difficulty: [medium, easy]
+    scope: onset
+    applies_when: '(kick or has("R")) and not has_cymbal'
+    expression: "not between_timekeeping or ioi_prev_beats >= {min_beats}"
+    sweep:
+      min_beats: [0.5, 1.0]
+    published: [pub.drums.medium.no_kick_snare_between_timekeeping]
+    notes: "Needs the time-keeping detector the published rule needs; define it once in S4b."
+    needs: event
+
+  - id: drum_lane_distribution
+    spec: "3.3 lane distribution and pro tom/cymbal markers"
+    kind: prior
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    features: [lane_hits_share_kick, lane_hits_share_snare, lane_hits_share_yellow, lane_hits_share_blue, lane_hits_share_green, cymbal_share_of_toms_cymbals]
+    conditioning: [genre, stem_activity]
+    guidance:
+      - ref: c3_mistakes
+        quote: "The Crash cymbal *should* almost always be Green."
+    needs: features
+
+  - id: drum_fill_placement
+    spec: "3.3 drum fills / overdrive activation lanes"
+    kind: prior
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    features: [fill_count, fill_len_beats_mean, fill_gap_beats_mean, fill_time_share]
+    conditioning: [tempo]
+    published: [pub.drums.all.fill_not_over_roll, pub.drums.all.fill_not_in_solo, pub.drums.all.fill_ends_on_note, pub.drums.track.has_fills]
+    guidance:
+      - ref: c3_drums
+        quote: "For most songs, 1 measure fills every 4 bars make for an appropriate pacing of fills."
+      - ref: c3_drums
+        quote: "Since it is the drum fill that enables a drummer to deploy overdrive, you may want to avoid authoring a drum fill right before a long rest section for the drummer, to save the player from wasting overdrive."
+    notes: "v5 (A2) gameplay prior: fill length, spacing and gap after the preceding star power phrase (event level)."
+    needs: features
+
+  - id: drum_disco_rolls
+    spec: "3.3 disco-flip sections; roll/swell markers"
+    kind: prior
+    instrument: [drums]
+    difficulty: [expert, hard]
+    features: [disco_hit_share, disco_flip_hits, roll_count, roll_time_share, swell_count, swell_time_share]
+    conditioning: [tempo, genre]
+    guidance:
+      - ref: c3_drums
+        quote: "Avoid authoring 16th note rolls when the song is at 140bpm or above."
+      - ref: c3_drums
+        quote: "Un-flip any \"Disco\" beats, or \"16 beats.\""
+    needs: features
+
+  - id: drum_same_lane_min_gap
+    spec: "3.3 playability; tests STRUM's minimum same-lane gap"
+    kind: rule
+    instrument: [drums]
+    difficulty: [expert]
+    scope: onset
+    applies_when: "has_prev and subset(lanes, prev_lanes)"
+    expression: "ioi_prev_ms >= {min_ms}"
+    sweep:
+      min_ms: [15, 20, 30, 40, 60]
+    strum_claims: [strum.pp_min_gap]
+    needs: event
+
+  - id: drum_two_tom_onsets
+    spec: "3.3 hand limits; tests STRUM's single-tom-per-onset claim"
+    kind: rule
+    instrument: [drums]
+    difficulty: [expert, hard]
+    scope: onset
+    expression: "toms <= {max_toms}"
+    sweep:
+      max_toms: [1, 2]
+    strum_claims: [strum.pp_single_tom]
+    needs: event
+
+  - id: drum_close_hands_window
+    spec: "3.3 hand limits; tests STRUM's tempo-aware close-hands window"
+    kind: rule
+    instrument: [drums]
+    difficulty: [expert]
+    scope: onset
+    applies_when: "has_prev and hands >= 1"
+    expression: "ioi_prev_ms > {window_ms} or hands <= 1"
+    sweep:
+      window_ms: [20, 40, 60]
+    strum_claims: [strum.pp_close_hands]
+    notes: "Approximation: S4b should count hand gems inside the window, not only at the two onsets."
+    needs: event
+
+  # ------------------------------------------------------------------ section 3.4 keys
+  - id: keys_fold
+    spec: "3.4 5-lane keys: range folding, chord rate, how wide parts compress"
+    kind: prior
+    instrument: [keys]
+    difficulty: [expert, hard, medium, easy]
+    features: [chord_rate, lane_share_G, lane_share_R, lane_share_Y, lane_share_B, lane_share_O, jump_mean, sustain_share]
+    conditioning: [genre, stem_activity]
+    notes: "Pro keys (range shifts, hand spans) is not extracted by S3 (skipped_tracks)."
+    needs: features
+
+  # ------------------------------------------------------------------ section 3.5 vocals
+  - id: vocal_phrasing
+    spec: "3.5 phrase length and gaps, talkies, slides, harmonies"
+    kind: prior
+    instrument: [vocals, harm1, harm2, harm3]
+    difficulty: [none]
+    features: [phrase_count, phrase_len_s_mean, phrase_len_s_median, phrase_len_s_max, phrase_gap_s_mean, phrase_gap_s_median, talkie_share, slide_share, n_lyrics]
+    conditioning: [tempo, genre]
+    published: [pub.vocals.phrase_min_quarter, pub.vocals.note_gap]
+    guidance:
+      - ref: c3_vocals
+        quote: "In mid-tempo songs, 2 measures is a good length for one phrase."
+    needs: features
+
+  - id: vocal_pitch
+    spec: "3.5 pitch range"
+    kind: prior
+    instrument: [vocals, harm1, harm2, harm3]
+    difficulty: [none]
+    features: [pitch_min, pitch_max, pitch_range, pitch_median]
+    conditioning: [genre]
+    published: [pub.vocals.pitch_range]
+    needs: features
+
+  # ------------------------------------------------------------------ section 3.6 chart against audio
+  - id: audio_charted_share
+    spec: "3.6 share of detected stem onsets that are charted, per difficulty and instrument"
+    kind: prior
+    instrument: [guitar, bass, rhythm, keys, drums, vocals]
+    difficulty: [expert, hard, medium, easy, none]
+    features: [aud_recall, aud_precision]
+    conditioning: [tempo, genre, stem_activity]
+    notes: "Bass rows: filter on aud_stem_source (rhythm-as-bass rows passed a 28/30 check, likely not certain)."
+    needs: audio
+
+  - id: audio_skipped_events
+    spec: "3.6 which audio events get skipped: quiet, off-beat, fast runs, masked"
+    kind: prior
+    instrument: [guitar, bass, rhythm, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    features: [aud_skipped_strength_pct, aud_charted_strength_pct, aud_skipped_offbeat_share, aud_charted_offbeat_share, aud_skipped_fast_share, aud_charted_fast_share, aud_skipped_masked_share, aud_charted_masked_share]
+    conditioning: [tempo, stem_activity]
+    needs: audio
+
+  - id: audio_sync_offset
+    spec: "3.6 charted-note offset from audio onset (sync convention)"
+    kind: prior
+    instrument: [guitar, bass, rhythm, keys, drums]
+    difficulty: [expert]
+    features: [aud_sync_offset_ms, aud_sync_mad_ms]
+    conditioning: []
+    notes: "S3 saw two songs at +216 ms and -164 ms: treat as outliers (robust statistics), not convention."
+    needs: audio
+
+  - id: audio_density_energy
+    spec: "3.6 does density track stem loudness/energy?"
+    kind: prior
+    instrument: [guitar, bass, rhythm, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    features: [aud_density_energy_corr, aud_density_onset_corr]
+    conditioning: [tempo, genre]
+    needs: audio

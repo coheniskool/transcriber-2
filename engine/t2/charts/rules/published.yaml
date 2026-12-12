@@ -1,0 +1,2139 @@
+# Published chart rules (S4a; SPEC-chart-style section 4, strength "published").
+#
+# Schema, vocabulary and validator: engine/t2/style/rules.py. Load with `t2.style.rules.load_rules()`.
+# Every rule cites the exact passage it comes from (`source[].quote`); `reading` says how a passage became a
+# check when that is not literal. A rule whose wording, threshold or reading is open, or whose sources
+# disagree, is `status: unclear` with the reason: S4b measures it, S4d and Aaron decide; nothing here
+# settles it. `support` is filled by S4b; `real` examples by S4b/S4d. Synthetic examples are evaluated by the
+# validator (each published rule has a pass and a fail case).
+#
+# Severity (spec section 4): error only when Clone Hero gameplay breaks (SPEC 4.2.6: Clone Hero decides the
+# output); warning otherwise; info for nice-to-have. A Rock Band-only breakage is a warning with a note.
+# Guidance too vague to check without a detector (fill pacing, "keep the feel", orange placement
+# priorities) is not a rule here; it is a mining template in engine/t2/style/templates.yaml.
+version: 1
+
+sources:
+  c3_gb:
+    title: "RBN/C3 Documentation: Guitar and Bass Authoring"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Guitar_and_Bass_Authoring
+    revision: oldid=1275
+    last_edited: "2024-01-25"
+    accessed: "2026-12-11"
+    lineage: rock_band
+    notes: "https certificate had expired on 2026-12-11; fetched over http. Applies to bass too: 'When \"Guitar\" is used, assume that we are talking about \"Bass\" as well'."
+  c3_keys:
+    title: "RBN/C3 Documentation: 5 Lane Keyboard Authoring"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=5_Lane_Keyboard_Authoring
+    revision: oldid=1276
+    last_edited: "2024-01-25"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  c3_drums:
+    title: "RBN/C3 Documentation: Drum Authoring"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Drum_Authoring
+    revision: oldid=1274
+    last_edited: "2024-01-25"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  c3_vocals:
+    title: "RBN/C3 Documentation: Vocal Authoring"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Vocal_Authoring
+    revision: oldid=1288
+    last_edited: "2024-05-15"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  c3_od:
+    title: "RBN/C3 Documentation: Overdrive and Big Rock Endings"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Overdrive_and_Big_Rock_Endings
+    revision: oldid=1289
+    last_edited: "2024-08-01"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  c3_mistakes:
+    title: "RBN/C3 Documentation: Common Authoring Mistakes"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Common_Authoring_Mistakes
+    revision: oldid=1282
+    last_edited: "2024-01-25"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  c3_gb_review:
+    title: "RBN/C3 Documentation: Guitar/Bass Review Process"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Guitar/Bass_Review_Process
+    revision: oldid=1008
+    last_edited: "2020-10-12"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  c3_drum_review:
+    title: "RBN/C3 Documentation: Drum Review Process"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Drum_Review_Process
+    revision: oldid=46
+    last_edited: "2013-05-19"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  c3_magma:
+    title: "RBN/C3 Documentation: Magma Compilation Errors"
+    url: http://docs.c3universe.com/rbndocs/index.php?title=Magma_Compilation_Errors
+    revision: oldid=1284
+    last_edited: "2024-01-25"
+    accessed: "2026-12-11"
+    lineage: rock_band
+  ch_mid_5fret:
+    title: "GuitarGame_ChartFormats: .mid 5-Fret Guitar"
+    url: https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/mid-format/Tracks/5-Fret-Guitar.md
+    revision: commit 3d3640574821e1f7f0ec4be70627893aa88fdff6 (2026-08-24)
+    accessed: "2026-12-11"
+    lineage: clone_hero
+    licence: CC0-1.0
+  ch_chart_5fret:
+    title: "GuitarGame_ChartFormats: .chart 5-Fret Guitar"
+    url: https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/chart-format/Tracks/5-Fret-Guitar.md
+    revision: commit 3d3640574821e1f7f0ec4be70627893aa88fdff6 (2026-08-24)
+    accessed: "2026-12-11"
+    lineage: clone_hero
+    licence: CC0-1.0
+  ch_mid_drums:
+    title: "GuitarGame_ChartFormats: .mid Drums"
+    url: https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/mid-format/Tracks/Drums.md
+    revision: commit 3d3640574821e1f7f0ec4be70627893aa88fdff6 (2026-08-24)
+    accessed: "2026-12-11"
+    lineage: clone_hero
+    licence: CC0-1.0
+  ch_ini:
+    title: "GuitarGame_ChartFormats: song.ini Standard Tags"
+    url: https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Chart-File-Formats/song-ini/Standard-Tags.md
+    revision: commit 3d3640574821e1f7f0ec4be70627893aa88fdff6 (2026-08-24)
+    accessed: "2026-12-11"
+    lineage: clone_hero
+    licence: CC0-1.0
+  ch_rb_guitar:
+    title: "GuitarGame_ChartFormats: Rock Band Guitar MIDI track"
+    url: https://github.com/TheNathannator/GuitarGame_ChartFormats/blob/3d3640574821e1f7f0ec4be70627893aa88fdff6/docs/Implementation-Specific/Rock-Band/MIDI-Tracks/Guitar.md
+    revision: commit 3d3640574821e1f7f0ec4be70627893aa88fdff6 (2026-08-24)
+    accessed: "2026-12-11"
+    lineage: rock_band
+    licence: CC0-1.0
+  scan_chart:
+    title: "scan-chart 8.0.3, src/chart/chart-scanner.ts and src/chart/notes-parser.ts"
+    url: https://github.com/Geomitron/scan-chart
+    revision: npm scan-chart@8.0.3 (the version R7 pins in tools/scan)
+    accessed: "2026-12-11"
+    lineage: clone_hero
+    licence: MIT
+    notes: "Read from the installed package source (tools/scan/node_modules/scan-chart/src). It is the checker Bridge and Chorus Encore run, so its checks stand for Clone Hero community practice."
+
+# Mechanisms the writer and the checks depend on. Not checks themselves.
+format_facts:
+  - id: fact.ch.hopo_threshold_mid
+    statement: "Clone Hero .mid natural-HOPO threshold is floor(resolution/3 + 1) ticks unless song.ini overrides it; same lane and chords are never natural HOPOs."
+    source:
+      - ref: ch_mid_5fret
+        section: Note Mechanics
+        quote: "In .mid, the default threshold is `(<chart resolution> / 3) + 1` ticks, rounded down (the additional tick is for leniency, since some charts work better with it)."
+      - ref: ch_mid_5fret
+        section: Note Mechanics
+        quote: "They get turned into HOPOs (hammer-ons/pull-offs) automatically if they are close enough to the previous note, unless they are the same lane as the previous note, or are a chord."
+  - id: fact.ch.hopo_threshold_chart
+    statement: "Clone Hero .chart natural-HOPO threshold is floor(65/192 x resolution) ticks."
+    source:
+      - ref: ch_chart_5fret
+        section: Note Mechanics
+        quote: "In .chart, the default threshold is `(65/192) * <chart resolution>` ticks, rounded down (192 res = 65 tick threshold, 480 res = 162.5 -> 162 tick threshold)."
+  - id: fact.ch.hopo_ini_override
+    statement: "song.ini hopo_frequency (ticks) or eighthnote_hopo (1/8 step) changes the threshold."
+    source:
+      - ref: ch_ini
+        section: Chart modifiers
+        quote: "Overrides the default HOPO threshold with a specified value in ticks."
+      - ref: ch_ini
+        section: Chart modifiers
+        quote: "Sets the HOPO threshold to be a 1/8th step."
+  - id: fact.rb.hopo_threshold
+    statement: "Rock Band (C3 docs) creates a HOPO when two different-colour notes start within a 1/16 note; this differs from Clone Hero's thresholds, and Clone Hero's decide the output (SPEC 4.2.6)."
+    source:
+      - ref: c3_gb
+        section: Hammer-ons and Pull-offs
+        quote: "Hopos are automatically generated if the start of two separate notes, of different color, occur within 1/16th note of each other."
+  - id: fact.ch.sustain_cutoff_mid
+    statement: "Clone Hero .mid drops sustains shorter than a 1/12 step (floor(res/3)+1 ticks in scan-chart); .chart has no cutoff; song.ini sustain_cutoff_threshold overrides."
+    source:
+      - ref: ch_mid_5fret
+        section: Note Mechanics
+        quote: "Sustains shorter than a 1/12th step are cut off and turned into a normal (non-sustain) note."
+      - ref: ch_chart_5fret
+        section: Note Mechanics
+        quote: "Sustains do not get cut off if they are shorter than a certain threshold, unlike .mid."
+      - ref: scan_chart
+        section: notes-parser.ts trimSustains
+        quote: ": format === 'mid' ? Math.floor(chartTicksPerBeat / 3) + 1"
+  - id: fact.rb.sustain_cutoff
+    statement: "Rock Band (C3 docs) gives a tail to any note longer than a 1/16 note; Clone Hero's .mid cutoff (1/3 beat) is longer."
+    source:
+      - ref: c3_gb
+        section: Sustained notes
+        quote: "Notes with no sustain, should be no longer than 1/16 note. Any note that is longer than 1/16 will have a sustain tail."
+  - id: fact.ch.extended_sustains
+    statement: "Clone Hero supports chord gems with different lengths (extended sustains, disjoint chords); Rock Band snaps near-simultaneous notes and takes the shortest length."
+    source:
+      - ref: ch_mid_5fret
+        section: Note Mechanics
+        quote: "Chords may have individual notes with different lengths. These are referred to as extended sustains (start at different times) and disjoint chords (start at the same time, end at different times)."
+      - ref: ch_rb_guitar
+        section: Notes
+        quote: "This includes sustains as well, with the length of the new chord sustain being the length of the *shortest* note."
+  - id: fact.rb.lane_rate_160ms
+    statement: "Trill and tremolo lanes hold while the player alternates or strums at 160 ms or faster (hard-coded)."
+    source:
+      - ref: c3_gb
+        section: Trills and Tremolo
+        quote: "As long as the player is strumming or alternating at 160ms or faster, they will be allowed to continue playing in the free form lanes."
+  - id: fact.lanes.hard_velocity
+    statement: "Trill, tremolo and roll markers apply to Hard only with velocity 41-50 (C3/CH); docs/chart-encoding.md also reads Medium 21-40 and Easy 21-30 from scan-chart, which C3 says Magma rejects (velocity 40 or lower)."
+    source:
+      - ref: ch_mid_5fret
+        section: Phrase Mechanics
+        quote: "These only apply to Expert unless they are marked at a velocity between 50-41, in which case it applies to Hard as well."
+      - ref: c3_gb
+        section: Trills and Tremolo
+        quote: "If they are authored on 40 or lower, Magma will report a note spacing error upon building."
+  - id: fact.ch.drum_cymbal_tom_same_tick
+    statement: "A cymbal and a tom of the same colour cannot share a tick in .mid."
+    source:
+      - ref: ch_mid_drums
+        section: 4-Lane Note Mechanics
+        quote: "It is impossible to have a cymbal and tom of the same color on the same tick, and red notes do not have tom markers and are always toms."
+  - id: fact.ch.double_kick_opt_in
+    statement: "2x kick gems are opt-in; with them off the chart must still play with one pedal."
+    source:
+      - ref: ch_mid_drums
+        section: 4-Lane Note Mechanics
+        quote: "2x Kick notes should be opt-in, as they exist to allow someone with a single pedal to play a chart that would otherwise require two."
+
+rules:
+  # ---------------------------------------------------------------- guitar and bass: chords
+  - id: pub.gb.expert.no_3chord_green_orange
+    statement: "Expert guitar and bass: a chord of three or more notes must not hold both green and orange."
+    instrument: [guitar, bass]
+    difficulty: [expert]
+    scope: onset
+    check: 'not (chord_size >= 3 and has("G") and has("O"))'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Expert
+        quote: "Three note chords may not include both Green and Orange gems (e.g. no Green/Red/Orange, Green/Yellow/Orange, or Green/Blue/Orange chords)"
+        reading: "Four- and five-note chords holding green and orange break it too."
+    support: null
+    template: chord_shape_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {lanes: [G, Y, B], chord_size: 3}}
+      - {kind: synthetic, expect: pass, context: {lanes: [G, O], chord_size: 2}, note: "two-note G+O is allowed on Expert"}
+      - {kind: synthetic, expect: fail, context: {lanes: [G, R, O], chord_size: 3}}
+
+  - id: pub.gb.hard.max_chord_two
+    statement: "Hard guitar and bass: no chords of three or more notes."
+    instrument: [guitar, bass]
+    difficulty: [hard]
+    scope: onset
+    check: "chord_size <= 2"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Hard
+        quote: "Three note chords and Green/Orange chords are not permitted in Hard."
+      - ref: c3_gb_review
+        section: Checklist
+        quote: "Are there green-orange chords, three finger chords, or jumps from these gems on the hard difficulty? There should not be."
+    support: null
+    template: chord_size_max_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {chord_size: 2}}
+      - {kind: synthetic, expect: fail, context: {chord_size: 3}}
+
+  - id: pub.gb.hard.no_green_orange_chord
+    statement: "Hard 5-fret guitar-type parts: no chord holding both green and orange."
+    instrument: [guitar, bass, rhythm, guitar_coop]
+    difficulty: [hard]
+    scope: onset
+    check: 'not (has("G") and has("O"))'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: all
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Hard
+        quote: "Three note chords and Green/Orange chords are not permitted in Hard."
+      - ref: scan_chart
+        section: chart-scanner.ts difficultyForbiddenNote (fiveFret, hard)
+        quote: "if (typeCount(noteGroup, greenOrangeChordTypes) === 2) {"
+        reading: "scan-chart applies this to every 5-fret track, rhythm and co-op included; C3 names guitar and bass. Keys is a separate rule (pub.keys.hard.no_green_orange_chord) because C3's keys page disagrees."
+    support: null
+    template: chord_shape_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {lanes: [G, B]}}
+      - {kind: synthetic, expect: pass, context: {lanes: [R, O]}}
+      - {kind: synthetic, expect: fail, context: {lanes: [G, O]}}
+
+  - id: pub.gb.medium.max_chord_two
+    statement: "Medium guitar and bass: no chords of three or more notes."
+    instrument: [guitar, bass]
+    difficulty: [medium]
+    scope: onset
+    check: "chord_size <= 2"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Do not use any three finger chords in Medium (Figure 43)."
+    support: null
+    template: chord_size_max_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {chord_size: 2}}
+      - {kind: synthetic, expect: fail, context: {chord_size: 3}}
+
+  - id: pub.gb.medium.no_wide_chords
+    statement: "Medium guitar and bass: no green/blue, green/orange or red/orange chords."
+    instrument: [guitar, bass]
+    difficulty: [medium]
+    scope: onset
+    check: 'not ((has("G") and has("B")) or (has("G") and has("O")) or (has("R") and has("O")))'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Do not use the Green/Blue, Green/Orange, or Red/Orange chords in Medium (Figure 42)."
+      - ref: c3_mistakes
+        section: Guitar / Medium
+        quote: "Do not use the Green/Blue, Green/Orange, or Red/Orange chords in Medium."
+      - ref: c3_gb_review
+        section: Medium and Easy
+        quote: "medium should focus on red, green, yellow, and blue, and never use a green-blue, green-orange, or red-orange chord."
+      - ref: scan_chart
+        section: chart-scanner.ts difficultyForbiddenNote (fiveFret, medium)
+        quote: "} else if (typeCount(noteGroup, greenBlueChordTypes) === 2) {"
+        reading: "scan-chart agrees on green/blue; it also rejects any orange on Medium (pub.scan.fret.medium_no_orange, unclear)."
+    support: null
+    template: chord_shape_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {lanes: [G, Y]}}
+      - {kind: synthetic, expect: pass, context: {lanes: [R, B]}}
+      - {kind: synthetic, expect: fail, context: {lanes: [G, B]}}
+      - {kind: synthetic, expect: fail, context: {lanes: [R, O]}}
+
+  - id: pub.gb.easy.no_chords
+    statement: "Easy guitar and bass: single notes only."
+    instrument: [guitar, bass]
+    difficulty: [easy]
+    scope: onset
+    check: "chord_size <= 1"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Easy
+        quote: "There are no chords in easy."
+      - ref: c3_mistakes
+        section: Guitar / Easy
+        quote: "There are no chords in Easy."
+    support: null
+    template: chord_size_max_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {chord_size: 1}}
+      - {kind: synthetic, expect: fail, context: {chord_size: 2}}
+
+  - id: pub.scan.fret.medium_no_orange
+    statement: "Medium 5-fret parts: no orange gems (scan-chart's check)."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [medium]
+    scope: onset
+    check: 'not has("O")'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: unclear
+    unclear_reason: "scan-chart forbids orange on Medium, but C3 lets the author choose where orange goes on Medium and its lane-consistency rule requires at least one orange gem when Expert uses orange (pub.gb.all.lane_consistency, pub.keys.all.lane_consistency). The two sources contradict; possibly a Guitar Hero vs Rock Band lineage difference. S4b measures it per lineage; Aaron decides."
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts difficultyForbiddenNote (fiveFret, medium)
+        quote: "if (typeCount(noteGroup, orangeType) > 0) {"
+    conflicts:
+      - with: pub.gb.all.lane_consistency
+        note: "C3: 'Where and when you use Orange and Blue gems in Easy and Medium is up to you.'"
+      - with: pub.keys.all.lane_consistency
+        note: "C3 keys: 'every color is permitted on every difficulty.'"
+    support: null
+    template: lane_use_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {lanes: [B]}}
+      - {kind: synthetic, expect: fail, context: {lanes: [O]}}
+
+  - id: pub.scan.fret.easy_no_orange_blue
+    statement: "Easy 5-fret parts: no orange or blue gems (scan-chart's check)."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [easy]
+    scope: onset
+    check: 'not (has("O") or has("B"))'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: unclear
+    unclear_reason: "Contradicts C3, which focuses Easy on green/red/yellow but requires every Expert lane to appear at least once on Easy and gives priorities for where to add orange and blue gems. Possibly a lineage difference; S4b measures per lineage; Aaron decides."
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts difficultyForbiddenNote (fiveFret, easy)
+        quote: "if (typeCount(noteGroup, orangeBlueTypes) > 0) {"
+    conflicts:
+      - with: pub.gb.all.lane_consistency
+        note: "C3 Easy tips: 'take care to find places to add orange and blue gems that are appropriate'."
+      - with: pub.keys.all.lane_consistency
+        note: "C3 keys: 'When we reduce to Easy, and chords are no longer allowed, all 5 colors must still be used.'"
+    support: null
+    template: lane_use_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {lanes: [Y]}}
+      - {kind: synthetic, expect: fail, context: {lanes: [B]}}
+
+  - id: pub.scan.fret.max_chord_four
+    statement: "5-fret parts: no five-note chords."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    check: 'count("G", "R", "Y", "B", "O") <= 4'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts invalidChord (fiveFret)
+        quote: "if (typeCount(noteGroup, fiveNoteChordTypes) === 5) {"
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "invalidChord: 'The use of this type of chord is strongly discouraged.',"
+    notes: "Playable (hold all five), so a warning here; R7's scan.py maps invalidChord to error."
+    support: null
+    template: chord_size_max_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {lanes: [G, R, Y, B]}}
+      - {kind: synthetic, expect: fail, context: {lanes: [G, R, Y, B, O]}}
+
+  # ---------------------------------------------------------------- guitar, bass, keys: sustains and overlaps
+  - id: pub.gb.all.sustain_gap_32nd
+    statement: "Guitar, bass and keys: at least a 1/32 note between the end of a sustain and the next note."
+    instrument: [guitar, bass, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "sustain_beats > 0 and has_next"
+    check: "gap_after_sustain_beats >= min_gap_beats"
+    params: {min_gap_beats: 0.125}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Basics / Sustained notes
+        quote: "There needs to be at least 1/32 note between the end of a sustain tail and the beginning of the next note. 1/16 note gap is standard."
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Expert
+        quote: "Always leave at least a 32nd note gap between the end of a duration and the next note, though a 16th note gap is standard (Figure 21)."
+      - ref: c3_keys
+        section: Overlaps and Sustains
+        quote: "Single notes with sustain tails should have at least a 1/32 note gap between the end of a sustain tail and the beginning of the next note. 1/16 note gap is standard (Figure 13)."
+    support: null
+    template: sustain_gap_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.25}}
+      - {kind: synthetic, expect: skip, context: {sustain_beats: 0, has_next: true}}
+      - {kind: synthetic, expect: fail, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.0625}}
+
+  - id: pub.gb.all.sustain_gap_16th
+    statement: "Guitar and bass: a 1/16 note between the end of a sustain and the next note."
+    instrument: [guitar, bass]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "sustain_beats > 0 and has_next"
+    check: "gap_after_sustain_beats >= min_gap_beats"
+    params: {min_gap_beats: 0.25}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "The C3 authoring page calls the 1/16 gap 'standard' with 1/32 as the minimum (pub.gb.all.sustain_gap_32nd); the C3 Common Authoring Mistakes page says 'at least a 16th note'. Whether 1/16 is required or only standard is open; S4b measures both."
+    lineage: rock_band
+    source:
+      - ref: c3_mistakes
+        section: Guitar / Expert
+        quote: "You need to leave at least a 16th note of empty space between sustains and a new note"
+      - ref: c3_gb
+        section: Basics / Sustained notes
+        quote: "1/16 note gap is standard."
+    support: null
+    template: sustain_gap_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.25}}
+      - {kind: synthetic, expect: fail, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.125}}
+
+  - id: pub.gb.all.no_overlap
+    statement: "Guitar and bass: every note or chord ends before the next one starts."
+    instrument: [guitar, bass]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: has_next
+    check: "not overlaps_next"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Basics / Sustained notes
+        quote: "Notes should not overlap. Any note that begins before the end of the previous note (or notes, in the case of chords) will not appear on the track."
+      - ref: c3_gb
+        section: Expert Tips and Tricks
+        quote: "Single notes and chords must end before the next note or chord begins (Figure 22)."
+    conflicts:
+      - with: fact.ch.extended_sustains
+        note: "Breaks gameplay in Rock Band (the next note disappears) but Clone Hero plays extended sustains, so a warning for Clone Hero output (SPEC 4.2.6). Guitar Hero lineage charts use extended sustains."
+    support: null
+    template: sustain_overlap
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_next: true, overlaps_next: false}}
+      - {kind: synthetic, expect: fail, context: {has_next: true, overlaps_next: true}}
+
+  - id: pub.gb.all.chord_same_length
+    statement: "Guitar and bass: the notes of a chord start and end together."
+    instrument: [guitar, bass]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "chord_size >= 2"
+    check: "chord_len_spread_beats <= max_spread_beats"
+    params: {max_spread_beats: 0.0}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Expert Tips and Tricks
+        quote: "The notes contained within a chord should begin and end at the same time."
+    notes: "Rock Band takes the shortest length anyway and Clone Hero supports disjoint chords (fact.ch.extended_sustains), so no gameplay effect: info."
+    support: null
+    template: sustain_overlap
+    examples:
+      - {kind: synthetic, expect: pass, context: {chord_size: 2, chord_len_spread_beats: 0.0}}
+      - {kind: synthetic, expect: skip, context: {chord_size: 1}}
+      - {kind: synthetic, expect: fail, context: {chord_size: 2, chord_len_spread_beats: 0.5}}
+
+  - id: pub.gb.all.min_note_length
+    statement: "Guitar, bass and keys .mid: no written note shorter than a 1/64 note."
+    instrument: [guitar, bass, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: 'source_format == "mid"'
+    check: "raw_len_beats >= min_len_beats"
+    params: {min_len_beats: 0.0625}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Basics / Sustained notes
+        quote: "On the other hand, no note should be shorter than 1/64."
+      - ref: c3_keys
+        section: Overlaps and Sustains
+        quote: "On the other hand, no note should be shorter than 1/64."
+    notes: "About written MIDI note lengths; .chart notes are length 0 by design, so .mid only. No gameplay effect."
+    support: null
+    examples:
+      - {kind: synthetic, expect: pass, context: {source_format: mid, raw_len_beats: 0.25}}
+      - {kind: synthetic, expect: skip, context: {source_format: chart}}
+      - {kind: synthetic, expect: fail, context: {source_format: mid, raw_len_beats: 0.01}}
+
+  - id: pub.gb.expert.sustain_min_length
+    statement: "Expert and Hard guitar, bass and keys: sustain only notes longer than a dotted 8th (songs over 100 BPM) or an 8th (songs under 100 BPM)."
+    instrument: [guitar, bass, keys]
+    difficulty: [expert, hard]
+    scope: onset
+    applies_when: "sustain_beats > 0"
+    check: "ioi_next_beats > (fast_min_beats if song_bpm > tempo_split_bpm else slow_min_beats)"
+    params: {fast_min_beats: 0.75, slow_min_beats: 0.5, tempo_split_bpm: 100}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: unclear
+    unclear_reason: "'Notes longer than a dotted 8th' can mean the musical length (onset to next onset, used here) or the written length of the tail (which the standard 1/16 gap makes shorter); exactly 100 BPM is not covered, and song tempo vs local tempo is not said. S4b measures both readings."
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Expert
+        quote: "Durations should only be authored for notes longer than a dotted 8th note for songs over 100bpm (Figure 19), and a regular 8th note for songs under 100bpm (Figure 20)."
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Hard
+        quote: "Sustain durations in Hard should be the same as Expert unless the slower scroll rate of the highway creates sustains that are too short visually."
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Expert Rules
+        quote: "Durations should only be authored for notes longer than a dotted 8th note for songs over 100bpm (Figure 17), and a regular 8th note for songs under 100bpm (figure 18)."
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Hard
+        quote: "Durations in Hard should be the same as Expert."
+    support: null
+    template: sustain_min_length_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {sustain_beats: 0.5, ioi_next_beats: 1.0, song_bpm: 140}}
+      - {kind: synthetic, expect: pass, context: {sustain_beats: 0.25, ioi_next_beats: 0.75, song_bpm: 90}}
+      - {kind: synthetic, expect: fail, context: {sustain_beats: 0.25, ioi_next_beats: 0.5, song_bpm: 140}}
+
+  - id: pub.gb.medium.sustain_gap_quarter
+    statement: "Medium guitar, bass and keys: try to leave a quarter note between the end of a sustain and the next note."
+    instrument: [guitar, bass, keys]
+    difficulty: [medium]
+    scope: onset
+    applies_when: "sustain_beats > 0 and has_next"
+    check: "gap_after_sustain_beats >= min_gap_beats"
+    params: {min_gap_beats: 1.0}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Medium
+        quote: "A good general rule is to try and leave a quarter note between the end of a note and the beginning of the next."
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Medium
+        quote: "A good general rule is to try and leave a quarter note between the end of a note and the beginning of the next."
+    notes: "Soft wording ('a good general rule is to try'), hence info. Read for sustained notes only: an unsustained note has no end to measure from."
+    support: null
+    template: sustain_gap_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 1.0}}
+      - {kind: synthetic, expect: fail, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.5}}
+
+  - id: pub.gb.easy.sustain_gap_quarter
+    statement: "Easy guitar and bass: at least a quarter note between the end of a sustain and the next note."
+    instrument: [guitar, bass]
+    difficulty: [easy]
+    scope: onset
+    applies_when: "sustain_beats > 0 and has_next"
+    check: "gap_after_sustain_beats >= min_gap_beats"
+    params: {min_gap_beats: 1.0}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Easy
+        quote: "Sustains should be pulled back by an additional 1/16th from their length on Medium, leaving at least a 1/4 note gap between the end of a sustain and the beginning of the next note."
+    support: null
+    template: sustain_gap_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 1.25}}
+      - {kind: synthetic, expect: fail, context: {sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.5}}
+
+  # ---------------------------------------------------------------- lane use across difficulties
+  - id: pub.gb.all.lane_consistency
+    statement: "Guitar and bass: every lane used on Expert is used at least once on each lower difficulty."
+    instrument: [guitar, bass]
+    difficulty: [hard, medium, easy]
+    scope: track
+    applies_when: has_expert
+    check: "subset(expert_lanes_used, lanes_used)"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Basics / Lane consistency
+        quote: "For each lane (color) that you use in Expert, you must use at least one gem of the same color in all the other difficulties."
+      - ref: c3_gb
+        section: Basics / Lane consistency
+        quote: "In other words, in Medium and Easy there should be at least one gem in each lane used in Expert level."
+    conflicts:
+      - with: pub.scan.fret.medium_no_orange
+        note: "scan-chart rejects any orange on Medium."
+      - with: pub.scan.fret.easy_no_orange_blue
+        note: "scan-chart rejects any orange or blue on Easy."
+    support: null
+    template: lane_use_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_expert: true, expert_lanes_used: [G, R, Y, B, O], lanes_used: [G, R, Y, B, O]}}
+      - {kind: synthetic, expect: fail, context: {has_expert: true, expert_lanes_used: [G, R, Y, B, O], lanes_used: [G, R, Y]}}
+
+  - id: pub.keys.all.lane_consistency
+    statement: "Keys: every lane used on Expert is used at least once on each lower difficulty."
+    instrument: [keys]
+    difficulty: [hard, medium, easy]
+    scope: track
+    applies_when: has_expert
+    check: "subset(expert_lanes_used, lanes_used)"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_keys
+        section: Basics / Lane Consistency
+        quote: "For each lane (color) that you use in Expert, you must use at least one gem of the same color in all the other difficulties. This is less challenging in 5-Lane Keys because the hand never shifts, therefore every color is permitted on every difficulty."
+    conflicts:
+      - with: pub.scan.fret.medium_no_orange
+        note: "scan-chart applies its 5-fret Medium check to keys too."
+      - with: pub.scan.fret.easy_no_orange_blue
+        note: "scan-chart applies its 5-fret Easy check to keys too."
+    support: null
+    template: lane_use_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_expert: true, expert_lanes_used: [G, R, Y], lanes_used: [G, R, Y]}}
+      - {kind: synthetic, expect: fail, context: {has_expert: true, expert_lanes_used: [G, R, Y, B, O], lanes_used: [G, R, Y, B]}}
+
+  # ---------------------------------------------------------------- guitar and bass: movement and spacing
+  - id: pub.gb.hard.quick_green_orange_jump
+    statement: "Hard guitar and bass: avoid quick jumps between single green and single orange notes."
+    instrument: [guitar, bass]
+    difficulty: [hard]
+    scope: onset
+    applies_when: 'has_prev and chord_size == 1 and prev_chord_size == 1 and ((has("G") and prev_has("O")) or (has("O") and prev_has("G")))'
+    check: "ioi_prev_beats > quick_ioi_beats"
+    params: {quick_ioi_beats: 0.5}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'Quick' is not defined; the only number is the example of 8th-note jumps at around 130 BPM, so the threshold (an 8th note here) and its tempo dependence are guesses."
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Hard
+        quote: "Try to avoid quick Green to Orange jumps (Figure 32). At a moderate tempo of around 130 bpm consider wrapping 8th note Green/Orange jumps to Blue gems."
+      - ref: c3_gb_review
+        section: Expert and Hard
+        quote: "there shouldn't be fast jumps from single green gems to single orange gems, as well."
+    support: null
+    template: fret_jump_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_prev: true, chord_size: 1, prev_chord_size: 1, lanes: [O], prev_lanes: [G], ioi_prev_beats: 1.0}}
+      - {kind: synthetic, expect: skip, context: {has_prev: true, chord_size: 1, prev_chord_size: 1, lanes: [B], prev_lanes: [G]}}
+      - {kind: synthetic, expect: fail, context: {has_prev: true, chord_size: 1, prev_chord_size: 1, lanes: [G], prev_lanes: [O], ioi_prev_beats: 0.5}}
+
+  - id: pub.gb.medium.quick_wide_jump
+    statement: "Medium guitar and bass: avoid quick jumps of three or four lanes (green-blue, green-orange, red-orange)."
+    instrument: [guitar, bass]
+    difficulty: [medium]
+    scope: onset
+    applies_when: 'has_prev and ((has("G") and (prev_has("B") or prev_has("O"))) or ((has("B") or has("O")) and prev_has("G")) or (has("R") and prev_has("O")) or (has("O") and prev_has("R")))'
+    check: "ioi_prev_beats > quick_ioi_beats"
+    params: {quick_ioi_beats: 1.0}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "The sentence is garbled ('Green to Blue or Orange, or Red or Orange jumps'); read here as G<->B, G<->O and R<->O. 'Quick' is not defined; a quarter note is a guess for Medium."
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Avoid quick 3 or 4 note jumps, such as Green to Blue or Orange, or Red or Orange jumps (Figure 39)."
+    support: null
+    template: fret_jump_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_prev: true, lanes: [B], prev_lanes: [G], ioi_prev_beats: 2.0}}
+      - {kind: synthetic, expect: fail, context: {has_prev: true, lanes: [O], prev_lanes: [R], ioi_prev_beats: 1.0}}
+
+  - id: pub.gb.medium.strong_quarter_beats
+    statement: "Medium guitar, bass and keys: notes only on strong quarter-note beats."
+    instrument: [guitar, bass, keys]
+    difficulty: [medium]
+    scope: onset
+    check: on_quarter
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'Try to' and 'strong' beats are not defined: read as 'on a quarter-note beat'; the Medium tips also keep syncopated notes ('it is better to leave more space between syncopated notes then to leave them out'), which this reading would flag."
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Try to only have playable notes on strong quarter note beats (Figure 38)."
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Try to only have playable notes on strong quarter note beats (Figure 24)."
+    support: null
+    template: grid_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {on_quarter: true}}
+      - {kind: synthetic, expect: fail, context: {on_quarter: false}}
+
+  - id: pub.gb.easy.half_note_spacing
+    statement: "Easy guitar, bass and keys: leave a half note between notes."
+    instrument: [guitar, bass, keys]
+    difficulty: [easy]
+    scope: onset
+    applies_when: has_prev
+    check: "ioi_prev_beats >= min_ioi_beats"
+    params: {min_ioi_beats: 2.0}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Easy
+        quote: "On easy, remove all remaining quarter notes when possible. It's good practice to leave half note spaces between strums for easy players."
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Easy
+        quote: "On easy, remove all remaining quarter notes when possible. It's good practice to leave half note spaces between notes for easy players (Figure 29)."
+    notes: "Soft ('when possible', 'good practice'), hence info. The Common Authoring Mistakes page also says 'Don't leave giant empty sections in your song, and you can author more gems if the section is very busy.'"
+    support: null
+    template: min_ioi_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_prev: true, ioi_prev_beats: 2.0}}
+      - {kind: synthetic, expect: fail, context: {has_prev: true, ioi_prev_beats: 1.0}}
+
+  - id: pub.gb.hard.thin_fast_eighths
+    statement: "Hard guitar, bass and keys over 160 BPM: no continuous 8th notes (drop every fourth note per half measure)."
+    instrument: [guitar, bass, keys]
+    difficulty: [hard]
+    scope: onset
+    applies_when: "song_bpm > fast_bpm"
+    check: "eighth_run <= max_eighth_run"
+    params: {fast_bpm: 160, max_eighth_run: 3}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'Removing every fourth note per half measure' is read as 'no run of more than three 8th-spaced notes'; time signatures other than 4/4 and song vs local tempo are not covered."
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Hard Tips and Tricks
+        quote: "If the song is fast (over 160 bpm), the player shouldn’t be expected to play continuous 8th notes. Thin the chart out by removing every fourth note per half measure."
+      - ref: c3_mistakes
+        section: Guitar / Hard
+        quote: "If the song is fast (over 160 bpm), the player shouldn’t be expected to play continuous 8th notes. Thin the chart out by removing every fourth note per half measure."
+      - ref: c3_keys
+        section: Hard Tips and Tricks
+        quote: "If the song is fast (over 160 bpm), the player shouldn’t be expected to play continuous 8th notes. Thin the chart out by removing every fourth note per half measure (Figure 20)."
+    support: null
+    template: note_runs_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {song_bpm: 180, eighth_run: 3}}
+      - {kind: synthetic, expect: skip, context: {song_bpm: 120}}
+      - {kind: synthetic, expect: fail, context: {song_bpm: 180, eighth_run: 6}}
+
+  - id: pub.gb.all.quantized
+    statement: "Guitar, bass and keys: notes are quantized (16th grid, sometimes 32nd or triplets)."
+    instrument: [guitar, bass, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    check: 'grid != "other"'
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "The Expert section allows '32nd or even 64th notes' and the Hard tips mention 16th-note triplets; whether S3's grid classes (4th/8th/16th/32nd/triplet/other) put those in 'other' is not checked, so this may flag legitimate notes."
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Basics / Author Intention Over Sloppiness
+        quote: "All authoring should be quantized, usually to 16th notes (in some cases 32nd notes or triplets)."
+      - ref: c3_keys
+        section: Basics / Author Intention Over Sloppiness
+        quote: "All authoring should be quantized, usually to 16th notes (in some cases 32nd notes or triplets)."
+    support: null
+    template: grid_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {grid: 16th}}
+      - {kind: synthetic, expect: fail, context: {grid: other}}
+
+  # ---------------------------------------------------------------- guitar and bass: HOPOs
+  - id: pub.gb.medium_easy.no_forced_hopo
+    statement: "Medium and Easy guitar and bass: no forced HOPOs."
+    instrument: [guitar, bass]
+    difficulty: [medium, easy]
+    scope: onset
+    check: "not forced_hopo"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Hammer-ons and Pull-offs
+        quote: "Hopos should not be forced on Medium or Easy."
+    support: null
+    template: hopo_use_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {forced_hopo: false}}
+      - {kind: synthetic, expect: fail, context: {forced_hopo: true}}
+
+  - id: pub.gb.all.repeat_gem_strummed
+    statement: "Guitar and bass: a note or chord that repeats the previous one is not a HOPO."
+    instrument: [guitar, bass]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "has_prev and subset(lanes, prev_lanes) and subset(prev_lanes, lanes)"
+    check: 'kind != "hopo"'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb_review
+        section: Expert and Hard
+        quote: "Another issue with forced hopos is when a forced hopo exists after the same colored gem."
+      - ref: c3_gb_review
+        section: Expert and Hard
+        quote: "Because of this, repeating gems should always be strummed."
+    notes: "Natural HOPOs never repeat a lane (fact.ch.hopo_threshold_mid), so this only fires on forced ones. Taps on a repeated gem are Clone Hero-only and not covered by the source."
+    support: null
+    template: hopo_use_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_prev: true, lanes: [R], prev_lanes: [R], kind: strum}}
+      - {kind: synthetic, expect: skip, context: {has_prev: true, lanes: [Y], prev_lanes: [R]}}
+      - {kind: synthetic, expect: fail, context: {has_prev: true, lanes: [O], prev_lanes: [O], kind: hopo}}
+
+  - id: pub.gb.hard.no_chord_to_chord_hopo
+    statement: "Hard guitar and bass: no chord-to-chord HOPOs (reduce to single note to chord)."
+    instrument: [guitar, bass]
+    difficulty: [hard]
+    scope: onset
+    applies_when: "has_prev and chord_size >= 2 and prev_chord_size >= 2"
+    check: 'kind != "hopo"'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Hard
+        quote: "Chord to chord hopos are reduced to single note to chord hopos (Figures 29 and 30)."
+    support: null
+    template: hopo_use_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_prev: true, chord_size: 2, prev_chord_size: 2, kind: strum}}
+      - {kind: synthetic, expect: fail, context: {has_prev: true, chord_size: 2, prev_chord_size: 2, kind: hopo}}
+
+  # ---------------------------------------------------------------- keys
+  - id: pub.keys.medium.max_chord_two
+    statement: "Medium keys: no chords of three or more notes."
+    instrument: [keys]
+    difficulty: [medium]
+    scope: onset
+    check: "chord_size <= 2"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Medium
+        quote: "3 note chords are not permitted on Medium (Figure 25)."
+    support: null
+    template: chord_size_max_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {chord_size: 2}}
+      - {kind: synthetic, expect: fail, context: {chord_size: 3}}
+
+  - id: pub.keys.easy.no_chords
+    statement: "Easy keys: single notes only."
+    instrument: [keys]
+    difficulty: [easy]
+    scope: onset
+    check: "chord_size <= 1"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Easy
+        quote: "There are no chords in easy."
+    support: null
+    template: chord_size_max_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {chord_size: 1}}
+      - {kind: synthetic, expect: fail, context: {chord_size: 2}}
+
+  - id: pub.keys.hard.no_green_orange_chord
+    statement: "Hard keys: no chord holding both green and orange (scan-chart's 5-fret check)."
+    instrument: [keys]
+    difficulty: [hard]
+    scope: onset
+    check: 'not (has("G") and has("O"))'
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: unclear
+    unclear_reason: "scan-chart applies its 5-fret Hard check to keys, but C3's keys page restricts Hard keys only by thinning ('Three note chords are permitted in Hard') and lists green/orange chords as a keys chord type. Sources disagree; Aaron decides."
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts difficultyForbiddenNote (fiveFret, hard)
+        quote: "if (typeCount(noteGroup, greenOrangeChordTypes) === 2) {"
+    conflicts:
+      - with: c3_keys
+        note: "C3 keys Hard: 'Three note chords are permitted in Hard.'"
+    support: null
+    template: chord_shape_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {lanes: [G, B]}}
+      - {kind: synthetic, expect: fail, context: {lanes: [G, R, O]}}
+
+  - id: pub.keys.all.max_three_held
+    statement: "Keys: no more than three notes sounding at once."
+    instrument: [keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    check: "held_gems <= max_held"
+    params: {max_held: 3}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_keys
+        section: Basics / Overlaps and Sustains
+        quote: "For 5 lane authoring, however, you should not overlap more than 3 notes at a time."
+        reading: "Counts the onset's own gems plus earlier sustains still held."
+    support: null
+    template: sustain_overlap
+    examples:
+      - {kind: synthetic, expect: pass, context: {held_gems: 3}}
+      - {kind: synthetic, expect: fail, context: {held_gems: 4}}
+
+  - id: pub.keys.all.sustained_chord_gap
+    statement: "Keys: at least an 8th note after a sustained chord before the next note."
+    instrument: [keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "chord_size >= 2 and sustain_beats > 0 and has_next"
+    check: "gap_after_sustain_beats >= min_gap_beats"
+    params: {min_gap_beats: 0.5}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Expert Rules
+        quote: "Leave at least an 8th note gap after any chord with a sustain tail."
+      - ref: c3_keys
+        section: Basics / Overlaps and Sustains
+        quote: "Because of this, chords generally should have an 8th note gap between the end of the sustain and the beginning of the next note (Figure 14)."
+    support: null
+    template: sustain_gap_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {chord_size: 2, sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.5}}
+      - {kind: synthetic, expect: fail, context: {chord_size: 3, sustain_beats: 1.0, has_next: true, gap_after_sustain_beats: 0.25}}
+
+  - id: pub.keys.medium.chord_spacing
+    statement: "Medium keys: a quarter note of space between chords."
+    instrument: [keys]
+    difficulty: [medium]
+    scope: onset
+    applies_when: "has_prev and chord_size >= 2 and prev_chord_size >= 2"
+    check: "ioi_prev_beats >= min_ioi_beats"
+    params: {min_ioi_beats: 1.0}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'Space in between them' may mean onset to onset (used here) or end of one chord to start of the next; whether a single note between two chords resets it is not said."
+    lineage: rock_band
+    source:
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Chords should have a 1/4 note of space in between them"
+    support: null
+    template: min_ioi_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_prev: true, chord_size: 2, prev_chord_size: 2, ioi_prev_beats: 1.0}}
+      - {kind: synthetic, expect: fail, context: {has_prev: true, chord_size: 2, prev_chord_size: 2, ioi_prev_beats: 0.5}}
+
+  - id: pub.keys.medium.short_sustain_removed
+    statement: "Medium keys: a sustain shorter than a quarter note becomes a plain (16th) note."
+    instrument: [keys]
+    difficulty: [medium]
+    scope: onset
+    applies_when: "sustain_beats > 0"
+    check: "sustain_beats >= min_sustain_beats"
+    params: {min_sustain_beats: 1.0}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'Less than a 1/4 note in length' may be the written tail or the musical note; in Clone Hero .mid a 16th note is under the sustain cutoff (fact.ch.sustain_cutoff_mid), so the reading changes what counts."
+    lineage: rock_band
+    source:
+      - ref: c3_keys
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Sustained notes that are less than a 1/4 note in length should be made into a single 16th note"
+    support: null
+    template: sustain_min_length_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {sustain_beats: 1.5}}
+      - {kind: synthetic, expect: fail, context: {sustain_beats: 0.5}}
+
+  # ---------------------------------------------------------------- drums
+  - id: pub.drums.all.max_two_hands
+    statement: "Drums: at most two hand gems (non-kick) at one time."
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    check: "hands <= max_hands"
+    params: {max_hands: 2}
+    threshold: {max_violations: 0}
+    severity: error
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts invalidChord (drums)
+        quote: "if (typeCount(noteGroup, nonKickDrumNoteTypes) >= 3) {"
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "invalidChord: 'The use of this type of chord is strongly discouraged.',"
+    notes: "C3 states the two-gem limit only for Medium (pub.drums.medium.max_two_gems) and Easy; for Expert and Hard the source is scan-chart. Three hand gems cannot be hit with two sticks, hence error (R7's scan.py also maps invalidChord to error). STRUM claims the same cap (strum.pp_hand_cap)."
+    support: null
+    template: drum_hands_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {hands: 2}}
+      - {kind: synthetic, expect: fail, context: {hands: 3}}
+
+  - id: pub.drums.medium.max_two_gems
+    statement: "Medium drums: at most two gems at once, kick included (no three-limb hits)."
+    instrument: [drums]
+    difficulty: [medium]
+    scope: onset
+    check: "hands + (1 if kick else 0) <= max_gems"
+    params: {max_gems: 2}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_mistakes
+        section: Drums / Medium
+        quote: "Three gems cannot be placed together to be hit together; two will do."
+      - ref: c3_drums
+        section: Medium
+        quote: "No 3-limb hits (ie. Simultaneous kick, snare, and crash all at the same time)."
+      - ref: c3_drum_review
+        section: Checklist
+        quote: "Are there any times where you need to use all three limbs on medium? There should not be."
+    support: null
+    template: drum_hands_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {hands: 1, kick: true}}
+      - {kind: synthetic, expect: fail, context: {hands: 2, kick: true}}
+
+  - id: pub.drums.easy.no_kick_with_hands
+    statement: "Easy drums: nothing paired with a kick."
+    instrument: [drums]
+    difficulty: [easy]
+    scope: onset
+    check: "not (kick and hands >= 1)"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_drums
+        section: Easy
+        quote: "No gems should be paired with a kick."
+      - ref: c3_mistakes
+        section: Drums / Easy
+        quote: "Nothing can ever ever ever be paired with the kick drum. EVER."
+      - ref: c3_drum_review
+        section: Easy
+        quote: "For the easy difficulty, there can’t be any hand gems paired with kicks."
+      - ref: scan_chart
+        section: chart-scanner.ts difficultyForbiddenNote (drums, easy)
+        quote: "if (typeCount(noteGroup, nonKickDrumNoteTypes) === 2 && typeCount(noteGroup, kickDrumNoteTypes) > 0) {"
+        reading: "scan-chart is weaker (only two hand gems plus a kick); C3 forbids any pairing."
+    support: null
+    template: drum_kick_pairing_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {kick: true, hands: 0}}
+      - {kind: synthetic, expect: pass, context: {kick: false, hands: 2}}
+      - {kind: synthetic, expect: fail, context: {kick: true, hands: 1}}
+
+  - id: pub.drums.medium.no_offbeat_kick
+    statement: "Medium drums: no kicks on off-beats."
+    instrument: [drums]
+    difficulty: [medium]
+    scope: onset
+    applies_when: kick
+    check: on_quarter
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'Off-beats' is read as any position off the quarter-note grid; the Drum Authoring page makes quarter-note kicks a suggestion above 100-110 BPM ('consider only authoring kick gems on quarter notes'), which implies 8th-note kicks are fine at slower tempos."
+    lineage: rock_band
+    source:
+      - ref: c3_mistakes
+        section: Drums / Medium
+        quote: "No kick drums may be placed on the off-beats."
+      - ref: c3_drums
+        section: Medium
+        quote: "For songs above the 100-110bpm range, consider only authoring kick gems on quarter notes."
+    support: null
+    template: drum_kick_grid_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {kick: true, on_quarter: true}}
+      - {kind: synthetic, expect: skip, context: {kick: false}}
+      - {kind: synthetic, expect: fail, context: {kick: true, on_quarter: false}}
+
+  - id: pub.drums.medium.no_kick_snare_between_timekeeping
+    statement: "Medium drums: no kicks or snares between the right hand's time-keeping (hi-hat/ride) gems."
+    instrument: [drums]
+    difficulty: [medium]
+    scope: onset
+    applies_when: '(kick or has("R")) and not has_cymbal'
+    check: "not between_timekeeping"
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "Needs a time-keeping detector: which cymbal gems are the hi-hat/ride pattern (lanes alone do not separate hats, ride and crashes). `between_timekeeping` is a heuristic S4b must define and test."
+    lineage: rock_band
+    source:
+      - ref: c3_drums
+        section: Medium
+        quote: "No kicks or snares in between hihat/ride (ie, right hand time keeping) gems."
+      - ref: c3_drum_review
+        section: Checklist
+        quote: "Are there any kicks or snares in between time-keeping notes on medium? There should not be."
+    support: null
+    template: drum_limb_independence
+    examples:
+      - {kind: synthetic, expect: pass, context: {kick: true, lanes: [K], has_cymbal: false, between_timekeeping: false}}
+      - {kind: synthetic, expect: fail, context: {kick: false, lanes: [R], has_cymbal: false, between_timekeeping: true}}
+
+  - id: pub.drums.medium.quarter_timekeeping_fast
+    statement: "Medium drums at 140 BPM or faster: right-hand time-keeping in quarter notes, not 8ths."
+    instrument: [drums]
+    difficulty: [medium]
+    scope: onset
+    applies_when: "song_bpm >= fast_bpm and has_cymbal"
+    check: "cymbal_eighth_run <= max_cymbal_eighth_run"
+    params: {fast_bpm: 140, max_cymbal_eighth_run: 2}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "The passage says both '140bpm or faster' and 'faster than that'; 'keep time with 8th notes' is read as a run of more than two 8th-spaced cymbal onsets; crashes and time-keeping cymbals are not separated."
+    lineage: rock_band
+    source:
+      - ref: c3_drums
+        section: Medium
+        quote: "The player’s right hand shouldn’t be expected to keep time with 8th notes if the song is 140bpm or faster. For songs faster than that, reduce right hand time keeping to quarter notes."
+    support: null
+    template: note_runs_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {song_bpm: 150, has_cymbal: true, cymbal_eighth_run: 1}}
+      - {kind: synthetic, expect: skip, context: {song_bpm: 120, has_cymbal: true}}
+      - {kind: synthetic, expect: fail, context: {song_bpm: 150, has_cymbal: true, cymbal_eighth_run: 4}}
+
+  - id: pub.drums.medium_easy.one_kick_per_measure_fast
+    statement: "Medium and Easy drums at 170 BPM or above: one kick per measure."
+    instrument: [drums]
+    difficulty: [medium, easy]
+    scope: onset
+    applies_when: "song_bpm >= fast_bpm and kick"
+    check: "kicks_in_measure <= max_kicks"
+    params: {fast_bpm: 170, max_kicks: 1}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'One kick gem per measure is enough' grants a minimum, not a maximum; the Easy list also allows 'an extra kick drum per measure' when the beat is too sparse."
+    lineage: rock_band
+    source:
+      - ref: c3_drums
+        section: Medium
+        quote: "If the song is at 170bpm or above, one kick gem per measure is enough."
+      - ref: c3_drums
+        section: Easy
+        quote: "If the song is at 170bpm or above, one kick gem per measure is enough."
+    support: null
+    template: drum_kick_rate_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {song_bpm: 180, kick: true, kicks_in_measure: 1}}
+      - {kind: synthetic, expect: fail, context: {song_bpm: 180, kick: true, kicks_in_measure: 3}}
+
+  - id: pub.drums.lower.no_double_kick
+    statement: "Hard, Medium and Easy drums: no 2x (Expert+) kick gems."
+    instrument: [drums]
+    difficulty: [hard, medium, easy]
+    scope: onset
+    check: "not double_kick"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts difficultyForbiddenNote (drums)
+        quote: "if (note.flags & noteFlags.doubleKick) {"
+        reading: "Inside `if (track.difficulty !== 'expert')`."
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "difficultyForbiddenNote: \"This is a note that isn't allowed on the track's difficulty.\","
+    notes: "R7's scan.py maps difficultyForbiddenNote to error; the kick is still playable, so a warning here."
+    support: null
+    template: drum_kick_rate_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {double_kick: false}}
+      - {kind: synthetic, expect: fail, context: {double_kick: true}}
+
+  - id: pub.drums.all.fill_not_over_roll
+    statement: "Drums: no fill over a roll lane."
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: phrase
+    applies_when: 'kind == "fill"'
+    check: "not overlaps_roll"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_drums
+        section: Pro Drums / Drum roll rules
+        quote: "Don’t author a fill over a drum roll."
+    support: null
+    template: drum_fill_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: fill, overlaps_roll: false}}
+      - {kind: synthetic, expect: fail, context: {kind: fill, overlaps_roll: true}}
+
+  - id: pub.drums.all.fill_not_in_solo
+    statement: "Drums: no fill inside a drum solo section."
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: phrase
+    applies_when: 'kind == "fill"'
+    check: "not in_drum_solo"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_drums
+        section: Drum Fills
+        quote: "Drum Fills cannot occur in Drum Solo Sections."
+      - ref: c3_mistakes
+        section: Drums / Expert
+        quote: "nor can Drum Fills be placed inside drum solo sections."
+    support: null
+    template: drum_fill_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: fill, in_drum_solo: false}}
+      - {kind: synthetic, expect: fail, context: {kind: fill, in_drum_solo: true}}
+
+  - id: pub.drums.all.sp_not_touching_fill
+    statement: "Drums: a star power phrase neither overlaps nor touches a fill."
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: phrase
+    applies_when: 'kind == "star_power"'
+    check: "not touches_fill"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_od
+        section: Basic concepts and rules / Drum Fills and Unison / Overdrive Phrases
+        quote: "Do not place an Overdrive phrase so that it is touching a drum fill."
+      - ref: c3_mistakes
+        section: Drums / Expert
+        quote: "Remember that overdrive phrases in drums and drum fills can’t overlap"
+    notes: "The cause given is a Rock Band bug (no energy for the phrase); Clone Hero behaviour not documented, so a warning."
+    support: null
+    template: star_power_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: star_power, touches_fill: false}}
+      - {kind: synthetic, expect: fail, context: {kind: star_power, touches_fill: true}}
+
+  - id: pub.drums.all.fill_ends_on_note
+    statement: "Drums: a fill ends exactly where the final (activation) hit is."
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: phrase
+    applies_when: 'kind == "fill"'
+    check: fill_end_on_onset
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "Read as 'the fill end tick is an onset tick'. How Clone Hero picks the activation note (CH .mid drums doc: 'the notes at the end can be replaced with a specific activation note') and whether a near miss matters are not documented."
+    lineage: rock_band
+    source:
+      - ref: c3_drums
+        section: Drum Fills
+        quote: "When authoring the drum fill, the drum fill should end right at the moment where the final hit is expected to be."
+    support: null
+    template: drum_fill_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: fill, fill_end_on_onset: true}}
+      - {kind: synthetic, expect: fail, context: {kind: fill, fill_end_on_onset: false}}
+
+  - id: pub.drums.all.solo_max_four_sp
+    statement: "Drums: at most four star power phrases inside a solo section."
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: phrase
+    applies_when: 'kind == "solo"'
+    check: "n_sp_in <= max_sp"
+    params: {max_sp: 4}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_od
+        section: Basic concepts and rules / Drum Solos and Overdrive Phrases
+        quote: "Because there are no Drum Fills in Drum Solo sections, there should never be more than 4 Overdrive Phrases in a Solo Section, regardless of how long the section is."
+    notes: "The same passage lowers the limit to 2 when a unison phrase comes right before the solo; unisons are cross-instrument and not modelled here."
+    support: null
+    template: star_power_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: solo, n_sp_in: 2}}
+      - {kind: synthetic, expect: fail, context: {kind: solo, n_sp_in: 5}}
+
+  - id: pub.drums.track.has_fills
+    statement: "Drums with star power, over 50 notes and over 60 s: fills (activation lanes) are charted."
+    instrument: [drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: track
+    applies_when: "n_sp_phrases > 0 and n_onsets > 50 and span_s > 60"
+    check: "n_fills > 0"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: all
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "noDrumActivationLanes: 'This drums track has no activation lanes.',"
+      - ref: c3_mistakes
+        section: Drums / Expert
+        quote: "Once Overdrive sections has been authored, Drum Fills must then be authored as well."
+    notes: "Conditions (star power present, more than 50 note groups, more than 60 s) are scan-chart's."
+    support: null
+    template: drum_fill_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {n_sp_phrases: 5, n_onsets: 400, span_s: 200, n_fills: 12}}
+      - {kind: synthetic, expect: skip, context: {n_sp_phrases: 0}}
+      - {kind: synthetic, expect: fail, context: {n_sp_phrases: 5, n_onsets: 400, span_s: 200, n_fills: 0}}
+
+  # ---------------------------------------------------------------- star power and solos (all parts)
+  - id: pub.sp.all.not_empty
+    statement: "A star power phrase contains at least one note."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums, vocals]
+    difficulty: [expert, hard, medium, easy, none]
+    scope: phrase
+    applies_when: 'kind == "star_power"'
+    check: "n_notes_in > 0"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "emptyStarPower: 'This star power phrase contains no notes.',"
+    support: null
+    template: star_power_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: star_power, n_notes_in: 6}}
+      - {kind: synthetic, expect: fail, context: {kind: star_power, n_notes_in: 0}}
+
+  - id: pub.sp.all.no_overlap
+    statement: "Star power phrases on one track do not overlap each other."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums, vocals]
+    difficulty: [expert, hard, medium, easy, none]
+    scope: phrase
+    applies_when: 'kind == "star_power"'
+    check: "not overlaps_same_kind"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_od
+        section: Basic concepts and rules / Authoring Overdrive / Unison Phrases
+        quote: "Overdrive Phrases should not overlap one another except in the case of a Unison Phrase."
+      - ref: c3_od
+        section: Authoring Overdrive Phrases
+        quote: "Be sure that none of the Overdrive Phrases overlap each other."
+    notes: "A unison phrase is the same phrase on several instruments, so on one track overlaps are never allowed."
+    support: null
+    template: star_power_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: star_power, overlaps_same_kind: false}}
+      - {kind: synthetic, expect: fail, context: {kind: star_power, overlaps_same_kind: true}}
+
+  - id: pub.sp.all.not_near_end
+    statement: "No star power phrase in roughly the last 8 measures."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums, vocals]
+    difficulty: [expert, hard, medium, easy, none]
+    scope: phrase
+    applies_when: 'kind == "star_power"'
+    check: "measures_to_end > min_measures"
+    params: {min_measures: 8}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "'Roughly' the last 8 measures: the cut-off is approximate, and whether 'end of the song' is the last note or the [end] event is not said."
+    lineage: rock_band
+    source:
+      - ref: c3_od
+        section: Basic concepts and rules / Frequency of Overdrive / Unison Phrases (for Instruments)
+        quote: "Unison Phrases should not occur, for, roughly, the last 12 measures of the song. Overdrive Phrases should not occur for, roughly, the last 8 measures of the song."
+    support: null
+    template: star_power_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: star_power, measures_to_end: 20}}
+      - {kind: synthetic, expect: fail, context: {kind: star_power, measures_to_end: 4}}
+
+  - id: pub.solo.all.not_empty
+    statement: "A solo section contains at least one note."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: phrase
+    applies_when: 'kind == "solo"'
+    check: "n_notes_in > 0"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "emptySoloSection: 'This solo section contains no notes.',"
+    support: null
+    template: solo_markers
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: solo, n_notes_in: 30}}
+      - {kind: synthetic, expect: fail, context: {kind: solo, n_notes_in: 0}}
+
+  - id: pub.sp.track.has_star_power
+    statement: "A non-drum track with over 50 notes spanning over 60 s has star power."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, vocals]
+    difficulty: [expert, hard, medium, easy, none]
+    scope: track
+    applies_when: "n_onsets > 50 and span_s > 60"
+    check: "n_sp_phrases > 0"
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "noStarPower: 'This track has no star power.',"
+    notes: "Conditions (more than 50 note groups, more than 60 s, drums excluded) are scan-chart's."
+    support: null
+    template: star_power_placement
+    examples:
+      - {kind: synthetic, expect: pass, context: {n_onsets: 300, span_s: 180, n_sp_phrases: 6}}
+      - {kind: synthetic, expect: fail, context: {n_onsets: 300, span_s: 180, n_sp_phrases: 0}}
+
+  # ---------------------------------------------------------------- tracks and difficulties (all parts)
+  - id: pub.scan.track.difficulty_reduced
+    statement: "A lower difficulty with over 20 notes is not identical to Expert."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [hard, medium, easy]
+    scope: track
+    applies_when: "has_expert and n_onsets > 20"
+    check: "not identical_to_expert"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "difficultyNotReduced: 'The notes of this difficulty are identical to the notes of the expert chart.',"
+    support: null
+    template: reduction_by_step
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_expert: true, n_onsets: 300, identical_to_expert: false}}
+      - {kind: synthetic, expect: fail, context: {has_expert: true, n_onsets: 300, identical_to_expert: true}}
+
+  - id: pub.scan.track.has_expert
+    statement: "A part charted on Easy, Medium or Hard also has Expert."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [hard, medium, easy]
+    scope: track
+    check: has_expert
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "noExpert: 'This instrument has Easy, Medium, or Hard charted but not Expert.',"
+    support: null
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_expert: true}}
+      - {kind: synthetic, expect: fail, context: {has_expert: false}}
+
+  - id: pub.scan.all.broken_note
+    statement: "No two onsets 15 ms or less apart (except an open next to a fretted note)."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys, drums]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "has_prev and not prev_open_mismatch"
+    check: "ioi_prev_ms > max_broken_ms"
+    params: {max_broken_ms: 15}
+    threshold: {max_violations: 0}
+    severity: error
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts brokenNote
+        quote: "if (distance > 0 && distance <= 15) {"
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "brokenNote: 'This note is so close to the previous note that this was likely a charting mistake.',"
+    notes: "Two separate hits 15 ms apart cannot be played as two, hence error (R7 maps brokenNote to error too). Drum contexts set prev_open_mismatch false."
+    support: null
+    template: min_ioi_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_prev: true, prev_open_mismatch: false, ioi_prev_ms: 60}}
+      - {kind: synthetic, expect: skip, context: {has_prev: true, prev_open_mismatch: true}}
+      - {kind: synthetic, expect: fail, context: {has_prev: true, prev_open_mismatch: false, ioi_prev_ms: 10}}
+
+  - id: pub.scan.fret.bad_sustain_gap
+    statement: "5-fret parts: no note starts within 40 ms after a (non-open) sustain ends."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    check: "ms_since_sustain_end >= min_gap_ms"
+    params: {min_gap_ms: 40}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts constants
+        quote: "const MIN_SUSTAIN_GAP_MS = 40"
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "badSustainGap: 'This note is not far enough ahead of the previous sustain.',"
+    notes: "A fixed 40 ms, where C3 uses a tempo-relative 1/32 note (pub.gb.all.sustain_gap_32nd); they agree near 190 BPM only."
+    support: null
+    template: sustain_gap_by_difficulty
+    examples:
+      - {kind: synthetic, expect: pass, context: {ms_since_sustain_end: .inf}}
+      - {kind: synthetic, expect: pass, context: {ms_since_sustain_end: 62.5}}
+      - {kind: synthetic, expect: fail, context: {ms_since_sustain_end: 0}}
+
+  - id: pub.scan.fret.baby_sustain
+    statement: "5-fret parts: a sustain is at least 100 ms long."
+    instrument: [guitar, bass, rhythm, guitar_coop, keys]
+    difficulty: [expert, hard, medium, easy]
+    scope: onset
+    applies_when: "sustain_ms > 0 and not next_open_hopo_or_tap"
+    check: "sustain_ms >= min_sustain_ms"
+    params: {min_sustain_ms: 100}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts constants
+        quote: "const MIN_SUSTAIN_MS = 100"
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "babySustain: 'The sustain on this note is too short.',"
+    notes: "scan-chart tests every gem; this uses the onset's longest sustain. In .mid the 1/3-beat cutoff removes most tails under 100 ms below 200 BPM, so it bites mostly on .chart. C3's 'reasonable to whammy' test (Common Authoring Mistakes) is the same idea without a number."
+    support: null
+    template: sustain_min_length_by_tempo
+    examples:
+      - {kind: synthetic, expect: pass, context: {sustain_ms: 400, next_open_hopo_or_tap: false}}
+      - {kind: synthetic, expect: skip, context: {sustain_ms: 0}}
+      - {kind: synthetic, expect: fail, context: {sustain_ms: 50, next_open_hopo_or_tap: false}}
+
+  # ---------------------------------------------------------------- song level
+  - id: pub.song.end_event
+    statement: "One [end] event, not before the last note."
+    instrument: [song]
+    difficulty: [none]
+    scope: song
+    check: "n_end_events <= 1 and not end_before_last_note"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: all
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "badEndEvent: 'This end event is in an invalid location and will be ignored by most games.',"
+      - ref: c3_mistakes
+        section: Venue/Events
+        quote: "Make sure that nothing exists after the tracks [end] event."
+    support: null
+    examples:
+      - {kind: synthetic, expect: pass, context: {n_end_events: 1, end_before_last_note: false}}
+      - {kind: synthetic, expect: fail, context: {n_end_events: 1, end_before_last_note: true}}
+      - {kind: synthetic, expect: fail, context: {n_end_events: 2, end_before_last_note: false}}
+
+  - id: pub.song.leading_silence
+    statement: "The first note comes after a lead-in of silence."
+    instrument: [song]
+    difficulty: [none]
+    scope: song
+    check: "first_note_s >= min_first_note_s"
+    params: {min_first_note_s: 1.0}
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: unclear
+    unclear_reason: "Three numbers: scan-chart's code uses 1000 ms (used here), its own description says 2000 ms, and Rock Band's Magma refuses gems before 2.5 s. Which one Clone Hero output should meet is open."
+    lineage: all
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts constants
+        quote: "const LEADING_SILENCE_THRESHOLD_MS = 1000"
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "smallLeadingSilence: 'This track has a note that is less than 2000ms after the start of the track.',"
+      - ref: c3_magma
+        section: Early Notes
+        quote: "gems cannot appear before 2.50 seconds into the song"
+    support: null
+    examples:
+      - {kind: synthetic, expect: pass, context: {first_note_s: 3.2}}
+      - {kind: synthetic, expect: fail, context: {first_note_s: 0.4}}
+
+  - id: pub.song.time_signature_aligned
+    statement: "Every time signature event sits on a measure start."
+    instrument: [song]
+    difficulty: [none]
+    scope: song
+    check: "misaligned_time_signatures == 0"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "This chart has a time signature marker that doesn't appear at the start of a measure. This can't be interpreted correctly in Clone Hero."
+    support: null
+    examples:
+      - {kind: synthetic, expect: pass, context: {misaligned_time_signatures: 0}}
+      - {kind: synthetic, expect: fail, context: {misaligned_time_signatures: 1}}
+
+  - id: pub.song.tempo_mapped
+    statement: "The chart is tempo-mapped (not a lone 120 BPM, 4/4 default)."
+    instrument: [song]
+    difficulty: [none]
+    scope: song
+    check: "not default_tempo_only"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "This chart has only one 120 BPM marker and only one 4/4 time signature. This usually means the chart "
+    notes: "scan-chart adds that a song really at a constant 120 BPM may ignore it."
+    support: null
+    examples:
+      - {kind: synthetic, expect: pass, context: {default_tempo_only: false}}
+      - {kind: synthetic, expect: fail, context: {default_tempo_only: true}}
+
+  - id: pub.song.has_sections
+    statement: "The chart has section events."
+    instrument: [song]
+    difficulty: [none]
+    scope: song
+    check: "n_sections > 0"
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: clone_hero
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts chartIssueDescriptions
+        quote: "noSections: 'This chart has no sections.',"
+    support: null
+    template: sections
+    examples:
+      - {kind: synthetic, expect: pass, context: {n_sections: 12}}
+      - {kind: synthetic, expect: fail, context: {n_sections: 0}}
+
+  # ---------------------------------------------------------------- vocals (generated and measured, never gated)
+  - id: pub.vocals.phrase_min_quarter
+    statement: "A vocal phrase marker is at least a quarter note long."
+    instrument: [vocals, harm1, harm2]
+    difficulty: [none]
+    scope: phrase
+    applies_when: 'kind == "vocal_phrase"'
+    check: "len_beats >= min_beats"
+    params: {min_beats: 1.0}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_vocals
+        section: Phrasing
+        quote: "The minimum length for a phrase marker is a quarter-note; phrase markers shorter than a quarter-note will cause the MIDI compiler to return a \"Vocal Phrase Overlap\" error."
+      - ref: c3_magma
+        section: Midi Compiler / PART VOCALS
+        quote: "A vocals phrase near that timestamp is too short. Make the phrase longer."
+    support: null
+    template: vocal_phrasing
+    examples:
+      - {kind: synthetic, expect: pass, context: {kind: vocal_phrase, len_beats: 8}}
+      - {kind: synthetic, expect: fail, context: {kind: vocal_phrase, len_beats: 0.5}}
+
+  - id: pub.vocals.note_gap
+    statement: "Vocal notes never touch: a gap between one note's end and the next note's start."
+    instrument: [vocals, harm1, harm2, harm3]
+    difficulty: [none]
+    scope: onset
+    applies_when: has_next
+    check: "gap_after_note_ms > 0"
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_mistakes
+        section: Vocals
+        quote: "Never place two vocal notes right next to each other with no space between them."
+      - ref: c3_vocals
+        section: Pitched
+        quote: "If there is no space at all, however, your slide notes will appear in-game as separate notes with no lyrics attached to them."
+    support: null
+    template: vocal_phrasing
+    examples:
+      - {kind: synthetic, expect: pass, context: {has_next: true, gap_after_note_ms: 30}}
+      - {kind: synthetic, expect: fail, context: {has_next: true, gap_after_note_ms: 0}}
+
+  - id: pub.vocals.pitch_range
+    statement: "Pitched vocal notes are MIDI 36 to 83 (avoid 84)."
+    instrument: [vocals, harm1, harm2, harm3]
+    difficulty: [none]
+    scope: onset
+    applies_when: pitched
+    check: "min_pitch <= pitch <= max_pitch"
+    params: {min_pitch: 36, max_pitch: 83}
+    threshold: {max_violations: 0}
+    severity: warning
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_vocals
+        section: Pitched
+        quote: "Pitched vocal parts are authored from note C1(36) to C5(84). <-- Update: Please avoid note 84, as it will not show up correctly in Blitz."
+    support: null
+    template: vocal_pitch
+    examples:
+      - {kind: synthetic, expect: pass, context: {pitched: true, pitch: 60}}
+      - {kind: synthetic, expect: skip, context: {pitched: false}}
+      - {kind: synthetic, expect: fail, context: {pitched: true, pitch: 90}}
+
+  - id: pub.vocals.phrase_capital
+    statement: "Every vocal phrase begins with a capital letter."
+    instrument: [vocals, harm1, harm2, harm3]
+    difficulty: [none]
+    scope: onset
+    applies_when: phrase_start
+    check: "upper_first(lyric)"
+    threshold: {max_violations: 0}
+    severity: info
+    strength: published
+    status: settled
+    lineage: rock_band
+    source:
+      - ref: c3_mistakes
+        section: Vocals
+        quote: "Every new scoring phrase needs to begin with a capital letter! There is no exception to this rule!"
+      - ref: c3_vocals
+        section: Lyrics / Lyric formatting
+        quote: "We capitalize the first syllable of every phrase."
+    support: null
+    examples:
+      - {kind: synthetic, expect: pass, context: {phrase_start: true, lyric: "Hel-"}}
+      - {kind: synthetic, expect: fail, context: {phrase_start: true, lyric: "hel-"}}
+
+# STRUM's rule claims checked against the sources (SPEC section 4.1: claims to test, not truth). `claim` is
+# quoted from the file; the test checks it is still there.
+strum_claims:
+  - id: strum.c3_no_overlap_gap
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "Required gap = 1/32 note (we use 1/16 as standard)."
+    verdict: partly
+    source:
+      - ref: c3_gb
+        section: Basics / Sustained notes
+        quote: "There needs to be at least 1/32 note between the end of a sustain tail and the beginning of the next note. 1/16 note gap is standard."
+    rules: [pub.gb.all.sustain_gap_32nd, pub.gb.all.sustain_gap_16th, pub.gb.all.no_overlap]
+    note: "The 1/32 minimum and 1/16 standard match C3, but the code uses the minimum: `_min_gap_ms` returns `beat_ms / 8.0` (1/32 note), not the 1/16 standard the docstring says it uses."
+  - id: strum.c3_expert_green_orange
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "Expert: 3-note chords may NOT include both Green AND Orange."
+    verdict: agrees
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Expert
+        quote: "Three note chords may not include both Green and Orange gems (e.g. no Green/Red/Orange, Green/Yellow/Orange, or Green/Blue/Orange chords)"
+    rules: [pub.gb.expert.no_3chord_green_orange]
+    note: "The fix (drop orange) is STRUM's choice, not from the docs."
+  - id: strum.c3_hard_chords
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "Hard:   no 3-note chords, no Green/Orange 2-chord. GB / RO allowed."
+    verdict: agrees
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Hard
+        quote: "Three note chords and Green/Orange chords are not permitted in Hard. Both Green/Blue and Red/Orange chords are acceptable, and can be a good replacement for both (Figure 33)."
+    rules: [pub.gb.hard.max_chord_two, pub.gb.hard.no_green_orange_chord]
+    note: "The G+O to G+B remap matches C3's suggested replacement; reducing a 3-note chord to its outer two is STRUM's choice."
+  - id: strum.c3_medium_chords
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "Medium: no 3-note chords; no GB, GO, RO 2-chords."
+    verdict: agrees
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Do not use the Green/Blue, Green/Orange, or Red/Orange chords in Medium (Figure 42)."
+    rules: [pub.gb.medium.max_chord_two, pub.gb.medium.no_wide_chords]
+    note: "The fix collapses a forbidden chord to its lowest note; C3 instead suggests moving chords down one position ('a Y-B chord would become a R-B chord') and keeping Hard's chords where possible."
+  - id: strum.c3_easy_chords
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "Easy:   no chords (single notes only)."
+    verdict: agrees
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Easy
+        quote: "There are no chords in easy."
+    rules: [pub.gb.easy.no_chords]
+    note: "Matches."
+  - id: strum.c3_sustain_threshold
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "a note shorter than 1/4 note (or 1/2 note at"
+    verdict: differs
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Expert
+        quote: "Durations should only be authored for notes longer than a dotted 8th note for songs over 100bpm (Figure 19), and a regular 8th note for songs under 100bpm (Figure 20)."
+    rules: [pub.gb.expert.sustain_min_length]
+    note: "The docstring says a 1/4 note (1/2 note under 100 BPM); C3 says a dotted 8th (an 8th under 100 BPM). The code (`_min_sustain_ms`) uses 0.75 beat (a dotted 8th) at every tempo, so it agrees above 100 BPM and is stricter than C3 below it; the docstring is wrong on both numbers."
+  - id: strum.c3_sustain_comment
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "C3: notes longer than dotted-8th (>100 BPM) or 8th (<100 BPM) sustain."
+    verdict: partly
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Expert
+        quote: "Durations should only be authored for notes longer than a dotted 8th note for songs over 100bpm (Figure 19), and a regular 8th note for songs under 100bpm (Figure 20)."
+    rules: [pub.gb.expert.sustain_min_length]
+    note: "The comment states the C3 rule correctly, but the function below it implements only the >100 BPM branch (one 0.75-beat threshold) and compares the written duration, one of two readings (see the rule's unclear_reason)."
+  - id: strum.c3_short_note_80ms
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "short_note_ms = 80.0"
+    verdict: unsupported
+    source:
+      - ref: ch_mid_5fret
+        section: Note Mechanics
+        quote: "Sustains shorter than a 1/12th step are cut off and turned into a normal (non-sustain) note."
+    rules: [pub.gb.all.min_note_length]
+    note: "No source gives 80 ms. A no-sustain note must stay under the cutoff (Clone Hero .mid: 1/3 beat, 83 ms at 240 BPM; Rock Band: a 1/16 note, 75 ms at 200 BPM), so 80 ms becomes a tail in Rock Band above about 187 BPM."
+  - id: strum.c3_merge_5ms
+    file: vendor/strum/src/inference/c3_rules.py
+    claim: "Sort and merge co-incident events (within 5ms) to avoid stacked onsets"
+    verdict: unsupported
+    source:
+      - ref: ch_rb_guitar
+        section: Notes
+        quote: "This includes sustains as well, with the length of the new chord sustain being the length of the *shortest* note."
+    note: "Rock Band snaps notes within 10 ticks into a chord (ch_rb_guitar) and keeps the shortest length; STRUM merges within 5 ms and keeps the longest. Neither number is a published authoring rule."
+  - id: strum.hopo_one_twelfth
+    file: vendor/strum/src/inference/guitar_bass.py
+    claim: "C3 rule: notes within 1/12 of a beat get HOPOs if they differ in fret"
+    verdict: differs
+    source:
+      - ref: c3_gb
+        section: Hammer-ons and Pull-offs
+        quote: "Hopos are automatically generated if the start of two separate notes, of different color, occur within 1/16th note of each other."
+      - ref: ch_chart_5fret
+        section: Note Mechanics
+        quote: "In .chart, the default threshold is `(65/192) * <chart resolution>` ticks, rounded down (192 res = 65 tick threshold, 480 res = 162.5 -> 162 tick threshold)."
+    note: "C3 says a 1/16 note (1/4 beat); Clone Hero uses 65/192 beat (.chart) or 1/3 beat + 1 tick (.mid). '1/12 of a beat' is neither. The code uses 65/192 beat but clamps it to 100-200 ms, which no source has (the comment says a '170ms floor')."
+  - id: strum.hopo_after_chord
+    file: vendor/strum/src/inference/guitar_bass.py
+    claim: "continue  # No HOPOs on chords"
+    verdict: partly
+    source:
+      - ref: ch_mid_5fret
+        section: Note Mechanics
+        quote: "They get turned into HOPOs (hammer-ons/pull-offs) automatically if they are close enough to the previous note, unless they are the same lane as the previous note, or are a chord."
+    note: "A chord is never a natural HOPO (agrees), but the code also blocks a single note right after a chord, which Clone Hero turns into a HOPO (in .mid unless the note is part of the previous chord; docs/chart-encoding.md)."
+  - id: strum.reduce_lane_caps
+    file: vendor/strum/src/inference/guitar_bass.py
+    claim: "- Medium: Remove all chords, max 4 frets, thin notes ~70%"
+    verdict: differs
+    source:
+      - ref: c3_gb
+        section: Authoring Rules by Difficulty / Medium
+        quote: "Chords are still allowed in Medium, but try to avoid fast chord changes."
+      - ref: c3_gb
+        section: Basics / Lane consistency
+        quote: "For each lane (color) that you use in Expert, you must use at least one gem of the same color in all the other difficulties."
+    rules: [pub.gb.all.lane_consistency, pub.gb.medium.max_chord_two]
+    note: "Labelled 'C3 authoring rules' but C3 keeps two-note chords on Medium, keeps all five lanes on Hard ('all five gems are present') and requires every Expert lane on lower difficulties; the 4-fret (Hard, Medium) and 3-fret (Easy) caps and 'no HOPOs' on Easy are not in C3 (only forced HOPOs are ruled out on Medium and Easy)."
+  - id: strum.bass_no_chords
+    file: vendor/strum/scripts/batch_pipeline.py
+    claim: "no chords per C3 rules"
+    verdict: differs
+    source:
+      - ref: c3_gb
+        section: Basics
+        quote: "Note: When \"Guitar\" is used, assume that we are talking about \"Bass\" as well, unless otherwise indicated. In general, the only differences between the two instruments are minor."
+    note: "C3's chord rules apply to bass as to guitar; no source bans bass chords."
+  - id: strum.pp_min_gap
+    file: vendor/strum/scripts/chart_postprocess.py
+    claim: "A drummer physically can't hit the same drum faster than ~30ms apart."
+    verdict: unsupported
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts brokenNote
+        quote: "if (distance > 0 && distance <= 15) {"
+    rules: [pub.scan.all.broken_note]
+    note: "No authoring source gives a per-lane minimum; scan-chart flags any two onsets 15 ms or less apart. `postprocess_chart` calls it with 20 ms, not the 30 ms default. To test against the gold set (template drum_same_lane_min_gap)."
+  - id: strum.pp_single_tom
+    file: vendor/strum/scripts/chart_postprocess.py
+    claim: "A drummer cannot strike two toms simultaneously with one stick."
+    verdict: differs
+    source:
+      - ref: c3_drums
+        section: Expert / Exceptions
+        quote: "This technique is also good for tom flams: even though both hands hit the same tom, we would author the hit on both yellow and blue (or blue and green) to force the player to use both hands."
+    note: "C3 authors tom flams as two tom gems at once (two hands), so two-tom onsets are a documented convention; the limit that matters is two hands (pub.drums.all.max_two_hands). To test (template drum_two_tom_onsets)."
+  - id: strum.pp_hand_cap
+    file: vendor/strum/scripts/chart_postprocess.py
+    claim: "2. Hand cap: max 2 hand notes per tick (drummer has 2 hands)."
+    verdict: agrees
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts invalidChord (drums)
+        quote: "if (typeCount(noteGroup, nonKickDrumNoteTypes) >= 3) {"
+      - ref: c3_mistakes
+        section: Drums / Medium
+        quote: "Three gems cannot be placed together to be hit together; two will do."
+    rules: [pub.drums.all.max_two_hands]
+    note: "Agrees with scan-chart for every difficulty; C3 states it only for Medium (and stricter: two gems including the kick)."
+  - id: strum.pp_lane_conflict
+    file: vendor/strum/scripts/chart_postprocess.py
+    claim: "1. Lane conflicts: when a cymbal and tom on the same lane share a tick,"
+    verdict: agrees
+    source:
+      - ref: ch_mid_drums
+        section: 4-Lane Note Mechanics
+        quote: "It is impossible to have a cymbal and tom of the same color on the same tick, and red notes do not have tom markers and are always toms."
+    note: "One of the two must go (format fact). The docstring says the cymbal is kept; the code keeps the tom."
+  - id: strum.pp_close_hands
+    file: vendor/strum/scripts/chart_postprocess.py
+    claim: "Cap to 2 hands within a tempo-aware playability window."
+    verdict: unsupported
+    source:
+      - ref: scan_chart
+        section: chart-scanner.ts invalidChord (drums)
+        quote: "if (typeCount(noteGroup, nonKickDrumNoteTypes) >= 3) {"
+    note: "Sources cap hands per onset (same tick); no source caps hands inside a min(60 ms, 1/8 beat) window. To test against the gold set (template drum_close_hands_window)."
+  - id: strum.pp_quantize
+    file: vendor/strum/scripts/chart_postprocess.py
+    claim: "1. Rhythmic quantization — snap hits to the nearest beat subdivision"
+    verdict: partly
+    source:
+      - ref: c3_gb
+        section: Basics / Author Intention Over Sloppiness
+        quote: "All authoring should be quantized, usually to 16th notes (in some cases 32nd notes or triplets)."
+    rules: [pub.gb.all.quantized]
+    note: "Quantizing agrees with C3 (guitar page; the drums page says nothing on grids beyond swing), but `_quantize_segment` picks grids down to 1/192 so the result can sit finer than C3's usual 16th/32nd/triplet grid."
