@@ -32,9 +32,10 @@ from t2.util.errors import StageError
 
 TEMPO_STAGE = "detect.tempo"
 SECTIONS_STAGE = "detect.sections"
-STAGE_VERSION = "2"  # v2: outputs gain `method` and `level` (R21b)
-METHODS = ("strum", "beatmap", "refit", "reference")
-BUILT_METHODS = ("strum", "beatmap")  # refit (D3) and reference (D6) are other tasks
+STAGE_VERSION = "3"  # v3: default method baseline_clamp (R29, ADR-010); v2: outputs gain `method`, `level` (R21b)
+METHODS = ("baseline_clamp", "strum", "beatmap", "refit", "reference")
+BUILT_METHODS = ("baseline_clamp", "strum", "beatmap")
+DEFAULT_METHOD = "baseline_clamp"  # ADR-010 decision 2 (R29); `strum` stays selectable  # refit (D3) and reference (D6) are other tasks
 BEATMAP_DETECTOR = beatmap.DETECTOR
 TEMPO_DETECTOR = "strum.tempo"  # ADR-008 default; beat-this is the cross-check
 SECTIONS_DETECTOR = "strum.sections"
@@ -72,8 +73,8 @@ def span_from_dict(d: dict[str, Any]) -> ReviewSpan:
 # -- detect.tempo --------------------------------------------------------------------------------
 
 
-def tempo_stage(method: str = "strum") -> Stage:
-    """Reconcile STRUM's grid with beat-this's beats (`strum`), or fit a beat map (`beatmap`)."""
+def tempo_stage(method: str = DEFAULT_METHOD) -> Stage:
+    """`baseline_clamp` (default), STRUM reconciled with beat-this (`strum`), or a D1 fit (`beatmap`)."""
     if method not in METHODS:
         raise ValueError(f"unknown detect.tempo method {method!r}; one of {', '.join(METHODS)}")
     if method not in BUILT_METHODS:
@@ -87,9 +88,12 @@ def tempo_stage(method: str = "strum") -> Stage:
         "reconcile_version": reconcile.VERSION,
         "method": method,
     }
-    if method == "beatmap":
+    if method in ("beatmap", "baseline_clamp"):
         settings["beatmap_version"] = beatmap.VERSION
         settings["map"] = dataclasses.asdict(beatmap.DEFAULT)
+    if method == "baseline_clamp":
+        settings["plausible_rel"] = list(beatmap.PLAUSIBLE_REL)
+        settings["plausible_bpm"] = list(beatmap.PLAUSIBLE_BPM)
     deps = ("ingest", strum_tempo.STAGE_NAME, song_detect.RHYTHM)
 
     def run(ctx: StageContext, inputs: dict[str, Outputs]) -> Outputs:
@@ -97,7 +101,10 @@ def tempo_stage(method: str = "strum") -> Stage:
             grid = reconcile.StrumGrid.from_dict(inputs[strum_tempo.STAGE_NAME])
             beats = song_detect.beats_from_outputs(inputs[song_detect.RHYTHM])
             duration = inputs["ingest"].get("duration")
-            if method == "beatmap" and len(beats) >= reconcile.DEFAULT.min_beats:
+            enough = len(beats) >= reconcile.DEFAULT.min_beats
+            if method == "baseline_clamp" and enough:
+                return _baseline_clamp_outputs(grid, beats)
+            if method == "beatmap" and enough:
                 return _beatmap_outputs(grid, beats)
             res = reconcile.reconcile_tempo(grid, beats, duration=duration)
         except StageError:
@@ -108,7 +115,7 @@ def tempo_stage(method: str = "strum") -> Stage:
                 f"{type(e).__name__}: {str(e)[:300]}",
                 remedy="re-run with --force detect.tempo; if it repeats, report the song",
             ) from e
-        if method == "beatmap":
+        if method != "strum":
             res.stats["note"] = "too few beat-this beats for a beat map; STRUM's map kept"
         return {
             "method": "strum",
@@ -120,6 +127,41 @@ def tempo_stage(method: str = "strum") -> Stage:
         }
 
     return Stage(TEMPO_STAGE, STAGE_VERSION, run, settings=settings, deps=deps)
+
+
+def _baseline_clamp_outputs(grid: reconcile.StrumGrid, beats: list[Beat]) -> Outputs:
+    """ADR-010: beat-this's beats, level-folded and clamped, one tempo event per interval.
+
+    Review: only the `tempo_level` spans (folded stretches, ambiguous level). STRUM is not the map any
+    more, so there is no `tempo_disagreement` check. Confidence is the dominant level's share of the
+    song (`LevelReport.share`).
+    """
+    bm = beatmap.build_baseline_clamp(beats, strum=grid)
+    lv = reconcile.metrical_level(
+        [b.time for b in bm.tempo_map.beats], grid, reconcile.DEFAULT.octave_tol
+    )
+    return {
+        "method": "baseline_clamp",
+        "level": {
+            "bpm": round(bm.level.bpm, 3),
+            "share": round(bm.level.share, 3),
+            "switches": [dataclasses.asdict(s) for s in bm.level.switches],
+        },
+        "tempo_map": tempo_map_to_dict(bm.tempo_map),
+        "review": [span_to_dict(s) for s in bm.review],
+        "confidence": round(bm.level.share, 3),
+        "stats": {
+            "strum_bpm": grid.tempo_bpm,
+            "strum_phase_ms": grid.phase_offset_ms,
+            "strum_source": grid.source,
+            "beat_this_beats": len(beats),
+            "version": beatmap.VERSION,
+            "strum_level": lv,
+            "dropped": bm.dropped,
+            "inserted": bm.inserted,
+            "segments": len(bm.tempo_map.tempos),
+        },
+    }
 
 
 def _beatmap_outputs(grid: reconcile.StrumGrid, beats: list[Beat]) -> Outputs:
@@ -178,22 +220,22 @@ def tempo_field(
 ) -> tuple[Detected[TempoMap], list[ReviewSpan]]:
     """`song.tempo` and its review spans from the stage records.
 
-    With `detect.tempo` ok: the reconciled map. Otherwise, if STRUM's tempo is there, its map alone
+    With `detect.tempo` ok: the map the stage built (`baseline_clamp` by default). Otherwise, if STRUM's tempo is there, its map alone
     (no beat-this check, `confidence=None`, settings say so); otherwise the failure.
     """
     by = Provenance(detector=TEMPO_DETECTOR, version=version, inputs=inputs)
     if rec is not None and rec.status == "ok" and rec.outputs is not None:
         o = rec.outputs
-        if o.get("method") == "beatmap":
+        if o.get("method") in ("beatmap", "baseline_clamp"):
             by.detector = BEATMAP_DETECTOR
             st = o["stats"]
             by.settings = {
-                "method": "beatmap",
+                "method": o["method"],
                 "level": o["level"],
-                "max_err_ms": st["max_err_ms"],
+                "max_err_ms": st.get("max_err_ms", 0.0),
                 "dropped": st["dropped"],
                 "inserted": st["inserted"],
-                "cross_check": "strum",
+                "cross_check": "strum" if o["method"] == "beatmap" else "none",
             }
         else:
             by.settings = {"method": "strum", "cross_check": "beat_this", **o["stats"]}
@@ -291,6 +333,6 @@ def sections_field(
     )
 
 
-def stages(tempo_method: str = "strum") -> list[Stage]:
+def stages(tempo_method: str = DEFAULT_METHOD) -> list[Stage]:
     """Both stages, in run order."""
     return [tempo_stage(tempo_method), sections_stage()]

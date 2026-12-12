@@ -256,11 +256,13 @@ def separation_stage(model: str) -> Stage:
     return Stage(name, STAGE_VERSION, run, settings=settings, deps=("ingest",))
 
 
-def build_stages(meta: dict[str, Any] | None = None, tempo_method: str = "strum") -> list[Stage]:
+def build_stages(
+    meta: dict[str, Any] | None = None, tempo_method: str = tempo_map.DEFAULT_METHOD
+) -> list[Stage]:
     """The `t2 run` stage list: ingest, one separation stage per model, STRUM tempo, the song
     detectors, drums, guitar, bass, vocals and keys (listed in run order: `order_stages` runs
     dependency waves). `meta` is the input's title/artist (stems folder, YouTube) for the lyrics lookup.
-    `tempo_method` is the `detect.tempo` method (`strum` by default, or `beatmap`)."""
+    `tempo_method` is the `detect.tempo` method (`baseline_clamp` by default; `strum` or `beatmap`)."""
     return [
         ingest_stage(),
         *(separation_stage(m) for m in STEM_PLAN),
