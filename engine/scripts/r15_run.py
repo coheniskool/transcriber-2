@@ -7,7 +7,12 @@
 
 The summed arm is the sum of every music file of the chart folder; the release arm is R14b's upload with its
 registered offset (the manifests' `release_ids`). Charts are read from M: and never written. All locked charts are
-`screened`, none `verified` (R13 section 9). `--set dev --only <slug>` is the smoke test: dev manifests, no
+`screened`, none `verified` (R13 section 9).
+
+This is now the one rerun of that run after the R32 guitar/bass latency fix (`cp2-r15-charts-locked-2`, approved
+by Aaron 2026-12-12), into `r15b`; the first run stays in `r15`. Every stage is run by `t2 run` again except
+where its own content-addressed cache hits (separation: same audio, same model). The summed `mix.flac` is the
+first run's file, hardlinked, so the audio is identical. `--set dev --only <slug>` is the smoke test: dev manifests, no
 locked log, and a release row for any song that has one in `--release-rows`.
 
 Usage (cwd = engine/):  PYTHONPATH=. .venv/Scripts/python.exe scripts/r15_run.py plan|run|score
@@ -29,16 +34,29 @@ from t2.bench import sets
 from t2.bench.offsets import sha256_file
 
 ENGINE = Path(__file__).resolve().parents[1]
-OUT = Path(r"F:\transcriber-2\out\r15")
+OUT = Path(r"F:\transcriber-2\out\r15b")
+PRIOR_OUT = Path(r"F:\transcriber-2\out\r15")  # run 1: read only, for its summed mixes
 SETS = Path(r"F:\transcriber-2\sets\r13")
 ROWS = Path(r"F:\transcriber-2\out\r14b-redraw\rows")
 PARTS = ("drums", "guitar", "bass")
 AUDIO_EXT = {".ogg", ".opus", ".flac", ".wav", ".mp3", ".m4a"}
 NON_MUSIC = {"crowd", "preview", "album", "album_alt", "video"}
 STRUM_PUBLISHED = {"drums": 0.838, "guitar": 0.651, "bass": 0.694}  # SPEC AC9
-RUN_ID = "cp2-r15-charts-locked-1"
-PURPOSE = "Checkpoint 2 headline, R15: drums, guitar and bass on R13's locked sets, summed and release arms"
+RUN_ID = "cp2-r15-charts-locked-2"
+RERUN_OF = "cp2-r15-charts-locked-1"
+RERUN_REASON = (
+    "Approved by Aaron 2026-12-12: one rerun after the R32 latency fix (STRUM's +25 ms guitar/bass onset latency "
+    "replaced by 8 ms; drums unchanged). The first run was valid, so this is not R4 6.2's invalid-run repeat."
+)
+PURPOSE = (
+    "Checkpoint 2 headline, R15 rerun after the R32 guitar/bass latency fix: drums, guitar and bass on R13's "
+    "locked sets, summed and release arms"
+)
 DECISION_RULE = (
+    "This is a rerun of cp2-r15-charts-locked-1 after the R32 latency fix; prior locked runs on this set = 1. The "
+    "rule is the first run's, unchanged, and both runs are reported. The 8 ms was chosen from the first run's "
+    "locked-set timing errors (R32), so these guitar and bass numbers are not an untouched holdout: they measure "
+    "the fix and are not an unbiased estimate. No further tuning or rerun follows from them. "
     "Headline: onset F1 at +-50 ms, independent offset, mean over songs with a bootstrap 95% interval, per "
     "instrument and arm. AC9: per instrument STRUM's published F1 (drums 0.838, guitar 0.651, bass 0.694) is at "
     "or below the upper end of the 95% interval of our pooled STRUM-method F1 (+-100 ms, searched offset) over "
@@ -138,6 +156,15 @@ def summed_mix(chart: Path, dst: Path) -> Path:
     return mix
 
 
+def reuse_mix(prior: Path, dst: Path) -> None:
+    """Hardlink the first run's summed mix into `dst`, if it has one, so both runs hear the same bytes."""
+    from t2.pipeline import link_or_copy
+
+    old = prior / "mix.flac"  # written whole or not at all (`summed_mix`)
+    if old.is_file() and not (dst / "mix.flac").exists():
+        link_or_copy(old, dst / "mix.flac")
+
+
 def locked_entry(plan: dict, log: rep.LockedRunLog) -> dict:
     """The run's line in the locked-run log, written before the first detector runs; a resume reuses it."""
     for e in log.entries():
@@ -145,6 +172,9 @@ def locked_entry(plan: dict, log: rep.LockedRunLog) -> dict:
             if e["manifest_sha256"] != plan["manifest_sha256"]:
                 raise ValueError("the logged locked run used other manifests")
             return e
+    first = next((e for e in log.entries() if e.get("run_id") == RERUN_OF), None)
+    if first is None or first["manifest_sha256"] != plan["manifest_sha256"]:
+        raise ValueError(f"{RERUN_OF} is not in {log.path} with these manifests: nothing to rerun")
     root = rep.repo_root()
     return log.start({
         "run_id": RUN_ID, "purpose": PURPOSE, "decision_rule": DECISION_RULE, "written_before_run": True,
@@ -152,7 +182,7 @@ def locked_entry(plan: dict, log: rep.LockedRunLog) -> dict:
         "manifests": plan["manifests"], "arms": sorted({e["arm"] for e in plan["entries"]}),
         "instruments": list(PARTS),
         "n_songs": {p: len({e["id"] for e in plan["entries"] if p in e["parts"]}) for p in PARTS},
-        "rerun_of": None, "rerun_reason": None,
+        "rerun_of": RERUN_OF, "rerun_reason": RERUN_REASON,
         "protocol_commit": rep._git(["log", "-1", "--format=%H", "--", "tasks/findings/R4.md"], root),
         "commit": rep._git(["rev-parse", "HEAD"], root), "branch": rep._git(["rev-parse", "--abbrev-ref", "HEAD"], root),
         "dirty": bool(rep._git(["status", "--porcelain", "--untracked-files=no", "--", "engine", "vendor"], root)),
@@ -174,6 +204,8 @@ def run(plan: dict, out: Path, log_path: Path) -> int:
         try:
             dst.mkdir(parents=True, exist_ok=True)
             if e["arm"] == "summed":
+                if plan["set"] == "locked":
+                    reuse_mix(PRIOR_OUT / e["arm"] / e["slug"], dst)
                 audio = summed_mix(Path(charts[e["id"]]["chart"]), dst)
             else:
                 audio = Path(e["audio"])
@@ -347,6 +379,8 @@ def main(argv=None) -> int:
     if a.set == "dev" and a.out is None:
         ap.error("--set dev needs --out, so it cannot land in the locked run's folder")
     out = a.out or OUT
+    if out.resolve() == PRIOR_OUT.resolve():
+        ap.error(f"{PRIOR_OUT} holds the first locked run; this run writes elsewhere")
     rows_dir = a.release_rows or (ROWS if a.set == "locked" else out / "no-release-rows")
     log_path = a.locked_log or config.data_root() / "bench" / "locked-runs.jsonl"
     plan = build_plan(a.set, a.sets, rows_dir, a.only)

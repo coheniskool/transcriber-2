@@ -27,7 +27,7 @@ from t2.util.errors import StageError
 
 STAGE_VERSION = "1"
 ADAPTER_MODULE = "t2.transcribe.strum_guitar"
-ADAPTER_VERSION = "2"  # mirrors strum_guitar.ADAPTER_VERSION; part of the cache key via settings
+ADAPTER_VERSION = "4"  # mirrors strum_guitar.ADAPTER_VERSION; part of the cache key via settings
 DEFAULT_BACKEND = "hybrid"
 
 #: part -> (stage name, detector, upstream separation stage, stem name in its output)

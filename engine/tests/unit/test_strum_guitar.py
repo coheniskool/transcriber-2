@@ -1,11 +1,14 @@
 """T11: STRUM guitar/bass adapter mapping, backend handling and fallback logic (no GPU, no STRUM)."""
 
+import contextlib
+import importlib
 import os
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import torch
 
 from t2.schema.events import BLUE, GREEN, ORANGE, RED, YELLOW
 from t2.transcribe import strum_guitar as sg
@@ -93,6 +96,62 @@ def test_env_is_set_only_for_the_block(monkeypatch):
     with sg._env("STRUM_GUITAR_BACKEND", "rule"):
         pass
     assert os.environ["STRUM_GUITAR_BACKEND"] == "hybrid"
+
+
+def test_latency_is_set_for_the_strum_call_only(monkeypatch, stem):
+    """The real `_run_once` with a fake pipeline: STRUM sees 8 ms whatever the environment says."""
+    seen = []
+
+    def call(path, bpm):
+        seen.append(os.environ.get(sg.LATENCY_ENV))
+        return _chart()
+
+    pipe = SimpleNamespace(transcribe_guitar=call, transcribe_bass=call)
+    monkeypatch.setattr(sg, "_gpu_lock", contextlib.nullcontext)
+    monkeypatch.setattr(sg.strum_loader, "strum_workdir", contextlib.nullcontext)
+    monkeypatch.setattr(sg, "_install_charter", lambda *a: None)
+    monkeypatch.setattr(sg, "_pipeline", lambda device: pipe)
+    monkeypatch.setattr(sg.strum_probe, "note_probe", lambda c: contextlib.nullcontext(_NT))
+    monkeypatch.setitem(sg._CHARTERS, "cpu", None)
+    monkeypatch.setenv(sg.LATENCY_ENV, "25")
+    for part in ("guitar", "bass"):
+        sg._run_once(part, stem, 100.0, "hybrid", "cpu", {"onset": "x"})
+    assert seen == ["8", "8"] and os.environ[sg.LATENCY_ENV] == "25"
+
+
+def test_vendor_adds_the_latency_to_peak_times(monkeypatch):
+    """Sign check against the vendored detector itself: env value v gives peak time + v ms."""
+    hv2 = sg._import_hybrid()
+    gn = importlib.import_module("src.inference.guitar_neural")
+    monkeypatch.setattr(hv2.pgw, "compute_log_mel", lambda audio: torch.zeros(4, 200))
+    peak = staticmethod(lambda *a: np.array([100]))
+    monkeypatch.setattr(gn.GuitarNeuralCharter, "peak_pick", peak)
+    fake = SimpleNamespace(
+        default_onset_thr=0.5,
+        default_min_dist_frames=2,
+        device="cpu",
+        onset=lambda x: torch.zeros(1, 200),
+    )
+    peak_s = 100 * hv2.pgw.HOP_LENGTH / hv2.pgw.SAMPLE_RATE
+
+    def onset():
+        return float(hv2.GuitarHybridV2Charter.detect_onsets(fake, None)[0])
+
+    monkeypatch.delenv(sg.LATENCY_ENV, raising=False)
+    assert onset() - peak_s == pytest.approx(0.025)  # the vendor default
+    with sg._env(sg.LATENCY_ENV, f"{sg.LATENCY_MS:g}"):
+        assert onset() - peak_s == pytest.approx(0.008)
+
+
+def test_latency_is_recorded_and_the_stage_version_follows(monkeypatch, stem):
+    from t2.detect import guitar_bass
+
+    monkeypatch.setattr(sg, "_run_once", lambda *a: (_chart(), [], None, None, _NT))
+    hybrid = sg.transcribe_bass(stem, tempo_bpm=100.0, device="cpu")
+    rule = sg.transcribe_bass(stem, tempo_bpm=100.0, backend="rule", device="cpu")
+    assert hybrid.settings["latency_ms"] == 8.0 and rule.settings["latency_ms"] is None
+    assert guitar_bass.ADAPTER_VERSION == sg.ADAPTER_VERSION  # the stage cache key
+    assert guitar_bass.part_stage("bass").settings["adapter_version"] == sg.ADAPTER_VERSION
 
 
 def test_missing_checkpoints_raise_with_remedy(monkeypatch, tmp_path):
