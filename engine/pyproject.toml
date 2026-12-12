@@ -35,6 +35,7 @@ dependencies = [
     "pyphen>=0.18.1",
     "faster-whisper>=1.2.1",
     "pyguitarpro>=0.11",
+    "scikit-learn>=1.9",
 ]
 
 [project.scripts]
