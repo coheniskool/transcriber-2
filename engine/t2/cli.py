@@ -19,6 +19,7 @@ from t2.charts import diff as chart_diff
 from t2.data import ch_index
 from t2.emit import emit
 from t2.gate import batch as gate_batch
+from t2.notation import cli as notation_cli
 from t2.overrides import cli as override_cli
 from t2.ratings import build as ratings_build
 from t2.separate import cli as separate_cli
@@ -142,6 +143,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     tempo_reference.register(sub)
     chart_diff.register(sub)
     style_index.register(sub)
+    notation_cli.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
