@@ -428,6 +428,8 @@ def mined_records(results: Mapping[str, Any], checks: list[Check]) -> list[dict[
         if c is None or not c.template or r["level"] not in ("rule", "guideline"):
             continue
         combo = "_".join(f"{k}_{_slug(v)}" for k, v in c.combo.items())
+        # a lineage convention was classified on its own lineage, so its threshold comes from there too
+        held = r["tiers"]["tier1"] if r["lineage"] == "all" else r["lineages"][r["lineage"]]
         rec: dict[str, Any] = {
             "id": f"mined.{c.template}.{part}_{diff}.{combo}",
             "statement": f"{part} {diff}: {c.check}"
@@ -436,7 +438,7 @@ def mined_records(results: Mapping[str, Any], checks: list[Check]) -> list[dict[
             "difficulty": [diff],
             "scope": c.scope,
             "check": c.check,
-            "threshold": {"min_compliance": r["tiers"]["tier1"]["chart_compliance"]},
+            "threshold": {"min_compliance": held["chart_compliance"]},
             "severity": "warning" if r["level"] == "rule" else "info",
             "strength": "mined" if r["level"] == "rule" else "guideline",
             "status": "settled",
