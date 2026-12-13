@@ -182,3 +182,34 @@ def test_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert parse_song_ini(tmp_path / "ch" / "song.ini")["hopo_frequency"] == "170"
     assert '"command": "export"' in capsys.readouterr().out
     assert cli.main(["export", str(tmp_path / "nothing"), str(tmp_path / "ch2")]) == 1
+
+
+def test_ini_defaults_for_notes_mid_markers(tmp_path: Path) -> None:
+    # notes.mid marks star power with 116 and toms with 110-112; Clone Hero needs both keys
+    r = write_song_folder(make_run(tmp_path / "run"), tmp_path / "ch")
+    ini = parse_song_ini(r.folder / "song.ini")
+    assert ini["multiplier_note"] == "116"
+    assert ini["pro_drums"] == "True"
+
+
+def test_no_pro_drums_without_ok_drums(tmp_path: Path) -> None:
+    r = write_song_folder(make_run(tmp_path / "run", failed=("drums",)), tmp_path / "ch")
+    ini = parse_song_ini(r.folder / "song.ini")
+    assert ini["multiplier_note"] == "116"
+    assert "pro_drums" not in ini
+
+
+def test_explicit_extra_wins_over_defaults(tmp_path: Path) -> None:
+    extra = {"multiplier_note": 99, "pro_drums": False}
+    r = write_song_folder(make_run(tmp_path / "run"), tmp_path / "ch", extra=extra)
+    ini = parse_song_ini(r.folder / "song.ini")
+    assert (ini["multiplier_note"], ini["pro_drums"]) == ("99", "False")
+
+
+def test_cli_eighthnote_hopo(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = make_run(tmp_path / "run")
+    assert cli.main(["export", str(out), str(tmp_path / "ch"), "--eighthnote-hopo"]) == 0
+    assert parse_song_ini(tmp_path / "ch" / "song.ini")["eighthnote_hopo"] == "True"
+    capsys.readouterr()
+    assert cli.main(["export", str(out), str(tmp_path / "ch2")]) == 0
+    assert "eighthnote_hopo" not in parse_song_ini(tmp_path / "ch2" / "song.ini")

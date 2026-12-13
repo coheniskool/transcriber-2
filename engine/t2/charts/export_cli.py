@@ -13,6 +13,9 @@ def register(sub: Any) -> None:
     p.add_argument("dest", type=Path, help="song folder to write")
     p.add_argument("--delay-ms", type=int, default=0)
     p.add_argument("--hopo-frequency", type=int, default=None, help="HOPO threshold in ticks")
+    p.add_argument(
+        "--eighthnote-hopo", action="store_true", default=None, help="eighth-note HOPO flag"
+    )
     p.add_argument("--album-art", type=Path, default=None, help="png or jpg")
     p.set_defaults(func=_cmd)
 
@@ -27,6 +30,7 @@ def _cmd(args: argparse.Namespace) -> int:
             args.dest,
             delay_ms=args.delay_ms,
             hopo_frequency=args.hopo_frequency,
+            eighthnote_hopo=args.eighthnote_hopo,
             album_art=args.album_art,
         )
     except (StageError, OSError, ValueError) as e:

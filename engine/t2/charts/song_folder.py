@@ -37,6 +37,8 @@ ALBUM_ART_EXTENSIONS = (".png", ".jpg", ".jpeg")
 CHARTER = "Transcriber 2.0"
 #: libvorbis quality (0..10); 6 is about 192 kbit/s stereo.
 VORBIS_QUALITY = 6
+#: star power note in notes.mid (the toms are 110-112, so unmarked pads read as cymbals)
+MULTIPLIER_NOTE = 116
 #: An exported file may differ from its source by at most this much.
 DURATION_TOLERANCE_S = 0.02
 
@@ -196,6 +198,11 @@ def write_song_folder(
     notes: list[str] = []
     old = parse_song_ini(input_folder / "song.ini") if input_folder else {}
     title = src.title or old.get("name") or (Path(src.uri).stem if src.uri else run_out.name)
+    # notes.mid marks star power with 116 and toms with 110-112; Clone Hero reads that only with these
+    defaults: dict[str, object] = {"multiplier_note": MULTIPLIER_NOTE}
+    drums = af.stems.get("drums")
+    if drums is not None and drums.status == "ok" and drums.value is not None:
+        defaults["pro_drums"] = True
     fields = song_ini_fields(
         name=title,
         artist=src.artist or old.get("artist"),
@@ -206,7 +213,7 @@ def write_song_folder(
         delay_ms=delay_ms,
         hopo_frequency=hopo_frequency,
         eighthnote_hopo=eighthnote_hopo,
-        extra=extra,
+        extra={**defaults, **(extra or {})},
     )
 
     ok = {n: d.value for n, d in af.stems.items() if d.status == "ok" and d.value is not None}
