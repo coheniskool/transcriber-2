@@ -174,7 +174,13 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [ ] U9 `resync` and `screen` actions · U8 · Sonnet 5.5 / medium · S
 - [ ] U10 `fix-names` with preview and undo · U9 · Sonnet 5.5 / medium · M
 - [ ] U11 `metadata` with preview and undo · U10 · Sonnet 5.5 / medium · S
-- [ ] U12 `duplicates` with preview and undo · U11 · Sonnet 5.5 / medium · M
+- [ ] U12 `duplicates` (report only) with preview and undo · U11 · Sonnet 5.5 / medium · M
 - [ ] U13 Unplayable-video cleanup with preview and undo · U12 · Sonnet 5.5 / medium · S
 - [ ] U14 App library screens and undo · U13 · Sonnet 5.5 / medium · M
 - [ ] **CHECKPOINT 5c:** Aaron runs each library action once.
+- [x] H1 Downloader honours the hygiene hand-set mark; duplicates report-only (downloader branch `fix/suite-hand-set-and-dedupe`, `7520e1a`, not merged) · done 2026-12-13
+- [ ] H2 Compare the overlapping pairs and list what to port (SPEC-suite §8) · U5 · Sonnet 5.5 / medium · S
+- [ ] H3 `static-art` and `tidy-review-folders` with preview and undo · U13 H2 · Sonnet 5.5 / medium · M
+- [ ] H4 `dump-video` and the app review screen · U14 · Sonnet 5.5 / medium · M
+- [ ] H5 `catalog` and `songbook` · H4 · Sonnet 5.5 / medium · M
+- [ ] H6 Retire the hygiene window · H3 H4 H5 · Haiku 5.5 / low · S

@@ -1,6 +1,6 @@
-# Suite spec: app, chart engine and video downloader
+# Suite spec: app, chart engine, video downloader and library hygiene
 
-Version 1.0 · 2026-12-10 · Status: **approved by Aaron 2026-12-10** (tasks: Stage 5 in `tasks/plan.md`)
+Version 1.1 · 2026-12-13 · Status: **approved by Aaron 2026-12-10; library hygiene added and approved 2026-12-13** (tasks: Stage 5 in `tasks/plan.md`)
 Related: `SPEC.md` (app + engine), `SPEC-archify-fixes.md` (code cleanup, running separately), `clonehero-video-downloader` repo (`README.md`, `SPEC-video-sync.md`).
 
 ## 1. Objective
@@ -11,13 +11,13 @@ One suite for Clone Hero songs. A session may use one program or several, all fr
 |---|---|---|
 | Desktop app (Electron) | Front door, stem player, job queue, review screens | Its own data folder and settings |
 | Chart engine (`t2`) | Stems, analysis, piano notation, draft charts | Draft folder and its caches |
-| Video downloader | Video, sync, `song.ini` upkeep, filing, duplicates | **The live song library (only writer)** |
+| Video downloader | Video, sync, `song.ini` upkeep, filing, duplicates, library repair, review, catalog, songbook | **The live song library (only writer)** |
 
 Flow: engine → draft folder → Aaron edits in Moonscraper → **Finish** → downloader files it into the library and adds video.
 
 Success means:
 - **S1.** From the app, a YouTube link becomes a draft folder; after editing and Finish, that song loads in Clone Hero with audio on all stems and a synced video, with no terminal use.
-- **S2.** From the app, Aaron can run every downloader mode on the whole library: add video, re-sync, screen videos, fix chart names, fill metadata, find duplicates, library report.
+- **S2.** From the app, Aaron can run every downloader mode on the whole library: add video, re-sync, screen videos, fix chart names, fill metadata, find duplicates, library report, review videos, convert static art, tidy review folders, build the catalog, make the songbook.
 - **S3.** Every action that changes the library shows a preview first, changes nothing until confirmed, and can be undone.
 - **S4.** The engine and downloader still run from their own command lines with the app closed.
 
@@ -46,7 +46,7 @@ Rules:
 
 Drafts live in a configurable draft folder outside every library root. Filing **copies** the folder into the library. If a song with the same artist and name exists, the job emits a `question`; it never overwrites.
 
-**Library safety.** Every library job is two runs: preview (default, writes nothing, emits `plan`) and apply (only the confirmed items). Writes are backed up and logged so they can be undone. `tools/run_library.py` already does this for video work. Chart renaming, metadata fill, duplicate moves, filing a new song, and the startup scan that deletes unsupported videos must be brought to the same standard before the app may call them.
+**Library safety.** Every library job is two runs: preview (default, writes nothing, emits `plan`) and apply (only the confirmed items). Writes are backed up and logged so they can be undone. `tools/run_library.py` already does this for video work. Chart renaming, metadata fill, duplicate moves, filing a new song, and the startup scan that deletes unsupported videos must be brought to the same standard before the app may call them. Static-art conversion and frame-rate repair back up the video before replacing or deleting it. Duplicates are report-only until the audio comparison is validated.
 
 **Shared things.**
 
@@ -54,6 +54,7 @@ Drafts live in a configurable draft folder outside every library root. Filing **
 |---|---|
 | Stem separation | Engine, after T24 replaces StemKit's pipeline |
 | Library naming, filing, video offset | Downloader (engine keeps its offset copy until compared) |
+| Hand-set offset marks | Downloader, which also honours `backstagehero_sync = manual` |
 | Library path, draft path, ffmpeg, yt-dlp, cookies file | App settings, passed to each job as flags |
 
 Standalone runs keep their current defaults. The app uses a cookies **file**, because reading Chrome's cookies requires Chrome to be closed.
@@ -86,13 +87,14 @@ Downloader (its repo root):
 .venv/Scripts/python.exe tools/run_library.py --apply    # write, with backups
 ```
 
-New, proposed: `.venv/Scripts/python.exe suite_job.py <action> --library <path> [--only <glob>] [--apply]`, speaking the job protocol. Actions: `file-song`, `add-video`, `resync`, `screen`, `fix-names`, `metadata`, `duplicates`, `report`, `undo`.
+New, proposed: `.venv/Scripts/python.exe suite_job.py <action> --library <path> [--only <glob>] [--apply]`, speaking the job protocol. Actions: `file-song`, `add-video`, `resync`, `screen`, `fix-names`, `metadata`, `duplicates`, `report`, `undo`, `static-art`, `tidy-review-folders`, `catalog`, `songbook`, `dump-video`.
 
 ## 4. Project structure
 
 - `transcriber-2/` keeps the app and engine. The protocol ADR goes in `docs/adr/`, TypeScript types in `src/shared/`, recorded fixtures with the app tests.
 - `clonehero-video-downloader/` stays its own repo. New code goes in new modules (`suite_job.py` and helpers), not in `CH-VideoScript.py`, which is close to the size warning limit.
 - The app finds the downloader through a setting holding its folder path.
+- The app never calls `backstagehero-library-hygiene/`. Its code is copied into the downloader with its tests and MIT credit to jmb988/BackstageHero.
 
 ## 5. Code style
 
@@ -117,7 +119,30 @@ def emit(**kwargs):
 
 **Ask Aaron first:** the first apply run against a real library from the app; adding a dependency; changing the protocol after T24a; pushing or merging.
 
-**Never:** let the app or engine write into a library root; delete library files with no backup; file an unfinished draft; upload audio; commit cookies, audio or library paths holding personal data.
+**Never:** let the app or engine write into a library root; delete library files with no backup; file an unfinished draft; upload audio; commit cookies, audio or library paths holding personal data; run hygiene and downloader writes on the same library at once.
+
+## 8. Library hygiene
+
+Library hygiene is the BackstageHero fork. It joins the suite as a source of features, not as a second writer. Its window stays usable on its own until the downloader does the same jobs, then is retired.
+
+| Job both programs do | Keep | From hygiene |
+|---|---|---|
+| Video search and download | Downloader | Compare the rejected-upload list and duration floor; port what is missing |
+| Offset sync | Downloader | Honour its hand-set mark |
+| Manual offset editing | Downloader data, app screen | Its slider as the design reference |
+| Chart and file names; metadata fill | Downloader | Compare the two copies before U10 and U11 |
+| Duplicates | Downloader | Report only |
+| Unplayable or variable-frame-rate video | Downloader | Compare both repair paths in U13; back up before replacing |
+
+| Hygiene-only feature | In the suite |
+|---|---|
+| Video review grid and flagged-list review | App review screen; "dump" goes through `dump-video` |
+| Static album-art video conversion | `static-art`, with backup |
+| Move old review folders out of the library | `tidy-review-folders` |
+| Library enrichment (instruments, difficulty, high scores) | `catalog`; reads songs, writes only its own output |
+| Karaoke songbook | `songbook` in the app, delivered last |
+| Community offset sharing | Kept, off by default |
+| Packaged exe and self-updater | Dropped |
 
 ## Phases
 
@@ -128,6 +153,7 @@ def emit(**kwargs):
 | P2 | `suite_job.py`: filing and video actions, non-interactive | After M4 |
 | P3 | Finish button, review list for `question` lines | After P2 |
 | P4 | Remaining modes (names, metadata, duplicates, report, undo) with backups | After P3 |
+| P5 | Hygiene features (§8), then retire its window | After P4 |
 
 ## Decisions (2026-12-10, Aaron)
 
@@ -149,6 +175,14 @@ def emit(**kwargs):
 - F3.5: the handoff is the contract in §2 above.
 - T24a: protocol also covers `plan`, `question` and a version line.
 
+## Decisions (2026-12-13, Aaron)
+
+- Library hygiene is part of the suite.
+- Its tools move into the downloader; the downloader stays the only writer.
+- Community offset sharing is kept, off by default.
+- The hand-set offset and duplicate-move risks are fixed now, ahead of the app work.
+- The songbook is in the app, delivered last.
+
 ## Open questions
 
-None as of 2026-12-10.
+None as of 2026-12-13.
