@@ -15,7 +15,7 @@ Date: 2026-12-12. Branch `wave11/s6b`. Everything here was fixed before any S6c 
 | sustain | sustain lengths | TV between sustain-length classes in beats after the cutoff: none, <=1/2, <=1, <=2, <=4, >4 (fret parts only) | 1/4 |
 
 - Drums have no sustain, so their three groups weigh 1/3 each.
-- A track that one chart has and the other lacks scores 1. The chart distance is the mean over the tracks compared; S6c passes the tracks it scores (e.g. Expert guitar, bass and drums).
+- A track that one chart has and the other lacks scores 1; a track neither chart has is left out of the mean, and if none of the requested tracks is in either chart it raises ValueError. The chart distance is the mean over the tracks compared; S6c passes the tracks it scores (e.g. Expert guitar, bass and drums).
 - A chart against itself gives exactly 0 (tested on a real `.chart` read through `read_chart_file`).
 
 **Why these choices, fixed in advance.**

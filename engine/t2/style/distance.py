@@ -13,8 +13,8 @@ number in [0, 1]:
 - sustain (fret parts only): TV between the distributions of sustain length classes in beats
   (none, <=1/2, <=1, <=2, <=4, >4), after the sustain cutoff.
 Weights: density, chord, grid and sustain 1/4 each, density split equally between rate and profile; drums have
-no sustain, so their three groups weigh 1/3 each. A track one chart lacks scores 1. The chart distance is the
-mean over the tracks compared. Identical charts score exactly 0.
+no sustain, so their three groups weigh 1/3 each. A track one chart lacks scores 1; a track neither chart has is
+left out. The chart distance is the mean over the tracks compared. Identical charts score exactly 0.
 
 `specificity` and `diversity` take precomputed numbers so S6c can run them on any set of songs.
 """
@@ -178,10 +178,19 @@ def chart_distance(
     b: Mapping[tuple[str, str], TrackStyle],
     tracks: Iterable[tuple[str, str]] | None = None,
 ) -> float:
-    """Mean track distance over `tracks` (default: every track either chart has); a missing track is 1."""
-    keys = sorted(set(tracks) if tracks is not None else set(a) | set(b))
-    if not keys:
-        return 0.0
+    """Mean track distance over `tracks` (default: every track either chart has).
+
+    A track in only one chart scores 1; a track in neither chart is left out. If `tracks` is given and none of
+    them is in either chart, raise ValueError.
+    """
+    if tracks is None:
+        keys = sorted(set(a) | set(b))
+        if not keys:
+            return 0.0
+    else:
+        keys = sorted(k for k in set(tracks) if k in a or k in b)
+        if not keys:
+            raise ValueError("none of the requested tracks is in either chart")
     return float(np.mean([track_distance(a[k], b[k]) if k in a and k in b else 1.0 for k in keys]))
 
 

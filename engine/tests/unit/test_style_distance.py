@@ -89,6 +89,15 @@ def test_components_are_bounded_and_respond_to_what_they_measure():
     assert drums.sustain is None and "sustain" not in sd.components(drums, drums)
 
 
+def test_a_track_absent_from_both_charts_is_left_out_of_the_mean():
+    g = style(song_rows(3))
+    requested = [("guitar", "expert"), ("bass", "expert")]
+    assert sd.chart_distance(g, g, tracks=requested) == 0.0  # bass is in neither chart
+    assert sd.chart_distance(g, {}, tracks=requested) == 1.0  # guitar missing from one chart still scores 1
+    with pytest.raises(ValueError):
+        sd.chart_distance(g, g, tracks=[("bass", "expert")])
+
+
 def test_faithful_charts_pass_specificity_and_a_generic_chart_fails(songs):
     _, official, faithful, generic, near = songs
     assert {v["level"] for v in near.values()} == {"tempo+genre"}

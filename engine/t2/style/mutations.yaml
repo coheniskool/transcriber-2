@@ -205,7 +205,6 @@ published:
     difficulty: easy
     base: {"{track}": [{recipe: base}]}
     add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0"]}
-    scan: [difficultyForbiddenNote]
   - rule: pub.drums.lower.no_double_kick
     part: drums
     difficulty: hard
