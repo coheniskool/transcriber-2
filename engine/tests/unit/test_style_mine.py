@@ -300,6 +300,26 @@ def test_mined_records_validate(tmp_path):
     assert rules.validate_rule(records[0], rules.load_rules().sources) == []
 
 
+def test_a_lineage_convention_takes_min_compliance_from_its_own_lineage():
+    check = next(
+        c for c in mine.all_checks() if c.key == "chord_size_max_by_difficulty[max_size=2]"
+    )
+    strata = bins.load_bins()["strata"]
+    recs = []
+    for s, c in synthetic_records(60, 0):  # Harmonix all comply; every Neversoft chart breaks one
+        n, ok, t_pass, _ = c["k|guitar|hard"]
+        if s["charter"] == "neversoft":
+            ok, fail = n - 1, 2.0
+        else:
+            fail = None
+        recs.append((s, {f"{check.key}|guitar|hard": [n, ok, t_pass, fail]}))
+    results = mine.aggregate(recs, strata)
+    (record,) = mine.mined_records(results, [check])
+    assert record["lineage"] == "rock_band"
+    assert results[f"{check.key}|guitar|hard"]["tiers"]["tier1"]["chart_compliance"] == 0.5
+    assert record["threshold"] == {"min_compliance": 1.0}
+
+
 # ── Severities (Aaron, 2026-12-12) ──────────────────────────────────────────────
 
 
