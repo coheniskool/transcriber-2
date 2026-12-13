@@ -1,0 +1,484 @@
+# S6b mutation spec (AC-S4). Format and semantics: engine/t2/style/mutations.py. S6c executes it.
+#
+# For every entry S6c builds two song folders with `mutations.materialise` and reads them with
+# `t2.style.features._read`:
+# - lint: the entry's rule (for a template, the mined record's check) on the entry's part x difficulty has
+#   no failing opportunity on `base` and at least one on `mutated` (`mine.count_chart`, passes < opportunities);
+# - scan-chart: every code in the entry's `scan` list appears on `mutated` and not on `base`
+#   (`t2.charts.scan.scan_chart_folder`, needs Node and `npm ci` in tools/scan). The scan expectations are
+#   read from scan-chart 8.0.3's source and were not run in S6b.
+# Ticks are at resolution 192 and 120 BPM unless the entry's SyncTrack says otherwise (1 beat = 500 ms).
+# The base notes end at tick 3072 (beat 16); mutations go in the empty space from tick 4608 (beat 24).
+version: 1
+resolution: 192
+
+defaults:
+  chart:
+    Song: ["Resolution = 192"]
+    SyncTrack: ["0 = TS 4", "0 = B 120000"]
+    Events: ['0 = E "section Intro"']
+  mid:
+    EVENTS: ["0 text [section Intro]"]
+
+vars:
+  base_lane: 2 # yellow
+
+recipes:
+  # Single notes every 2 beats on quarter beats: no chords, sustains, HOPOs or runs, so it passes every
+  # published rule and every template combination (a lane rule picks base_lane away from its lane).
+  fret_base:
+    - {line: "{t} = N {base_lane} 0", each: ["0", "3073", "384"]}
+  # A green cymbal at 0 (gives the chart cymbal information) then snares every 2 beats.
+  drum_base:
+    - "0 = N 4 0"
+    - "0 = N 68 0"
+    - {line: "{t} = N 1 0", each: ["384", "3073", "384"]}
+  # 30 notes every beat over five lanes, and the same part every 2 beats (a reduced difficulty).
+  fret_dense:
+    - {line: "{t} = N 0 0", each: ["0", "5760", "960"]}
+    - {line: "{t} = N 1 0", each: ["192", "5760", "960"]}
+    - {line: "{t} = N 2 0", each: ["384", "5760", "960"]}
+    - {line: "{t} = N 3 0", each: ["576", "5760", "960"]}
+    - {line: "{t} = N 4 0", each: ["768", "5760", "960"]}
+  fret_sparse:
+    - {line: "{t} = N 2 0", each: ["0", "5760", "384"]}
+  # 81 snares over 80 s with a star power phrase and a fill (a full-length drum part).
+  drum_long:
+    - {line: "{t} = N 1 0", each: ["0", "30721", "384"]}
+    - "0 = S 2 768"
+  vocal_base:
+    - "0 note 105 1536"
+    - "0 note 60 192"
+    - "0 lyric Hel-"
+    - "384 note 62 192"
+    - "384 lyric lo"
+    - "768 note 64 192"
+    - "768 lyric world"
+
+# ---------------------------------------------------------------- published rules (error and warning)
+published:
+  # guitar and bass: chords
+  - rule: pub.gb.expert.no_3chord_green_orange
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0", "4608 = N 4 0"]}
+  - rule: pub.gb.hard.max_chord_two
+    part: guitar
+    difficulty: hard
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0", "4608 = N 2 0"]}
+  - rule: pub.gb.hard.no_green_orange_chord
+    part: guitar
+    difficulty: hard
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 4 0"]}
+    scan: [difficultyForbiddenNote]
+  - rule: pub.gb.medium.max_chord_two
+    part: bass
+    difficulty: medium
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 1 0", "4608 = N 2 0", "4608 = N 3 0"]}
+  - rule: pub.gb.medium.no_wide_chords
+    part: guitar
+    difficulty: medium
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 3 0"]}
+    scan: [difficultyForbiddenNote]
+  - rule: pub.gb.easy.no_chords
+    part: guitar
+    difficulty: easy
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0"]}
+  - rule: pub.scan.fret.medium_no_orange
+    part: guitar
+    difficulty: medium
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 4 0"]}
+    scan: [difficultyForbiddenNote]
+  - rule: pub.scan.fret.easy_no_orange_blue
+    part: keys
+    difficulty: easy
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 3 0"]}
+    scan: [difficultyForbiddenNote]
+  - rule: pub.scan.fret.max_chord_four
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": [{line: "4608 = N {t} 0", each: ["0", "5", "1"]}]}
+    scan: [invalidChord]
+  # guitar, bass, keys: sustains and overlaps
+  - rule: pub.gb.all.sustain_gap_32nd
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 2 384", "5004 = N 1 0"]} # gap 12 ticks = 1/16 beat (31 ms)
+    scan: [badSustainGap]
+  - rule: pub.gb.all.no_overlap
+    part: bass
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 2 384", "4800 = N 1 0"]}
+  - rule: pub.gb.expert.sustain_min_length
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 2 48", "4704 = N 1 0"]} # 120 BPM: needs more than 3/4 beat to the next note
+  - rule: pub.gb.easy.sustain_gap_quarter
+    part: guitar
+    difficulty: easy
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 2 384", "5088 = N 1 0"]} # gap 1/2 beat
+  - rule: pub.keys.all.sustained_chord_gap
+    part: keys
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 384", "4608 = N 1 384", "5040 = N 2 0"]} # gap 1/4 beat
+  - rule: pub.keys.all.max_three_held
+    part: keys
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": [{line: "4608 = N {t} 0", each: ["0", "4", "1"]}]}
+  # lane use across difficulties (track scope)
+  - rule: pub.gb.all.lane_consistency
+    part: guitar
+    difficulty: hard
+    base:
+      "{expert}": [{recipe: base}, "4608 = N 0 0"]
+      "{track}": [{recipe: base}, "4608 = N 0 0"]
+    remove: {"{track}": ["4608 = N 0 0"]}
+  - rule: pub.keys.all.lane_consistency
+    part: keys
+    difficulty: medium
+    base:
+      "{expert}": [{recipe: base}, "4608 = N 4 0"]
+      "{track}": [{recipe: base}, "4608 = N 4 0"]
+    remove: {"{track}": ["4608 = N 4 0"]}
+  # HOPOs
+  - rule: pub.gb.medium_easy.no_forced_hopo
+    part: guitar
+    difficulty: medium
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 5 0"]} # forced flip of a strum
+  - rule: pub.gb.all.repeat_gem_strummed
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 2 0", "4608 = N 5 0"]} # yellow after yellow, forced to a HOPO
+  - rule: pub.gb.hard.no_chord_to_chord_hopo
+    part: guitar
+    difficulty: hard
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0", "4704 = N 2 0", "4704 = N 3 0", "4704 = N 5 0"]}
+  # keys chords
+  - rule: pub.keys.medium.max_chord_two
+    part: keys
+    difficulty: medium
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 1 0", "4608 = N 2 0", "4608 = N 3 0"]}
+  - rule: pub.keys.easy.no_chords
+    part: keys
+    difficulty: easy
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0"]}
+  - rule: pub.keys.hard.no_green_orange_chord
+    part: keys
+    difficulty: hard
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 4 0"]}
+    scan: [difficultyForbiddenNote]
+  # drums
+  - rule: pub.drums.all.max_two_hands
+    part: drums
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 1 0", "4608 = N 2 0", "4608 = N 3 0"]} # a 3-hand hit
+    scan: [invalidChord]
+  - rule: pub.drums.medium.max_two_gems
+    part: drums
+    difficulty: medium
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0", "4608 = N 2 0"]}
+  - rule: pub.drums.easy.no_kick_with_hands
+    part: drums
+    difficulty: easy
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N 1 0"]}
+    scan: [difficultyForbiddenNote]
+  - rule: pub.drums.lower.no_double_kick
+    part: drums
+    difficulty: hard
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 32 0"]}
+    scan: [difficultyForbiddenNote]
+  - rule: pub.drums.all.fill_not_over_roll
+    part: drums
+    difficulty: expert
+    base: {"{track}": [{recipe: base}, "4608 = N 1 0", "4608 = S 64 384"]}
+    add: {"{track}": ["4608 = S 65 384"]}
+  - rule: pub.drums.all.fill_not_in_solo
+    part: drums
+    difficulty: expert
+    base: {"{track}": [{recipe: base}, "4608 = N 1 0", "4608 = S 64 384"]}
+    add: {"{track}": ["4224 = E solo", "5376 = E soloend"]}
+  - rule: pub.drums.all.sp_not_touching_fill
+    part: drums
+    difficulty: expert
+    base: {"{track}": [{recipe: base}, "4992 = N 1 0", "4992 = S 64 384"]}
+    add: {"{track}": ["4608 = S 2 384"]} # ends where the fill starts
+  - rule: pub.drums.all.solo_max_four_sp
+    part: drums
+    difficulty: expert
+    base: {"{track}": [{recipe: base}, "0 = E solo", "3072 = E soloend"]}
+    add: {"{track}": [{line: "{t} = S 2 192", each: ["384", "2305", "384"]}]} # six phrases in one solo
+  - rule: pub.drums.track.has_fills
+    part: drums
+    difficulty: expert
+    base: {"{track}": [{recipe: drum_long}, "7680 = S 64 384"]}
+    remove: {"{track}": ["7680 = S 64 384"]}
+    scan: [noDrumActivationLanes]
+  # star power and solos (any part)
+  - rule: pub.sp.all.not_empty
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = S 2 384"]}
+    scan: [emptyStarPower]
+  - rule: pub.sp.all.no_overlap
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}, "0 = S 2 768"]}
+    add: {"{track}": ["384 = S 2 768"]}
+  - rule: pub.solo.all.not_empty
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = E solo", "4992 = E soloend"]}
+    scan: [emptySoloSection]
+  # scan-chart's track checks
+  - rule: pub.scan.track.difficulty_reduced
+    part: guitar
+    difficulty: hard
+    base:
+      "{expert}": [{recipe: fret_dense}]
+      "{track}": [{recipe: fret_sparse}]
+    drop: ["{track}"]
+    add: {"{track}": [{recipe: fret_dense}]}
+    scan: [difficultyNotReduced]
+  - rule: pub.scan.track.has_expert
+    part: bass
+    difficulty: hard
+    base:
+      "{expert}": [{recipe: base}]
+      "{track}": [{recipe: base}]
+    drop: ["{expert}"]
+    scan: [noExpert]
+  - rule: pub.scan.all.broken_note
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4610 = N 1 0"]} # 2 ticks = 5 ms apart
+    scan: [brokenNote]
+  - rule: pub.scan.fret.bad_sustain_gap
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 2 384", "4997 = N 1 0"]} # 5 ticks = 13 ms after the sustain ends
+    scan: [badSustainGap]
+  # song
+  - rule: pub.song.end_event
+    part: song
+    difficulty: none
+    base: {"ExpertSingle": [{recipe: fret_base}]}
+    add: {Events: ['1536 = E "end"']} # before the last note
+    scan: [badEndEvent]
+  - rule: pub.song.time_signature_aligned
+    part: song
+    difficulty: none
+    base: {"ExpertSingle": [{recipe: fret_base}]}
+    add: {SyncTrack: ["1000 = TS 3"]}
+    scan: [misalignedTimeSignature]
+  - rule: pub.song.tempo_mapped
+    part: song
+    difficulty: none
+    base:
+      SyncTrack: ["0 = TS 4", "0 = B 120000", "1536 = B 121000"]
+      ExpertSingle: [{recipe: fret_base}]
+    remove: {SyncTrack: ["1536 = B 121000"]}
+    scan: [isDefaultBPM]
+  # vocals (.mid)
+  - rule: pub.vocals.phrase_min_quarter
+    part: vocals
+    difficulty: none
+    format: mid
+    base: {"{track}": [{recipe: vocal_base}]}
+    add: {"{track}": ["2304 note 105 96", "2304 note 60 48", "2304 lyric yeah"]} # a half-beat phrase
+  - rule: pub.vocals.note_gap
+    part: vocals
+    difficulty: none
+    format: mid
+    base: {"{track}": [{recipe: vocal_base}]}
+    add: {"{track}": ["2304 note 105 768", "2304 note 60 192", "2304 lyric to-", "2496 note 62 192", "2496 lyric uch"]}
+  - rule: pub.vocals.pitch_range
+    part: vocals
+    difficulty: none
+    format: mid
+    base: {"{track}": [{recipe: vocal_base}]}
+    add: {"{track}": ["2304 note 105 384", "2304 note 84 192", "2304 lyric high"]}
+
+# ---------------------------------------------------------------- mining templates (mined rules)
+# One recipe per `kind: rule` template of templates.yaml. Names in braces are the template's sweep values
+# (from `combo_of(record)`), `derive`d values and `res`; the record gives part and difficulty.
+templates:
+  grid_by_difficulty:
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4615 = N 1 0"]} # 7 ticks past a beat: grid "other", outside every allowed set
+  min_ioi_by_difficulty:
+    derive: {at: "3072 + min_beats * res / 2"}
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["{at} = N 1 0"]} # half the minimum after the last base note
+  note_runs_by_tempo:
+    base:
+      SyncTrack: ["0 = TS 4", "0 = B 180000"] # above every swept bpm
+      "{track}": [{recipe: base}]
+    add: {"{track}": [{line: "{t} = N 1 0", each: ["4608", "4608 + (max_run + 1) * res / 2", "res / 2"]}]}
+  chord_size_max_by_difficulty:
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": [{line: "4608 = N {t} 0", each: ["0", "max_size + 1", "1"]}]}
+  chord_shape_by_difficulty:
+    derive:
+      na: '0 if a == "G" else 1 if a == "R" else 2 if a == "Y" else 3 if a == "B" else 4'
+      nb: '0 if b == "G" else 1 if b == "R" else 2 if b == "Y" else 3 if b == "B" else 4'
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N {na} 0", "4608 = N {nb} 0"]}
+  lane_use_by_difficulty:
+    derive:
+      base_lane: '0 if lane == "Y" else 2'
+      n: '0 if lane == "G" else 1 if lane == "R" else 2 if lane == "Y" else 3 if lane == "B" else 4 if lane == "O" else 7'
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N {n} 0"]}
+  fret_jump_by_difficulty:
+    derive:
+      na: '0 if a == "G" else 1'
+      nb: '3 if b == "B" else 4'
+      at: "4608 + quick_beats * res"
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N {na} 0", "{at} = N {nb} 0"]} # exactly the quick spacing: not more
+  sustain_min_length_by_tempo:
+    derive: {len: "min_beats * res / 2"}
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 1 {len}"]}
+  sustain_gap_by_difficulty:
+    derive: {at: "4608 + 384 + min_gap * res / 2"}
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 1 384", "{at} = N 3 0"]}
+  sustain_overlap:
+    base: {"{track}": [{recipe: base}]}
+    add:
+      "{track}":
+        - {line: "4608 = N {t} 0", each: ["0", "min(max_held + 1, 5)", "1"]}
+        - {line: "4608 = N 7 0", when: "max_held >= 5"} # open plus five frets: six gems
+  hopo_use_by_difficulty:
+    derive: {flag: '5 if kind == "hopo" else 6'}
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", "4608 = N {flag} 0"]}
+  drum_hands_by_difficulty:
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", {line: "4608 = N {t} 0", each: ["1", "max_gems + 1", "1"]}]}
+  drum_kick_pairing_by_difficulty:
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 0 0", {line: "4608 = N {t} 0", each: ["1", "min_hands + 1", "1"]}]}
+  drum_kick_grid_by_tempo:
+    base:
+      SyncTrack: ["0 = TS 4", "0 = B 150000"] # at or above every swept bpm
+      "{track}": [{recipe: base}]
+    add: {"{track}": ["4656 = N 0 0"]} # a kick on a 16th
+  drum_limb_independence:
+    base: {"{track}": [{recipe: base}]}
+    add:
+      "{track}":
+        - {line: "{t} = N 2 0", each: ["4608", "5377", "96"]} # yellow cymbal 8ths
+        - {line: "{t} = N 66 0", each: ["4608", "5377", "96"]}
+        - "4656 = N 1 0" # a snare between two cymbals, a 16th after the previous hit
+  drum_same_lane_min_gap:
+    derive: {at: "4608 + max(1, min_ms / 2 / (500 / res))"}
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 1 0", "{at} = N 1 0"]}
+  drum_two_tom_onsets:
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": [{line: "4608 = N {t} 0", each: ["2", "3 + max_toms", "1"]}]}
+  drum_close_hands_window:
+    derive:
+      step: "max(1, window_ms / 4 / (500 / res))"
+      a2: "4608 + step"
+      a3: "4608 + 2 * step"
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 1 0", "{a2} = N 2 0", "{a3} = N 3 0"]}
+
+# ---------------------------------------------------------------- scan-chart codes with no published rule
+scan:
+  - id: scan.no_notes
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    drop: ["{track}"]
+    scan: [noNotes]
+  - id: scan.empty_flex_lane
+    part: drums
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = S 65 384"]}
+    scan: [emptyFlexLane]
+  - id: scan.small_leading_silence
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{line: "{t} = N 2 0", each: ["768", "3073", "384"]}]}
+    add: {"{track}": ["192 = N 1 0"]} # 0.5 s, under scan-chart's 1000 ms
+    scan: [smallLeadingSilence]
+  - id: scan.no_star_power
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{line: "{t} = N 2 0", each: ["0", "30721", "384"]}, "0 = S 2 768"]}
+    remove: {"{track}": ["0 = S 2 768"]} # 81 notes over 80 s: scan-chart wants star power
+    scan: [noStarPower]
+  - id: scan.baby_sustain
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    add: {"{track}": ["4608 = N 2 20"]} # 52 ms, under scan-chart's 100 ms
+    scan: [babySustain]
+  - id: scan.no_sections
+    part: guitar
+    difficulty: expert
+    base: {"{track}": [{recipe: base}]}
+    remove: {Events: ['0 = E "section Intro"']}
+    scan: [noSections]
+
+not_covered:
+  templates:
+    reduction_subset: "feature_threshold template: mine.mined_records turns only `kind: rule` templates into lint records, so it never becomes a lint rule to mutate"
+  scan:
+    badStarPower: "star power rejected because of the song.ini multiplier_note setting: a packaging setting the writer never sets, not a chart edit"
+    noChart: "folder level: no chart file (packaging, not chart content)"
+    invalidChart: "folder level: unreadable chart file"
+    badChart: "folder level: chart file scan-chart cannot parse"
+    multipleChart: "folder level: two chart files"
+    invalidIni: "song.ini, not chart content"
+    badIniLine: "song.ini, not chart content"
+    multipleIniFiles: "song.ini, not chart content"
+    invalidMetadata: "song.ini metadata"
+    invalidValue: "song.ini metadata"
+    noMetadata: "song.ini metadata"
+    missingValue: "song.ini metadata"
+    extraValue: "song.ini metadata"
+    invalidAudio: "audio files"
+    badAudio: "audio files"
+    multipleAudio: "audio files"
+    noAudio: "audio files"
+    multipleAlbumArt: "album art"
+    badAlbumArt: "album art"
+    noAlbumArt: "album art"
+    albumArtSize: "album art"
+    multipleVideo: "video files"
+    badVideo: "video files"
