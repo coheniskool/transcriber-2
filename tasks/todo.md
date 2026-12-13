@@ -127,10 +127,10 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [ ] **CHECKPOINT 2.5:** Aaron reviews style guide, decides conflicts
 
 ## Stage 3: Outputs (M3)
-- [ ] W1 T16 Piano output · CP2 · Sonnet 5.5 / medium · M
+- [x] W1 T16 Piano output · CP2 · Sonnet 5.5 / medium · M (DONE 2026-12-13, merged; `t2 piano`; readability not reviewed by a person)
 - [ ] W1 T17a Guitar mapping + builder interface · CP2.5 · Opus 5.5 / high · M
-- [ ] W1 T17b `notes.mid` serialiser · S2 T8 (CP2.5 as written) · Sonnet 5.5 / medium · M (parallel to T17a)
-- [ ] W1 T17c `song.ini` + stem export · T8 (CP2.5 as written) · Sonnet 5.5 / medium · S (parallel to T17a)
+- [x] W1 T17b `notes.mid` serialiser · S2 T8 (CP2.5 as written) · Sonnet 5.5 / medium · M (parallel to T17a) (DONE 2026-12-13, merged; round trip 20/20 Tier 1 charts)
+- [x] W1 T17c `song.ini` + stem export · T8 (CP2.5 as written) · Sonnet 5.5 / medium · S (parallel to T17a) (DONE 2026-12-13, merged; `t2 export`; not loaded in Clone Hero; decide before CP3: keys stem contains the guitar)
 - [ ] W1 T17d Bass, drums, keys, vocals builders · T17a T17b · Sonnet 5.5 / medium · M
 - [ ] W1 T17f Gameplay stage: sections, star power, drum fills (replaces STRUM's), BRE off, CHOpt + scan-chart · T17d S4 · Sonnet 5.5 / medium · M (v4, rewritten v5)
 - [ ] W1 T17e Real-song folder check · T17b T17c T17d T17f · Haiku 5.5 / low · S (Aaron's in-game check at CP3)
