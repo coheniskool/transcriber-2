@@ -13,7 +13,8 @@ flag with no span), the marker that encodes it is added.
 - Instrument-wide `.mid` notes (103-127) are the union over the part's difficulties.
 - Not kept, because the model does not hold them: drum note lengths, marker velocities, channels, and
   tracks S2 does not decode (venue, beat, pro keys, ...).
-- Text is written byte for byte for a parsed `.mid` (S2 reads latin-1) and as UTF-8 otherwise.
+- Text is written as UTF-8. A parsed `.mid` with latin-1 text therefore reads back the same but is not
+  byte for byte equal.
 """
 
 from __future__ import annotations
@@ -160,8 +161,7 @@ class _Writer:
         return self.tick(s.tick, s.start), self.tick(s.tick_end, s.end)
 
     def text(self, text: str, kind: str = "text") -> mido.MetaMessage:
-        if self.chart.format != "mid":
-            text = text.encode("utf-8").decode("latin-1")
+        text = text.encode("utf-8").decode("latin-1")  # mido encodes latin-1: UTF-8 bytes
         if kind == "lyrics":
             return mido.MetaMessage("lyrics", text=text)
         return mido.MetaMessage(kind, text=text)

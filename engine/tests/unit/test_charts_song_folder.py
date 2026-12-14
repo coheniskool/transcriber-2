@@ -213,3 +213,92 @@ def test_cli_eighthnote_hopo(tmp_path: Path, capsys: pytest.CaptureFixture[str])
     capsys.readouterr()
     assert cli.main(["export", str(out), str(tmp_path / "ch2")]) == 0
     assert "eighthnote_hopo" not in parse_song_ini(tmp_path / "ch2" / "song.ini")
+
+
+def stereo(*hz: float) -> np.ndarray:
+    t = np.arange(round(SR * SECONDS)) / SR
+    wave = sum(0.15 * np.sin(2 * np.pi * f * t) for f in hz)
+    return np.stack([wave, wave], axis=1)
+
+
+def amount(part: np.ndarray, x: np.ndarray) -> float:
+    """How many times `part` is inside `x` (projection; 1 = once)."""
+    return float(np.sum(part * x) / np.sum(part * part))
+
+
+def make_separated(root: Path, **kw: str) -> dict[str, np.ndarray]:
+    """A run whose keys stem is htdemucs `other`: it holds the guitar as well as the rest."""
+    make_run(root, **kw)
+    hz = {"drums": 200.0, "bass": 250.0, "guitar": 300.0, "vocals": 400.0, "rest": 700.0}
+    parts = {name: stereo(f) for name, f in hz.items()}
+    sf.write(str(root / "source.flac"), sum(parts.values()), SR)
+    for name in ("drums", "bass", "guitar", "vocals"):
+        sf.write(str(root / "stems" / f"{name}.flac"), parts[name], SR)
+    sf.write(str(root / "stems" / "keys.flac"), parts["guitar"] + parts["rest"], SR)
+    af = io.load(root / "analysis.json")
+    af.stems["keys"].value.model, af.stems["keys"].value.model_stem = "htdemucs", "other"
+    io.dump(af, root / "analysis.json")
+    return parts
+
+
+def read_sum(folder: Path) -> np.ndarray:
+    return sum(sf.read(str(folder / n), always_2d=True)[0] for n in audio_files(folder))
+
+
+def test_separated_keys_does_not_play_the_guitar_twice(tmp_path: Path) -> None:
+    parts = make_separated(tmp_path / "run")
+    write_song_folder(make_run(tmp_path / "old"), tmp_path / "ch")  # leaves a keys.ogg behind
+    r = write_song_folder(tmp_path / "run", tmp_path / "ch")
+    assert audio_files(r.folder) == [
+        "bass.ogg",
+        "drums.ogg",
+        "guitar.ogg",
+        "song.ogg",
+        "vocals.ogg",
+    ]
+    total = read_sum(r.folder)
+    assert amount(parts["guitar"], total) == pytest.approx(1.0, abs=0.03)
+    assert amount(parts["rest"], total) == pytest.approx(1.0, abs=0.03)
+    song = sf.read(str(r.folder / "song.ogg"), always_2d=True)[0]
+    assert amount(parts["guitar"], song) == pytest.approx(0.0, abs=0.03)
+    assert any("keys.ogg" in n for n in r.notes)
+    assert {a.name: a.source for a in r.audio}["song.ogg"] == tmp_path / "run" / "source.flac"
+
+
+@pytest.mark.parametrize("with_extra", [True, False])
+def test_stems_input_without_keys(tmp_path: Path, with_extra: bool) -> None:
+    given = tmp_path / "given"
+    tone(given / "guitar.ogg")
+    if with_extra:
+        tone(given / "song.ogg", 900.0, seconds=3.0)
+    out = tmp_path / "run"
+    parts = make_separated(out, uri=str(given), kind="stems")
+    af = io.load(out / "analysis.json")
+    for name in ("drums", "bass", "guitar", "vocals"):
+        af.stems[name].value.model = af.stems[name].value.model_stem = None
+    io.dump(af, out / "analysis.json")
+    r = write_song_folder(out, tmp_path / "ch")
+    assert "keys.ogg" not in audio_files(r.folder)
+    # a real backing track wins; without one or a full-mix file, the source is only the stems' sum
+    assert ("song.ogg" in audio_files(r.folder)) is with_extra
+    if with_extra:
+        backing = {a.name: a.source for a in r.audio}["song.ogg"]
+        assert backing == given / "song.ogg"
+    else:
+        total = read_sum(r.folder)
+        assert amount(parts["guitar"], total) == pytest.approx(1.0, abs=0.03)
+
+
+def test_stems_input_with_full_mix_and_no_keys_gets_the_rest(tmp_path: Path) -> None:
+    given = tmp_path / "given"
+    tone(given / "guitar.ogg")
+    tone(given / "mix.ogg")
+    out = tmp_path / "run"
+    parts = make_separated(out, uri=str(given), kind="stems")
+    af = io.load(out / "analysis.json")
+    for name in ("drums", "bass", "guitar", "vocals"):
+        af.stems[name].value.model = af.stems[name].value.model_stem = None
+    io.dump(af, out / "analysis.json")
+    r = write_song_folder(out, tmp_path / "ch")
+    song = sf.read(str(r.folder / "song.ogg"), always_2d=True)[0]
+    assert amount(parts["rest"], song) == pytest.approx(1.0, abs=0.03)

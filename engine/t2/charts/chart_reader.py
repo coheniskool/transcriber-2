@@ -20,6 +20,7 @@ unknown special phrases likewise (`"S<n>:<length>"`), other text events stay ver
 
 from __future__ import annotations
 
+import codecs
 import re
 from collections import defaultdict
 from collections.abc import Mapping
@@ -76,7 +77,7 @@ def read_chart_file(path: Path | str, ini: Mapping[str, object] | None = None) -
     `[Section]` blocks at all.
     """
     ini = dict(ini or {})
-    sections = _split_sections(Path(path).read_text(encoding="utf-8-sig", errors="replace"))
+    sections = _split_sections(_read_lines(Path(path)))
     if not sections:
         raise ValueError(f"{path}: not a .chart file (no [Section] blocks)")
 
@@ -164,13 +165,24 @@ def _read_tracks(
 # ── Text parsing ────────────────────────────────────────────────────────────────
 
 
-def _split_sections(text: str) -> dict[str, list[str]]:
+def _read_lines(path: Path) -> list[str]:
+    """Each line as UTF-8 (BOM tolerant), or latin-1 when it is not valid UTF-8."""
+    out = []
+    for raw in path.read_bytes().removeprefix(codecs.BOM_UTF8).splitlines():
+        try:
+            out.append(raw.decode("utf-8"))
+        except UnicodeDecodeError:
+            out.append(raw.decode("latin-1"))
+    return out
+
+
+def _split_sections(lines: list[str]) -> dict[str, list[str]]:
     """Section name (lower case) -> body lines; the first block of a name wins."""
     out: dict[str, list[str]] = {}
     name: str | None = None
     body: list[str] = []
     depth = False
-    for raw in text.splitlines():
+    for raw in lines:
         line = raw.strip()
         if not line:
             continue
@@ -482,9 +494,7 @@ def _drums(diff, events, clock, drum_type, mix, coda_tick, ini) -> Track | None:
         _add_raw_notes(track, tick, items, _DRUM_KNOWN, clock)
         for n in gems:  # a 2x kick sorts before the plain kick, as in the .mid decoder
             disco = _state_at(mix[diff], tick)
-            track.hits.append(
-                _drum_hit(n, tick, markers, accents, ghosts, disco, drum_type, clock)
-            )
+            track.hits.append(_drum_hit(n, tick, markers, accents, ghosts, disco, drum_type, clock))
     if orphans:
         track.settings["orphan_modifiers"] = orphans
     _walk(track, events, clock, _Phrases(clock, track, True, coda_tick))
