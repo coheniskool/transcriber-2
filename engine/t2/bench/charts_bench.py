@@ -10,7 +10,9 @@ Protocol: `tasks/findings/T20a.md`; metrics, offsets and tables are R4's `eval-v
 `--set dev` (default) is the smoke test: first 3 shared dev songs plus the first keys-dev song, or `--only`.
 `--set locked` is T20c's one CP3 run: every song of the five locked manifests, both arms, one log line written
 before the first song; a second run is refused. No report is written when a sanity check (T20a section 9)
-fails: `<out>/refused.json` lists the checks.
+fails: `<out>/refused.json` lists the checks. A song whose detectors, chart build or scoring fail is listed in
+the report; an arm with more than 10% failed songs has its headline blocked. A dev run refuses any song of R13's
+locked sets.
 """
 
 from __future__ import annotations
@@ -38,7 +40,7 @@ from t2.bench.a2_metrics import score_vocals
 from t2.bench.canon import CanonTrack, Gem, canonicalise, from_gems
 from t2.bench.eval_run import load_pred_track, shift_clock, song_offset
 from t2.bench.eval_v2 import score_part, strum_method
-from t2.bench.offsets import OffsetCache, OffsetRecord, sha256_file
+from t2.bench.offsets import OffsetCache, OffsetRecord, headline_blocked, sha256_file
 from t2.bench.onset_f1 import match_times
 from t2.overrides.chart_ref import _chart_file, read_beat_fn, read_chart_part, read_chart_vocals
 from t2.schema.events import Track
@@ -49,6 +51,7 @@ SETS = Path(r"F:\transcriber-2\sets\r13")
 ROWS = Path(r"F:\transcriber-2\out\r14b-redraw\rows")
 PRIOR_OUT = Path(r"F:\transcriber-2\out\r15b")  # R15 rerun: its summed mixes and T7 baseline
 CEILING = Path(r"F:\transcriber-2\out\s5\ceiling.json")
+PRIORS = Path(r"F:\transcriber-2\style\s4c\priors.json")  # T17f's gameplay prior
 MAIN_SCAN_TOOLS = Path(r"C:\Users\aaron\Claude and Projects\transcriber-2\tools\scan")
 
 PARTS = rep.INSTRUMENTS  # drums, guitar, bass, keys, vocals
@@ -86,6 +89,10 @@ class Refused(RuntimeError):
     """The run or the report is not allowed."""
 
 
+class BuildFailed(RuntimeError):
+    """The chart build script exited non-zero: that song failed."""
+
+
 def _script(name: str):
     """A module from `engine/scripts` (not a package)."""
     spec = importlib.util.spec_from_file_location(f"t2_script_{name}", ENGINE / "scripts" / name)
@@ -95,18 +102,29 @@ def _script(name: str):
 
 
 def build_chart_folder(run_dir: Path, dest: Path, scan_tools: Path | None = None) -> dict:
-    """The one chart build of the bench: `scripts/t17a_build.py --all-parts`, so every stage the builder gains
-    (T17f's gameplay stage) is benched without a change here. Returns its summary (`<dest>.build.json`)."""
+    """The one chart build of the bench: `scripts/t17a_build.py --all-parts --priors` (the priors turn on T17f's
+    gameplay stage). Returns its summary (`<dest>.build.json`); a non-zero exit raises `BuildFailed`."""
     if dest.exists():
         shutil.rmtree(dest)  # inside the bench's own output folder
     dest.parent.mkdir(parents=True, exist_ok=True)
-    argv = [str(run_dir), str(dest), "--all-parts"]
+    argv = [str(run_dir), str(dest), "--all-parts", "--priors", str(PRIORS)]
     if scan_tools:
         argv += ["--scan-tools", str(scan_tools)]
     log = stdio.StringIO()
     with contextlib.redirect_stdout(log):
-        _script("t17a_build.py").main(argv)
-    return json.loads(dest.with_name(dest.name + ".build.json").read_text(encoding="utf-8"))
+        rc = _script("t17a_build.py").main(argv)
+    summary = json.loads(dest.with_name(dest.name + ".build.json").read_text(encoding="utf-8"))
+    if rc:
+        why = {
+            "scan": (summary.get("scan") or {}).get("counts"),
+            "published_mid": summary.get("published_mid"),
+            "roundtrip_differs": [
+                p for p, ok in (summary.get("midi_roundtrip_equal") or {}).items() if not ok
+            ],
+            "chopt": summary.get("chopt"),
+        }
+        raise BuildFailed(f"t17a_build.py exit {rc}: {json.dumps(why)}")
+    return summary
 
 
 # ── plan ────────────────────────────────────────────────────────────────────────
@@ -183,6 +201,48 @@ def song_index(ids) -> dict[str, dict]:
     return out
 
 
+# ── guards ──────────────────────────────────────────────────────────────────────
+
+
+def check_options(a: argparse.Namespace) -> None:
+    """A locked run takes the defaults only; `--shuffle ioi` is the check known to fail (T20a section 9)."""
+    dev_only = {"--only": a.only, "--reuse": a.reuse, "--parts": a.parts, "--sabotage": a.sabotage,
+                "--shuffle ioi": a.shuffle != "uniform", "--release-rows": a.release_rows,
+                "--skip-mutation-suite": a.skip_mutation_suite}  # fmt: skip
+    if a.set == "locked" and any(dev_only.values()):
+        raise Refused(f"dev-only options on a locked run: {[k for k, v in dev_only.items() if v]}")
+
+
+def song_keys(ids) -> dict[str, str]:
+    """id -> `song_key` (artist and title, so every version of a song) from the library index."""
+    import pandas as pd
+
+    d = pd.read_parquet(config.datasets_dir() / "ch-index.parquet", columns=["id", "song_key"])
+    keys = d.set_index("id")["song_key"]
+    unknown = [i for i in ids if i not in keys.index]
+    if unknown:
+        raise Refused(f"not in the library index, so not checkable against the locked sets: {unknown}")
+    return {i: str(keys[i]) for i in ids}
+
+
+def refuse_locked_songs(ids: Sequence[str]) -> None:
+    """A dev run must hold no locked song, by id or `song_key`, whatever `--sets` points at."""
+    locked: set[str] = set()
+    for p in PARTS:
+        path = SETS / f"{p}-locked.json"
+        if not path.is_file():
+            raise Refused(f"no locked manifest {path}: the dev songs cannot be checked")
+        m = sets.load_manifest(path)
+        if m["sha256"] != MANIFESTS_R13[p]:
+            raise Refused(f"{path} is not R13's section 7 manifest")
+        locked.update(m["ids"])
+    keys = song_keys(sorted(locked | set(ids)))
+    locked_keys = {keys[i] for i in locked}
+    bad = sorted({i for i in ids if i in locked or keys[i] in locked_keys})
+    if bad:
+        raise Refused(f"locked songs in a dev run: {bad}")
+
+
 # ── locked-run line (T20a section 11) ───────────────────────────────────────────
 
 
@@ -257,6 +317,13 @@ def find_run_dir(entry: dict, out: Path, reuse: dict[str, Path]) -> Path:
     return reuse.get(key) or out / "runs" / entry["arm"] / entry["slug"]
 
 
+def _finished(r15, run_dir: Path, parts) -> bool:
+    try:
+        return r15.finished(run_dir, parts)
+    except Exception:  # noqa: BLE001 - an unreadable analysis.json is an unfinished song
+        return False
+
+
 def run_detectors(plan: dict, out: Path, reuse: dict[str, Path]) -> list[str]:
     r15 = _script("r15_run.py")
     index = song_index({e["id"] for e in plan["entries"]})
@@ -265,7 +332,7 @@ def run_detectors(plan: dict, out: Path, reuse: dict[str, Path]) -> list[str]:
         dst = find_run_dir(e, out, reuse)
         tag = f"[{n}/{len(plan['entries'])}] {e['arm']} {e['slug']}"
         meta = index[e["id"]]
-        if meta["audio_match"] != "pass" or r15.finished(dst, e["parts"]):
+        if meta["audio_match"] != "pass" or _finished(r15, dst, e["parts"]):
             print(f"{tag}: nothing to run", flush=True)
             continue
         rc: object = None
@@ -282,7 +349,7 @@ def run_detectors(plan: dict, out: Path, reuse: dict[str, Path]) -> list[str]:
             rc = r15.t2_run(audio, dst)
         except Exception as err:  # noqa: BLE001 - one song must not cost the rest of the night
             rc = f"{type(err).__name__}: {err}"
-        if not r15.finished(dst, e["parts"]):
+        if not _finished(r15, dst, e["parts"]):
             failed.append(f"{tag} rc={rc}")
         print(f"== {tag} rc={rc}", flush=True)
     return failed
@@ -629,14 +696,20 @@ def score_song(
 # ── cache ───────────────────────────────────────────────────────────────────────
 
 
-def code_fingerprint() -> str:
-    """Hash of the code that builds and scores, so a changed builder (T17f) invalidates cached songs."""
+def code_files() -> list[Path]:
+    """The code and data files that decide what is built and scored."""
     files = [*sorted((ENGINE / "t2" / "charts").rglob("*.py")), ENGINE / "scripts" / "t17a_build.py"]
     files += [ENGINE / "t2" / "bench" / f"{n}.py" for n in
               ("charts_bench", "eval_v2", "eval_run", "canon", "a2_metrics", "onset_f1", "offsets")]  # fmt: skip
-    files += [ENGINE / "t2" / "style" / f"{n}.py" for n in ("distance", "features")]
+    style = ("distance.py", "features.py", "priors.py", "bins.py", "bins.yaml", "gameplay.py")
+    files += [ENGINE / "t2" / "style" / n for n in style]
+    return [*files, PRIORS]
+
+
+def code_fingerprint() -> str:
+    """Hash of `code_files`, so a changed builder or prior invalidates cached songs and a locked resume."""
     h = hashlib.sha256()
-    for f in files:
+    for f in code_files():
         h.update(f.read_bytes())
     return h.hexdigest()
 
@@ -783,6 +856,40 @@ def t10_ac13(chart_rows: Sequence[dict]) -> list[dict]:
     return out
 
 
+def blocked_arms(attempted: dict[str, int], failed: Sequence[dict]) -> dict[str, str]:
+    """arm -> reason, for arms where more than 10% of the songs failed (R4's missing-offset threshold)."""
+    out = {}
+    for arm, n in attempted.items():
+        k = sum(f["arm"] == arm for f in failed)
+        if headline_blocked(n, k):
+            out[arm] = f"blocked ({k}/{n} songs failed)"
+    return out
+
+
+def apply_failures(report: dict, failed: Sequence[dict], blocked: dict[str, str]) -> None:
+    """List the failed songs; a blocked arm loses its headline and AC9 verdicts (the `per song` view mixes
+    arms, so any blocked arm blocks it). AC13 is not established over charts that are missing."""
+    report["failed_songs"] = list(failed)
+    report["blocked_arms"] = dict(blocked)
+    for r in [*report["T1"], *report["T1_envelope"]]:
+        if r["arm"] in blocked:
+            r["blocked"] = blocked[r["arm"]]
+    report["T0"]["headline_blocked"] = sorted(
+        {f"{r['instrument']}/{r['arm']}" for r in report["T1"] if r["blocked"]}
+    )
+    for r in report["T2"]:
+        reason = blocked.get(r["arm"]) or (r["arm"] == "per song" and next(iter(blocked.values()), None))
+        if reason:
+            r["blocked"] = reason
+            r["verdict"] = {"verdict": "blocked (songs failed)", "gap": None, "upper": None}
+            r["headline_below_published"] = "blocked"
+            r["note"] = r.get("note", "").replace("; writer loses AC9", "")
+    for r in report["T10"]:
+        n = sum(f["arm"] == r["arm"] and r["instrument"] in f["parts"] for f in failed)
+        if n and not r["errors"]:
+            r["ac13"] = f"not established: {n} failed song(s)"
+
+
 def assemble(
     rows: list[dict],
     prov: dict,
@@ -791,6 +898,8 @@ def assemble(
     ceiling: dict,
     baseline: dict | None = None,
     locked: dict | None = None,
+    failed: Sequence[dict] = (),
+    blocked: dict[str, str] | None = None,
 ) -> dict:
     """R4's report on the chart source, with T20a's T1a, T2, writer delta and T10."""
     chart = [r for r in rows if r["source"] == "chart"]
@@ -825,6 +934,7 @@ def assemble(
         else "no accepted baseline"
     )
     report["T10"] = t10_ac13(chart)
+    apply_failures(report, failed, blocked or {})
     return report
 
 
@@ -868,7 +978,8 @@ def render(report: dict) -> str:
          "Headline below published?", "Analysis-source verdict", "Note"],
         [[r["instrument"], r["arm"], r["set"], f"{r['n']} ({r['n_holdout']}/{r['n_unknown']})", ours(r),
           rep._f(r["strum_published"], 3), r["verdict"]["verdict"],
-          f"{rep._f(r['verdict']['gap'], 3)} / {rep._f(r['verdict']['upper'], 3)}", fmt(r["ours_headline"]),
+          f"{rep._f(r['verdict']['gap'], 3)} / {rep._f(r['verdict']['upper'], 3)}",
+          "BLOCKED" if r.get("blocked") else fmt(r["ours_headline"]),
           r["headline_below_published"], r["analysis_verdict"], r["note"]] for r in report["T2"]]),
         "\nKeys: no published figure.\n", report["footnotes"]["strum"]]  # fmt: skip
     t10 = ["T10 AC13", table(
@@ -884,9 +995,16 @@ def render(report: dict) -> str:
         f"song.ini delays other than 0 ms: {h.get('delays') or 'none'}",
         f"excluded: {h.get('excluded') or 'none'}",
         report["baseline"],
+        f"arms with a blocked headline: {report.get('blocked_arms') or 'none'}",
+        f"failed songs: {len(report.get('failed_songs', ()))}",
     ]
     join = lambda block: block[0] + "\n\n" + "\n".join(block[1:]) + "\n"
     body = [keep[1], "\n".join(info) + "\n", join(t1), join(t1a), join(t2), *keep[2:], join(t10)]
+    if report.get("failed_songs"):
+        cell = lambda text: " ".join(str(text).split()).replace("|", "/")
+        body.append(join(["Failed songs", table(["Arm", "Song", "Parts", "Reason"],
+            [[f["arm"], cell(f["slug"]), ",".join(f["parts"]), cell(f["reason"])]
+             for f in report["failed_songs"]])]))  # fmt: skip
     return keep[0] + "\n## " + "\n## ".join(body)
 
 
@@ -927,24 +1045,31 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
         (out / name).unlink(missing_ok=True)
     index = song_index({e["id"] for e in plan["entries"]})
     cache, code = OffsetCache(offsets), code_fingerprint()
-    songs, excluded, broken, analyses = [], [], [], []
+    songs, excluded, failed, analyses = [], [], [], []
+    attempted: dict[str, int] = {}
     r15 = _script("r15_run.py")
+
+    def fail(e: dict, reason: str) -> None:
+        failed.append({"song": e["id"], "slug": e["slug"], "arm": e["arm"], "parts": e["parts"],
+                       "reason": reason})  # fmt: skip
+        print(f"FAILED {e['arm']}/{e['slug']}: {reason}", flush=True)
+
     for e in plan["entries"]:
         meta, run_dir = index[e["id"]], find_run_dir(e, out, reuse)
         tag = f"{e['arm']}/{e['slug']}"
         if meta["audio_match"] != "pass":
             excluded.append(f"{tag}: audio match {meta['audio_match']}")
             continue
-        if not r15.finished(run_dir, e["parts"]):
-            broken.append(f"{tag}: detectors not finished in {run_dir}")
-            print(f"FAILED {broken[-1]}", flush=True)
-            continue
-        key = hashlib.sha256(json.dumps(
-            [e, meta, str(run_dir), sha256_file(run_dir / "analysis.json"),
-             sha256_file(_chart_file(Path(meta["chart"]))), code, shuffle, sabotage, str(offsets)],
-            sort_keys=True).encode()).hexdigest()  # fmt: skip
+        attempted[e["arm"]] = attempted.get(e["arm"], 0) + 1
         work = out / "work" / e["arm"] / e["slug"]
         try:
+            if not r15.finished(run_dir, e["parts"]):
+                fail(e, f"detectors not finished in {run_dir}")
+                continue
+            key = hashlib.sha256(json.dumps(
+                [e, meta, str(run_dir), sha256_file(run_dir / "analysis.json"),
+                 sha256_file(_chart_file(Path(meta["chart"]))), code, shuffle, sabotage, str(offsets)],
+                sort_keys=True).encode()).hexdigest()  # fmt: skip
             res = cached_song(
                 out / "songs" / e["arm"] / f"{e['slug']}.json",
                 key,
@@ -953,13 +1078,13 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
                     scan_tools=scan_tools, shuffle=shuffle, sabotage=sabotage,
                 ),
             )  # fmt: skip
-        except Exception as err:  # noqa: BLE001 - reported below; the report is then refused
-            broken.append(f"{tag}: {type(err).__name__}: {err}")
-            print(f"FAILED {broken[-1]}", flush=True)
+            analysis = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
+        except Exception as err:  # noqa: BLE001 - listed in the report; one song must not block it
+            fail(e, f"{type(err).__name__}: {err}")
             continue
         songs.append(res)
         excluded += res["excluded"]
-        analyses.append(json.loads((run_dir / "analysis.json").read_text(encoding="utf-8")))
+        analyses.append(analysis)
         print(f"scored {tag}", flush=True)
 
     rows = [r for s in songs for r in s["rows"]]
@@ -967,8 +1092,6 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
     controls = sanity_controls(
         songs, rep.run_controls(mix_checks, rep.run_mutation_suite() if mutation_suite else None)
     )
-    controls.append(_check("every planned song built and scored", "no errors",
-                           "; ".join(broken) or "ok", not broken))  # fmt: skip
     ceiling = read_ceiling()
     style_py = ENGINE / "t2" / "style" / "distance.py"
     prov = rep.provenance(
@@ -986,7 +1109,7 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
             "shuffle": shuffle,
             "value_files": {
                 k: {"path": str(p), "sha256": sha256_file(p)}
-                for k, p in (("ceiling", CEILING), ("style", style_py))
+                for k, p in (("ceiling", CEILING), ("style", style_py), ("priors", PRIORS))
             },
             "delays": {f"{s['arm']}/{s['slug']}": s["delay_ms"] for s in songs if s["delay_ms"]},
             **(r15.model_provenance(analyses) if analyses else {}),
@@ -995,17 +1118,21 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
     if prov["missing_provenance"]:
         controls.append(_check("provenance complete", "no missing field",
                                ", ".join(prov["missing_provenance"]), False))  # fmt: skip
-    failed = [c for c in controls if not c["pass"]]
-    if failed or not rows:
+    bad = [c for c in controls if not c["pass"]]
+    if bad or not rows:
         (out / "refused.json").write_text(
-            json.dumps({"failed": failed, "controls": controls}, indent=1), encoding="utf-8"
+            json.dumps({"failed": bad, "controls": controls, "failed_songs": failed}, indent=1),
+            encoding="utf-8",
         )
-        for c in failed:
+        for c in bad:
             print(f"SANITY FAILED {c['check']}: expected {c['expected']}, got {c['got']}")
-        print(f"NO REPORT WRITTEN ({'sanity check failed' if failed else 'no rows'})")
+        print(f"NO REPORT WRITTEN ({'sanity check failed' if bad else 'no rows'})")
         return 2
     baseline = baseline_from_r15(PRIOR_OUT / "report" / "report.json") if locked else None
-    report = assemble(rows, prov, controls, ceiling=ceiling, baseline=baseline, locked=locked)
+    report = assemble(
+        rows, prov, controls, ceiling=ceiling, baseline=baseline, locked=locked,
+        failed=failed, blocked=blocked_arms(attempted, failed),
+    )  # fmt: skip
     paths = write_report(report, out / "report")
     print(f"report: {paths['md']} sha256={paths['sha256']} rows={len(rows)} excluded={excluded}")
     return 0
@@ -1022,13 +1149,10 @@ def run_cli(a: argparse.Namespace) -> int:
         return 2
 
 
-def _run(a: argparse.Namespace) -> int:
+def _run(a: argparse.Namespace, log_path: Path | None = None) -> int:
+    """`log_path` is for tests only: the CLI cannot move the locked-run log."""
     locked = a.set == "locked"
-    dev_only = {"--only": a.only, "--reuse": a.reuse, "--parts": a.parts, "--sabotage": a.sabotage,
-                "--shuffle uniform": a.shuffle != "ioi", "--release-rows": a.release_rows,
-                "--skip-mutation-suite": a.skip_mutation_suite}  # fmt: skip
-    if locked and any(dev_only.values()):
-        raise Refused(f"dev-only options on a locked run: {[k for k, v in dev_only.items() if v]}")
+    check_options(a)
     reuse = {}
     for item in a.reuse or []:
         key, _, path = item.partition("=")
@@ -1041,6 +1165,8 @@ def _run(a: argparse.Namespace) -> int:
         a.limit,
         a.parts.split(",") if a.parts else None,
     )
+    if not locked:
+        refuse_locked_songs([e["id"] for e in plan["entries"]])
     out = a.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / "plan.json").write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -1050,7 +1176,7 @@ def _run(a: argparse.Namespace) -> int:
         for e in plan["entries"] if not locked else []:
             print(f"  {e['arm']} {e['slug']} {','.join(e['parts'])}")
         return 0
-    log_path = a.locked_log or config.data_root() / "bench" / "locked-runs.jsonl"
+    log_path = log_path or config.data_root() / "bench" / "locked-runs.jsonl"
     failed = []
     if a.phase in ("run", "all"):
         if locked:
@@ -1094,7 +1220,6 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--reuse", action="append", help="dev: slug[:arm]=<finished t2 run folder>")
     p.add_argument("--release-rows", type=Path, help="dev: R14b-style rows for a release arm")
     p.add_argument("--offsets", type=Path)
-    p.add_argument("--locked-log", type=Path)
     p.add_argument("--scan-tools", type=Path, help="tools/scan with node_modules")
     p.add_argument("--shuffle", choices=SHUFFLES, default="uniform", help="dev: T20a check 3 variant")
     p.add_argument("--sabotage", choices=["self", "shift", "shuffle"], help="dev: break a check")

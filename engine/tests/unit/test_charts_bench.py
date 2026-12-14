@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -112,14 +113,190 @@ def test_dev_plan_takes_the_first_shared_songs_and_one_keys_song(tmp_path):
     assert [e["id"] for e in plan["entries"]] == ["Songs/a", "Songs/b", "Songs/c", "Songs/k1"]
 
 
-def test_locked_refuses_dev_options(tmp_path, capsys):
-    import argparse
-
+def _args(*extra, out="x"):
+    """Parse only: nothing is run."""
     ap = argparse.ArgumentParser()
     cb.register(ap.add_subparsers())
-    a = ap.parse_args(["bench", "charts", "score", "--set", "locked", "--out", str(tmp_path),
-                       "--shuffle", "uniform"])  # fmt: skip
-    assert a.func(a) == 2 and "dev-only" in capsys.readouterr().out
+    return ap.parse_args(["bench", "charts", "run", "--out", str(out), *extra])
+
+
+def test_locked_accepts_the_default_options():
+    cb.check_options(_args("--set", "locked"))
+    cb.check_options(_args("--set", "locked", "--shuffle", "uniform"))
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [["--shuffle", "ioi"], ["--only", "a"], ["--parts", "keys"], ["--sabotage", "shift"]],
+)
+def test_locked_refuses_dev_options(extra):
+    with pytest.raises(cb.Refused, match="dev-only"):
+        cb.check_options(_args("--set", "locked", *extra))
+
+
+def test_the_locked_log_path_is_not_a_cli_option(capsys):
+    with pytest.raises(SystemExit):
+        _args("--locked-log", "x")
+    assert "--locked-log" in capsys.readouterr().err
+
+
+def _manifests(folder, set_name, ids):
+    folder.mkdir(parents=True, exist_ok=True)
+    out = {}
+    for p in cb.PARTS:
+        m = sets.manifest(p, set_name, ids)
+        (folder / f"{p}-{set_name}.json").write_text(json.dumps(m))
+        out[p] = m["sha256"]
+    return out
+
+
+def test_locked_run_logs_to_the_injected_path(tmp_path, monkeypatch):
+    """Synthetic manifests, no detector, no real data."""
+    monkeypatch.setattr(cb, "MANIFESTS_R13", _manifests(tmp_path / "sets", "locked", ["Songs/a"]))
+    monkeypatch.setattr(cb, "ROWS", tmp_path / "rows")
+    monkeypatch.setattr(cb.config, "data_root", lambda: tmp_path / "data")
+    monkeypatch.setattr(rep, "_git", lambda args, cwd: "abc" if args[0] != "status" else "")
+    monkeypatch.setattr(cb, "code_fingerprint", lambda: "c")
+    monkeypatch.setattr(cb, "run_detectors", lambda plan, out, reuse: [])
+    a = _args("--set", "locked", "--sets", str(tmp_path / "sets"), out=tmp_path / "out")
+    assert cb._run(a, log_path=tmp_path / "log.jsonl") == 0
+    assert len(rep.LockedRunLog(tmp_path / "log.jsonl").entries()) == 1
+    assert not (tmp_path / "data").exists()
+
+
+@pytest.mark.parametrize("dev_id", ["Songs/locked", "Songs/other-version"])
+def test_a_dev_run_with_a_locked_song_is_refused(tmp_path, monkeypatch, dev_id, capsys):
+    real = tmp_path / "real"
+    monkeypatch.setattr(cb, "MANIFESTS_R13", _manifests(real, "locked", ["Songs/locked"]))
+    monkeypatch.setattr(cb, "SETS", real)
+    keys = {"Songs/locked": "k|s", "Songs/other-version": "k|s", "Songs/free": "f|s"}
+    monkeypatch.setattr(cb, "song_keys", lambda ids: {i: keys[i] for i in ids})
+    ran = []
+    monkeypatch.setattr(cb, "run_detectors", lambda *a: ran.append(1) or [])
+    _manifests(tmp_path / "fake", "dev", [dev_id])
+    a = _args("--sets", str(tmp_path / "fake"), out=tmp_path / "out")
+    assert cb.run_cli(a) == 2 and not ran
+    assert "locked" in capsys.readouterr().out
+    _manifests(tmp_path / "clean", "dev", ["Songs/free"])
+    assert cb.run_cli(_args("--sets", str(tmp_path / "clean"), out=tmp_path / "out2")) == 0 and ran
+
+
+def test_dev_guard_refuses_without_the_real_locked_manifests(tmp_path, monkeypatch):
+    monkeypatch.setattr(cb, "SETS", tmp_path)
+    with pytest.raises(cb.Refused):
+        cb.refuse_locked_songs(["Songs/a"])
+
+
+def _fake_builder(seen, rc):
+    class Builder:
+        @staticmethod
+        def main(argv):
+            seen.extend(argv)
+            dest = Path(argv[1])
+            dest.with_name(dest.name + ".build.json").write_text(
+                json.dumps({"scan": {"counts": {"error": rc}}})
+            )
+            return rc
+
+    return lambda name: Builder
+
+
+def test_the_build_gets_the_priors(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(cb, "_script", _fake_builder(seen, 0))
+    cb.build_chart_folder(tmp_path / "run", tmp_path / "chart")
+    assert seen[seen.index("--priors") + 1] == str(cb.PRIORS)
+
+
+def test_a_non_zero_build_exit_fails_the_song(tmp_path, monkeypatch):
+    monkeypatch.setattr(cb, "_script", _fake_builder([], 1))
+    with pytest.raises(cb.BuildFailed, match="exit 1"):
+        cb.build_chart_folder(tmp_path / "run", tmp_path / "chart")
+
+
+def test_the_priors_file_and_modules_are_in_the_code_hash(tmp_path, monkeypatch):
+    priors = tmp_path / "priors.json"
+    priors.write_text("1")
+    monkeypatch.setattr(cb, "PRIORS", priors)
+    before = cb.code_fingerprint()
+    priors.write_text("2")
+    assert cb.code_fingerprint() != before
+    names = {f.relative_to(cb.ENGINE).as_posix() for f in cb.code_files() if f != priors}
+    assert {f"t2/style/{n}.py" for n in ("priors", "bins", "gameplay")} <= names
+
+
+@pytest.mark.parametrize("n,blocked", [(10, False), (9, True)])
+def test_failed_songs_block_only_their_arm(n, blocked):
+    attempted = {"summed": n, "release": 5}
+    failed = [{"arm": "summed", "slug": "s", "parts": ["drums"], "reason": "x"}]
+    assert list(cb.blocked_arms(attempted, failed)) == (["summed"] if blocked else [])
+
+
+def test_a_blocked_arm_loses_its_headline_and_verdict():
+    line = {"instrument": "drums", "blocked": False}
+    t2 = {"verdict": {"verdict": "parity"}, "headline_below_published": "no"}
+    report = {
+        "T0": {"headline_blocked": []},
+        "T1": [{**line, "arm": "summed"}, {**line, "arm": "release"}],
+        "T1_envelope": [{**line, "arm": "summed", "envelope": "in"}],
+        "T2": [{**t2, "arm": a} for a in ("per song", "release", "summed")],
+        "T10": [
+            {"instrument": "drums", "arm": a, "errors": 0, "ac13": "ok"}
+            for a in ("summed", "release")
+        ],
+    }
+    failed = [{"arm": "summed", "slug": "s", "parts": ["drums"], "reason": "x"}]
+    cb.apply_failures(report, failed, {"summed": "blocked (1/2 songs failed)"})
+    assert [bool(r["blocked"]) for r in report["T1"]] == [True, False]
+    assert report["T1_envelope"][0]["blocked"]
+    assert report["T0"]["headline_blocked"] == ["drums/summed"]
+    assert [r["verdict"]["verdict"][:7] for r in report["T2"]] == ["blocked", "parity", "blocked"]
+    assert [r["ac13"][:15] for r in report["T10"]] == ["not established", "ok"]
+    assert report["failed_songs"] == failed
+    assert "songs failed" in report["blocked_arms"]["summed"]
+
+
+def test_one_failing_song_does_not_block_the_report(tmp_path, monkeypatch):
+    chart = tmp_path / "song"
+    chart.mkdir()
+    (chart / "notes.chart").write_text("x")
+    entries = [{"id": s, "slug": s, "arm": "summed", "parts": ["drums"]} for s in ("bad", "good")]
+    for e in entries:
+        d = tmp_path / "out" / "runs" / "summed" / e["slug"]
+        d.mkdir(parents=True)
+        (d / "analysis.json").write_text("{}")
+    meta = {"audio_match": "pass", "chart": str(chart)}
+    monkeypatch.setattr(cb, "song_index", lambda ids: {i: meta for i in ids})
+
+    class R15:
+        finished = staticmethod(lambda run_dir, parts: True)
+        model_provenance = staticmethod(lambda analyses: {})
+
+    monkeypatch.setattr(cb, "_script", lambda name: R15)
+
+    def fake_song(e, *a, **k):
+        if e["slug"] == "bad":
+            raise cb.BuildFailed("build exit 1")
+        return {"rows": [{"arm": "summed"}], "sanity": {}, "readback": [], "excluded": [],
+                "mix_check": None, "delay_ms": 0.0, "slug": "good", "arm": "summed"}  # fmt: skip
+
+    monkeypatch.setattr(cb, "score_song", fake_song)
+    ok = [{"check": "c", "expected": "", "got": "", "pass": True}]
+    monkeypatch.setattr(cb, "sanity_controls", lambda songs, common: ok)
+    monkeypatch.setattr(rep, "run_controls", lambda *a: [])
+    monkeypatch.setattr(rep, "provenance", lambda **k: {"missing_provenance": []})
+    monkeypatch.setattr(cb, "read_ceiling", dict)
+    monkeypatch.setattr(cb, "sha256_file", lambda p: "0")
+    seen = {}
+    monkeypatch.setattr(cb, "assemble", lambda rows, *a, **k: seen.update(k) or {})
+    monkeypatch.setattr(cb, "write_report", lambda r, out: {"md": "m", "sha256": "s"})
+    plan = {"set": "dev", "manifest_sha256": "x", "manifests": {}, "entries": entries}
+    rc = cb.score(plan, tmp_path / "out", tmp_path / "off", {}, log_path=tmp_path / "log",
+                  mutation_suite=False)  # fmt: skip
+    assert rc == 0
+    assert [f["slug"] for f in seen["failed"]] == ["bad"]
+    assert "build exit 1" in seen["failed"][0]["reason"]
+    assert list(seen["blocked"]) == ["summed"]
 
 
 def test_a_resume_after_a_code_change_is_refused(tmp_path, monkeypatch):
