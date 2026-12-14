@@ -97,8 +97,8 @@ atings
 - [ ] W8 R28b Section-wise tempo arbitration build + locked test — only after R28a · R28a · Sonnet 5.5 / medium · M · on hold (ADR-010)
 - [x] W8 R29 Wire `baseline_clamp` as `detect.tempo` default, one tempo event per clamped beat (stage version bump); test that rendering the map back to beats keeps hit35 within 0.01 of `baseline_clamp` on the dev tempo set · ADR-010 · Sonnet 5.5 / medium · M (Aaron accepted ADR-010 at CP2 2026-12-11)
 - [x] W8 R30 Tempo level: target the chart's convention; octave-ambiguity review flag; persisted per-song level override (D5, on R21a's `t2.tempo.scale`); manual override for Underoath "In Division" (x0.5) · R29 R21a · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11)
-- [ ] W8 R31 Guitar and bass lane models: research task to improve lane assignment (R15: lane accuracy 0.17-0.43, near chance); design first, GPU runs through nightq · R15 · Opus 5.5 / high design, Sonnet 5.5 / medium build · L (Aaron, CP2 2026-12-11) (design + Stage 0 code merged 2026-12-12; Stage 0 run queued in nightq; stages 1-2 not approved)
-- [ ] W8 R32 Guitar and bass sit 15-19 ms late against the drum-derived offset (R15 section 1): find the cause (detector latency, onset definition, chart convention) and report; fix only if the cause is clear · R15 · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11) (cause found; 8 ms adapter merged 2026-12-12, approved by Aaron; locked rerun queued in nightq)
+- [x] W8 R31 Guitar and bass lane models: research task to improve lane assignment (R15: lane accuracy 0.17-0.43, near chance); design first, GPU runs through nightq · R15 · Opus 5.5 / high design, Sonnet 5.5 / medium build · L (Aaron, CP2 2026-12-11) (design + Stage 0 code merged 2026-12-12; Stage 0 run queued in nightq; stages 1-2 not approved) (Stage 0 run 2026-12-14: guitar and bass both STOP; stages 1-2 not approved)
+- [x] W8 R32 Guitar and bass sit 15-19 ms late against the drum-derived offset (R15 section 1): find the cause (detector latency, onset definition, chart convention) and report; fix only if the cause is clear · R15 · Sonnet 5.5 / medium · S (Aaron, CP2 2026-12-11) (cause found; 8 ms adapter merged 2026-12-12, approved by Aaron; locked rerun queued in nightq) (DONE 2026-12-14, locked rerun cp2-r15-charts-locked-2 logged; F:\transcriber-2\out\r15b\report)
 - [x] W8 R33 Gate revision (gate-v3), applied 2026-12-11 on Aaron's go; see tasks/findings/R33.md; frozen sets not regenerated. Original proposal text: (gate-v3): `phantom.run_s.drums` 12 -> 18 s, from Aaron's statement that R04 Look Left "Top" is trusted (R13 section 11a; no measured play). Not applied: it needs a new revision, a re-run of the mutation suite and the rated gate, and a report of which frozen-set rows change. Aaron approves before anything moves · R13 · Sonnet 5.5 / medium · S (proposed 2026-12-11)
 - [x] **CHECKPOINT 2:** signed off by Aaron 2026-12-11 (4 songs incl. Dead Wrong, R13 statements, R33 applied). Original text: Aaron reviews `analysis.json` for 3 songs, ADR-009, R15, R22 (ADR-010) and R13 (R15 and ADR-010 decided 2026-12-11; analysis.json for 3 songs and R13 still open)
 
@@ -111,19 +111,19 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [x] W2 S2d Cross-check 20 Tier 1 songs · S2b S2c · Sonnet 5.5 / medium · S
 - [x] W3 S3 Feature extraction · S2 · Sonnet 5.5 / medium · L
 - [x] W4 S4a Rule schema + published-rule catalogue (read the docs) · S3 CP2 · Opus 5.5 / xhigh · M (DONE 2026-12-11, merged 2adad32)
-- [ ] W4 S4b Mining engine · S4a · Sonnet 5.5 / medium · M (code merged 2026-12-12; full gate + mining queued in nightq, not yet run)
-- [ ] W4 S4c Priors + charter profiles · S4a · Sonnet 5.5 / medium · M (parallel to S4b) (code merged 2026-12-12; full run queued in nightq, not yet run)
-- [ ] W4 S4d Conflicts + rule review · S4b · Opus 5.5 / xhigh · M
+- [x] W4 S4b Mining engine · S4a · Sonnet 5.5 / medium · M (code merged 2026-12-12; full gate + mining queued in nightq, not yet run) (DONE 2026-12-14, full gate + mining run)
+- [x] W4 S4c Priors + charter profiles · S4a · Sonnet 5.5 / medium · M (parallel to S4b) (code merged 2026-12-12; full run queued in nightq, not yet run) (DONE 2026-12-14, priors and profiles built)
+- [x] W4 S4d Conflicts + rule review · S4b · Opus 5.5 / xhigh · M (DONE 2026-12-14, docs/chart-style-conflicts.md, C01-C13 await Aaron)
 - [x] W4 S5 Human agreement ceiling · S3 CP2 · Sonnet 5.5 / medium · M (DONE 2026-12-11, merged 0475f92; AC-S9 met for bass only, guitar and keys blocked, accepted by Aaron)
 - [x] W4 S7a Reducer design · S3 CP2 · Opus 5.5 / high · M (DONE 2026-12-11, merged 2e93698; -0.10 non-inferiority margin approved by Aaron)
 - [x] W4 S7b Reduction dataset · S2 S1 · Sonnet 5.5 / medium · M (parallel to S7a)
 - [x] W4 S7c Baseline reducers + agreement metric · S2 · Sonnet 5.5 / medium · M (parallel to S7a)
-- [ ] W4 S7d Fit, compare, verdict (AC-S10) · S7a S7b S7c · Sonnet 5.5 / medium · M (code merged 2026-12-12; train/dev queued in nightq; locked verdict not run)
-- [ ] W5 S6a Held-out compliance + false positives · S4 · Sonnet 5.5 / medium · S (code merged 2026-12-12; job 1212-cdca queued after mining)
+- [x] W4 S7d Fit, compare, verdict (AC-S10) · S7a S7b S7c · Sonnet 5.5 / medium · M (code merged 2026-12-12; train/dev queued in nightq; locked verdict not run) (DONE 2026-12-14, locked verdict: learned for bass Hard/Easy and keys Easy; tasks/findings/S7d.md)
+- [x] W5 S6a Held-out compliance + false positives · S4 · Sonnet 5.5 / medium · S (code merged 2026-12-12; job 1212-cdca queued after mining) (DONE 2026-12-14, 31 test songs, noisy)
 - [x] W5 S6b Mutation specs + style distance · S4 · Opus 5.5 / high · S (parallel to S6a) (DONE 2026-12-12, merged; tasks/findings/S6b.md)
 - [ ] W5 S6c Mutation harness + priors effect · S6b S5 · Sonnet 5.5 / medium · M
 - [ ] W5 S6d Full validation run · S6a S6c · Haiku 5.5 / low · S
-- [ ] W6 S8 Style guide + conflicts report · S5 S6 S7 · Sonnet 5.5 / medium · M
+- [x] W6 S8 Style guide + conflicts report · S5 S6 S7 · Sonnet 5.5 / medium · M (DONE 2026-12-14, docs/chart-style-guide.md; AC-S6 pending, Moonscraper spot check is Aaron's)
 - [ ] **CHECKPOINT 2.5:** Aaron reviews style guide, decides conflicts
 
 ## Stage 3: Outputs (M3)

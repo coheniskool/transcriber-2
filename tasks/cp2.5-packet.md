@@ -86,3 +86,8 @@ Run once on the locked set; reported as is, nothing retuned. Details: `tasks/fin
 | S15 ceiling metric and copies | reported | S5: two of ten drum songs are identical charts; without them 8 songs |
 
 **S6d** (full validation run) is pending on AC-S6. S6a numbers come from 31 songs and are noisy.
+
+## Note on C01
+Until you decide C01, `engine/t2/charts/rules/complete.yaml` already behaves like option (b): the mined "no orange
+on Medium" rule is a warning and the two published rules it contradicts are `info`. Do not lint with that file for
+real until C01 is answered.
