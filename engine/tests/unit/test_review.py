@@ -122,3 +122,30 @@ def test_stem_analysis_finds_clicks():
         y[int(t * 22050) : int(t * 22050) + 200] = 0.8
     info = analyse_stem(y)
     assert len(info.onsets) == 3 and abs(info.onsets[1] - 1.5) < 0.05
+
+
+def test_t18_current_reads_adapter_block_of_real_analysis(tmp_path):
+    """T18b: real analysis.json keeps adapter_version and confidence under by.settings.adapter."""
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    import t18_dev_run
+
+    from t2.detect import drums, guitar_bass
+
+    def part(status, version, problem=None):
+        adapter = {"adapter_version": version, "confidence": {"source": "strum_probe", "coverage": 1.0, "problem": problem}}
+        return {"status": status, "by": {"detector": "x", "settings": {"tempo_bpm": 110.0, "adapter": adapter}}}
+
+    parts = {
+        "drums": part("ok", drums.ADAPTER_VERSION),
+        "guitar": part("ok", guitar_bass.ADAPTER_VERSION),
+        "bass": part("ok", guitar_bass.ADAPTER_VERSION),
+    }
+    (tmp_path / "analysis.json").write_text(json.dumps({"parts": parts}), encoding="utf-8")
+    assert t18_dev_run.current(tmp_path) is True
+
+    parts["bass"] = part("ok", "0")
+    (tmp_path / "analysis.json").write_text(json.dumps({"parts": parts}), encoding="utf-8")
+    assert t18_dev_run.current(tmp_path) is False

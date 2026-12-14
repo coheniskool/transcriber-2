@@ -43,7 +43,7 @@ def current(run_dir: Path) -> bool:
     }
     for part, v in versions.items():
         d = found.get(part, {})
-        s = d.get("by", {}).get("settings", {})
+        s = d.get("by", {}).get("settings", {}).get("adapter", {})
         probe = s.get("confidence")
         if d.get("status") != "ok" or s.get("adapter_version") != v:
             return False
