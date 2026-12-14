@@ -17,6 +17,15 @@ def register(sub: Any) -> None:
         "--eighthnote-hopo", action="store_true", default=None, help="eighth-note HOPO flag"
     )
     p.add_argument("--album-art", type=Path, default=None, help="png or jpg")
+    p.add_argument(
+        "--chart",
+        action="store_true",
+        help="also write notes.mid (all difficulties), review.json and the lint report",
+    )
+    p.add_argument("--priors", type=Path, help="S4c priors.json (--chart)")
+    p.add_argument("--review-model", type=Path, help="default t2/review/model_v1.json (--chart)")
+    p.add_argument("--review-events", action="store_true", help="MIDI t2review text events")
+    p.add_argument("--scan-tools", type=Path, help="tools/scan with node_modules (--chart)")
     p.set_defaults(func=_cmd)
 
 
@@ -24,6 +33,8 @@ def _cmd(args: argparse.Namespace) -> int:
     from t2.charts.song_folder import write_song_folder
     from t2.util.errors import StageError
 
+    if args.chart:
+        return _finish(args)
     try:
         r = write_song_folder(
             args.run_out,
@@ -46,3 +57,30 @@ def _cmd(args: argparse.Namespace) -> int:
         album_art=r.album_art,
     )
     return 0
+
+
+def _finish(args: argparse.Namespace) -> int:
+    from t2.review.product import finish_song, ok
+    from t2.util.errors import StageError
+
+    try:
+        report = finish_song(
+            args.run_out,
+            args.dest,
+            priors_path=args.priors,
+            model_path=args.review_model,
+            review_events=args.review_events,
+            scan_tools=args.scan_tools,
+        )
+    except (StageError, OSError, ValueError, RuntimeError) as e:
+        emit(type="error", message=str(e))
+        return 1
+    emit(
+        type="done",
+        command="export",
+        path=report["dest"],
+        lint=report["lint"]["failing_by_severity"],
+        review=report["review"],
+        missing_difficulties=report["missing_difficulties"],
+    )
+    return 0 if ok(report) else 1

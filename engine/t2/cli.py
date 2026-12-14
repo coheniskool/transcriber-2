@@ -23,6 +23,7 @@ from t2.gate import batch as gate_batch
 from t2.notation import cli as notation_cli
 from t2.overrides import cli as override_cli
 from t2.ratings import build as ratings_build
+from t2.review import cli as review_cli
 from t2.separate import cli as separate_cli
 from t2.style import index as style_index
 from t2.tempo import cli as tempo_cli
@@ -146,6 +147,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     style_index.register(sub)
     notation_cli.register(sub)
     export_cli.register(sub)
+    review_cli.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":
         return doctor()
