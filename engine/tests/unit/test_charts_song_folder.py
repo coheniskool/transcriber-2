@@ -24,6 +24,7 @@ from t2.schema.analysis import (
 from t2.util.errors import StageError
 
 pytestmark = pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not on PATH")
+from t2.schema.events import Chart, TempoMap, Track
 
 SR = 44100
 SECONDS = 1.5
@@ -197,6 +198,15 @@ def test_no_pro_drums_without_ok_drums(tmp_path: Path) -> None:
     ini = parse_song_ini(r.folder / "song.ini")
     assert ini["multiplier_note"] == "116"
     assert "pro_drums" not in ini
+
+
+def test_pro_drums_follows_the_chart_drum_track(tmp_path: Path) -> None:
+    run = make_run(tmp_path / "run")
+    none = write_song_folder(run, tmp_path / "a", chart=Chart(tempo=TempoMap()))
+    assert "pro_drums" not in none.ini
+    drums = Track(part="drums", difficulty="expert", settings={"pro_drums": True})
+    r = write_song_folder(run, tmp_path / "b", chart=Chart(tempo=TempoMap(), tracks=[drums]))
+    assert r.ini["pro_drums"] == "True"
 
 
 def test_explicit_extra_wins_over_defaults(tmp_path: Path) -> None:

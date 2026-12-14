@@ -34,6 +34,7 @@ from t2.data.chartio import parse_song_ini
 from t2.ingest import stems_folder
 from t2.schema import io
 from t2.schema.analysis import AnalysisFile
+from t2.schema.events import Chart
 from t2.util.errors import StageError
 
 STAGE = "export.song_folder"
@@ -200,8 +201,11 @@ def write_song_folder(
     eighthnote_hopo: bool | None = None,
     extra: Mapping[str, object] | None = None,
     album_art: Path | None = None,
+    chart: Chart | None = None,
 ) -> SongFolder:
-    """Write `dest` from the `t2 run` output folder `run_out` (which is only read)."""
+    """Write `dest` from the `t2 run` output folder `run_out` (which is only read).
+
+    `pro_drums` follows `chart`'s drum track when a chart is given, else the drums stem."""
     run_out, dest = Path(run_out), Path(dest)
     analysis = run_out / "analysis.json"
     if not analysis.is_file():
@@ -218,7 +222,11 @@ def write_song_folder(
     # notes.mid marks star power with 116 and toms with 110-112; Clone Hero reads that only with these
     defaults: dict[str, object] = {"multiplier_note": MULTIPLIER_NOTE}
     drums = af.stems.get("drums")
-    if drums is not None and drums.status == "ok" and drums.value is not None:
+    if chart is not None:
+        pro = any(t.part == "drums" and t.settings.get("pro_drums") for t in chart.tracks)
+    else:
+        pro = drums is not None and drums.status == "ok" and drums.value is not None
+    if pro:
         defaults["pro_drums"] = True
     fields = song_ini_fields(
         name=title,
