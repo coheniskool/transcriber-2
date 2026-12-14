@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from t2 import config, models
+from t2.bench import charts_bench as bench_charts
 from t2.bench import drum_score as bench_drums
 from t2.bench import eval_run as bench_eval_v2
 from t2.bench import piano_mix as bench_piano_mix
@@ -139,6 +140,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     bench_piano_mix.register(sub)
     bench_drums.register(sub)
     bench_eval_v2.register(sub)
+    bench_charts.register(sub)
     bench_tempo.register(sub)
     override_cli.register(sub)
     tempo_cli.register(sub)
