@@ -57,6 +57,19 @@ def test_a_rule_needs_both_lineages_and_every_large_era():
     assert mine.classify(s, both(s), {"rb1": stat(5, 0, 2, 0)})["level"] == "rule"
 
 
+@pytest.mark.parametrize(("charts", "level"), [(29, "insufficient data"), (30, "rule")])
+def test_a_level_needs_30_charts(charts, level):
+    # P2: the opportunities alone would make a rule
+    s = stat(1000, 1000, charts, charts)
+    assert mine.classify(s, both(s), {})["level"] == level
+
+
+def test_a_convention_needs_30_charts_of_its_own_lineage():
+    good, bad = stat(500, 500, 29, 29), stat(500, 100, 50, 0)
+    got = mine.classify(stat(1000, 600, 79, 29), {"rock_band": good, "guitar_hero": bad}, {})
+    assert (got["level"], got["lineage"]) == ("insufficient data", "rock_band")
+
+
 def test_wilson_interval():
     lo, hi = mine.wilson(29, 30)
     assert 0.82 < lo < 0.84 and 0.99 < hi <= 1.0

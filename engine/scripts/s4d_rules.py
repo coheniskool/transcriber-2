@@ -2,14 +2,16 @@
 
 Reads, never writes, S4b's mining output and S6a's held-out output under `<data>/style/`:
   mining/{published-support.yaml, support.json, summary.json}; s6a/{published-demoted.yaml, mined-demoted.yaml, demotions.json,
-  table.json, summary.json}; and `gold-set.json` for song names.
+  table.json, summary.json}; `mining/cp25-recounts.json` (scripts/cp25_recounts.py); and `gold-set.json` for
+  song names.
 Writes:
   engine/t2/charts/rules/complete.yaml  every published and mined rule with support, real examples (passing and
                                         failing), S6a demotions applied as strength / severity changes with
                                         their reason and how much the 31-song test split can carry, and a
                                         pointer to each open conflict. Validated with `rules.validate_file`.
   docs/chart-style-conflicts.md         rendered from `t2/style/conflicts.yaml` with the mining numbers.
-Resolves nothing: no strength or severity changes here except S6a's, and every conflict waits for Aaron (AC-S8).
+Changes severity or strength only where S6a demoted or where Aaron answered a conflict (`apply` in the spec,
+AC-S8). Mined records on fewer than 30 Tier 1 charts are left out and such cells read "insufficient data" (P2).
 
     python scripts/s4d_rules.py [--data DIR] [--check]
 `--check` fails if either output differs from what the inputs give (reproducibility).
@@ -42,6 +44,11 @@ S3_LIMIT = 0.03  # AC-S3 false-positive limit
 LINEAGE_NAMES = {"rock_band": "Rock Band", "guitar_hero": "Guitar Hero"}
 
 
+# mine.py changes that touch classification only leave the counts as they are: {signature of the code now:
+# signature of the mining run it may read}. Any other change to the hashed files still stops the script.
+CLASSIFY_ONLY = {"5ea65753d1bcf25e": "5e39540040ac8838"}  # P2 chart floor
+
+
 # ── Inputs ──────────────────────────────────────────────────────────────────────
 
 
@@ -63,7 +70,8 @@ def load_inputs(data: Path) -> dict[str, Any]:
         problems.append("S6a output is a smoke run")
     if sm["signature"] != ss["signature"]:
         problems.append(f"S6a ran on other rules ({ss['signature']} vs {sm['signature']})")
-    if mine.signature() != sm["signature"]:
+    now = mine.signature()
+    if CLASSIFY_ONLY.get(now, now) != sm["signature"]:
         problems.append("rules, templates or counting code changed since mining; rerun S4b and S6a")
     if problems:
         raise SystemExit("s4d: " + "; ".join(problems))
@@ -79,6 +87,7 @@ def load_inputs(data: Path) -> dict[str, Any]:
         "table": {r["rule"]: r for r in _json(s6a / "table.json")},
         "names": {alias_of(s["id"]): f"{s['artist']} - {s['title']}" for s in gold},
         "spec": _yaml(SPEC),
+        "recounts": _json(mining / "cp25-recounts.json"),
     }
 
 
@@ -148,6 +157,7 @@ def _match(rule: Mapping[str, Any], m: Mapping[str, Any]) -> bool:
         "template": lambda v: rule.get("template") == v,
         "check": lambda v: re.search(v, rule["check"]) is not None,
         "lineage": lambda v: rule.get("lineage") == v,
+        "id": lambda v: re.search(v, rule["id"]) is not None,
         "max_charts": lambda v: t1.get("charts", 0) <= v,
         "other_lineage": lambda v: other is not None and not rule["support"]["lineages"].get(other),
     }
@@ -169,6 +179,121 @@ def _add_note(rule: dict[str, Any], text: str) -> None:
     rule["notes"] = f"{rule['notes']}\n{text}" if rule.get("notes") else text
 
 
+# ── The 30-chart floor (P2) ─────────────────────────────────────────────────────
+
+
+def backing_charts(lineage: str, support: Mapping[str, Any]) -> int:
+    """Tier 1 charts a level was read on: the pooled set, or the lineage that holds it."""
+    if lineage == "all":
+        return support["tiers"].get("tier1", {}).get("charts", 0)
+    return support["lineages"].get(lineage, {}).get("charts", 0)
+
+
+def floor_cells(cells: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
+    """(cells with thin levels set to "insufficient data", number of cells changed)."""
+    out, changed = {}, 0
+    for key, v in cells.items():
+        if backing_charts(v["lineage"], v) < mine.MIN_LEVEL_CHARTS:
+            new = {**v, **dict.fromkeys(("level", "level_by_opportunity"), "insufficient data")}
+            changed += new != v
+            v = new
+        out[key] = v
+    return out, changed
+
+
+# ── Aaron's answers ─────────────────────────────────────────────────────────────
+
+
+def _restrict(rule: dict[str, Any], parts: list[str], diffs: list[str]) -> None:
+    """Narrow a published record to these parts and difficulties, with their support and examples."""
+    rule["instrument"], rule["difficulty"] = parts, diffs
+    cells = {f"{p}/{d}" for p in parts for d in diffs}
+    rule["support"] = {k: v for k, v in rule["support"].items() if k in cells}
+    rule["examples"] = [
+        e
+        for e in rule["examples"]
+        if e["kind"] != "real" or e["note"].split(":")[0].replace(" ", "/") in cells
+    ]
+
+
+def _cell_examples(rule: Mapping[str, Any], inp: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Synthetic examples plus three passing and three failing real ones from the rule's own cells."""
+    real: dict[str, list] = {"pass": [], "fail": []}
+    for cell in rule["support"]:
+        part, diff = cell.split("/")
+        ex = inp["support"][f"{rule['id_from']}|{part}|{diff}"]["examples"]
+        for kind, found in real.items():
+            for e in _real(ex[kind], kind, inp["names"]):
+                verdict, name = e["note"].split(": ", 1)
+                found.append({**e, "note": f"{part} {diff}: {verdict}: {name}"})
+    synthetic = [e for e in rule["examples"] if e["kind"] == "synthetic"]
+    return [*synthetic, *real["pass"][:3], *real["fail"][:3]]
+
+
+def _set(rule: dict[str, Any], severity: str, who: str) -> bool:
+    if rule["severity"] == severity:
+        return False
+    _add_note(rule, f"{who}: severity {rule['severity']} -> {severity}.")
+    rule["severity"] = severity
+    return True
+
+
+def apply_answers(
+    published: list[dict[str, Any]], mined: list[dict[str, Any]], inp: Mapping[str, Any]
+) -> tuple[list[dict[str, Any]], set[str]]:
+    """(published records, ids changed) after each conflict's `apply` list."""
+    spec, changed = inp["spec"], set()
+    by_id = {r["id"]: r for r in published}
+    for c in spec["conflicts"]:
+        who = f"Aaron {spec['answered']} {c['id']} ({c['answer']})"
+        for op in c.get("apply", []):
+            if "mined" in op:  # "as priors": never lint, so a mined rule becomes a guideline
+                for r in mined:
+                    if _match(r, op["mined"]) and _set(r, op["severity"], who):
+                        changed.add(r["id"])
+                        if r["strength"] == "mined":
+                            r["strength"] = "guideline"
+                continue
+            for rid in op["rules"]:
+                r = by_id[rid]
+                if split := op.get("split"):
+                    other = json.loads(json.dumps(r))
+                    other["id"], other["id_from"] = split["id"], rid
+                    _restrict(other, r["instrument"], split["difficulty"])
+                    other["examples"] = _cell_examples(other, inp)
+                    del other["id_from"]
+                    _set(other, split["severity"], who)
+                    rest = [d for d in r["difficulty"] if d not in split["difficulty"]]
+                    _restrict(r, r["instrument"], rest)
+                    r["id_from"] = rid
+                    r["examples"] = _cell_examples(r, inp)
+                    del r["id_from"]
+                    published.insert(published.index(r) + 1, other)
+                    by_id[other["id"]] = other
+                    _add_note(r, f"{who}: Hard is `{other['id']}`.")
+                    changed |= {rid, other["id"]}
+                if drop := op.get("drop_instrument"):
+                    _restrict(r, [p for p in r["instrument"] if p not in drop], r["difficulty"])
+                    _add_note(r, f"{who}: no longer applies to {', '.join(drop)}.")
+                    changed.add(rid)
+                if "severity" in op and _set(r, op["severity"], who):
+                    changed.add(rid)
+    return published, changed
+
+
+def _recount_note(recounts: Mapping[str, Any]) -> str:
+    c = recounts["cells"]["drums|expert"]
+    t1, rb, t2 = c["tier1"], c["rock_band"], c["tier2"]
+    return (
+        f"C06 re-count (strict overlap, abutting allowed): Tier 1 charts complying "
+        f"{_pct(t1['overlap']['chart_compliance'])} of {t1['overlap']['charts']} (touching: "
+        f"{_pct(t1['touch']['chart_compliance'])}), Rock Band {_pct(rb['overlap']['chart_compliance'])} "
+        f"({_pct(rb['touch']['chart_compliance'])}), Tier 2 {_pct(t2['overlap']['chart_compliance'])} "
+        f"({_pct(t2['touch']['chart_compliance'])}); phrases {_pct(t1['overlap']['compliance'])} "
+        f"({_pct(t1['touch']['compliance'])}). The Guitar Hero share is empty: its drums have no fills."
+    )
+
+
 def build_rules(inp: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """(complete rule file, report numbers)."""
     support, names, spec = inp["support"], inp["names"], inp["spec"]
@@ -188,6 +313,13 @@ def build_rules(inp: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]
             )
         r["support"], r["examples"] = f["support"], f["examples"]
     mined = json.loads(json.dumps(inp["mined"]["rules"]))
+    for r in data["rules"]:
+        cells = r["support"]
+        r["support"] = floor_cells(cells)[0]
+    thin = {
+        r["id"] for r in mined if backing_charts(r["lineage"], r["support"]) < mine.MIN_LEVEL_CHARTS
+    }
+    mined = [r for r in mined if r["id"] not in thin]
     keys = mined_keys(support)
     missing = [r["id"] for r in mined if r["id"] not in keys]
     if missing:
@@ -208,6 +340,8 @@ def build_rules(inp: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]
     n_songs = inp["s6a_summary"]["songs_gate_passed"]
     evidence: Counter[str] = Counter()
     for d in inp["demotions"]:
+        if d["rule"] in thin:
+            continue
         r = by_id[d["rule"]]
         for field in ("strength", "severity"):
             want = _target(d["change"], field)
@@ -217,13 +351,23 @@ def build_rules(inp: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]
         evidence[label] += 1
         _add_note(r, f"S4d: S6a evidence {label} ({n_songs} test songs, noisy): {detail}.")
 
-    # open conflicts and artefact readings: pointers only, nothing changes
+    data["rules"], changed = apply_answers(data["rules"], mined, inp)
+    by_id = {r["id"]: r for r in [*data["rules"], *mined]}
+    overridden = sum(
+        (want := _target(d["change"], "severity")) is not None
+        and d["rule"] in by_id
+        and by_id[d["rule"]]["severity"] != want
+        for d in inp["demotions"]
+    )
+    _add_note(by_id["pub.drums.all.sp_not_touching_fill"], _recount_note(inp["recounts"]))
+
+    # answered conflicts (pointers) and artefact readings (notes only)
     for c in spec["conflicts"]:
         for rid in [*c["rules"], *(_mined_id(keys, k) for k in c.get("mined_rules", []))]:
             r = by_id[rid]
             r.setdefault("conflicts", []).append(
                 {"with": f"docs/chart-style-conflicts.md#{c['id'].lower()}",
-                 "note": f"{c['id']} open: {c['title']}. Aaron decides (AC-S8)."}
+                 "note": f"{c['id']} answered {spec['answered']} ({c['answer']}): {c['title']}."}
             )  # fmt: skip
     artefacts = {}
     for a in spec["artefacts"]:
@@ -243,7 +387,11 @@ def build_rules(inp: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]
     ]
     if gaps:
         raise SystemExit(f"s4d: rules without support or a real example: {gaps[:10]}")
-    report = {"evidence": evidence, "artefacts": artefacts, "keys": keys}
+    report = {
+        "evidence": evidence, "artefacts": artefacts, "keys": keys, "changed": changed,
+        "thin_records": len(thin), "thin_cells": floor_cells(support)[1],
+        "thin_demotions": sum(d["rule"] in thin for d in inp["demotions"]), "overridden": overridden,
+    }  # fmt: skip
     return data, report
 
 
@@ -281,11 +429,12 @@ def dump_rules(data: Mapping[str, Any], inp: Mapping[str, Any]) -> str:
     head = (
         "# Complete chart-style rule file (S4d): published + mined rules, generated by scripts/s4d_rules.py.\n"
         "# Do not edit: change published.yaml, the templates or t2/style/conflicts.yaml and rerun S4b/S6a/S4d.\n"
+        "# Aaron's checkpoint 2.5 answers are applied (notes say where); mined levels need 30 Tier 1 charts.\n"
         f"# Mining signature {sm['signature']}: {sm['songs']} train songs ({sm['songs_per_tier']['tier1']} Tier 1).\n"
         f"# S6a demotions applied (strength/severity, reasons in notes). S6a used only {ss['songs_gate_passed']}\n"
         "# gate-passed Tier 1 test songs (R13 locked songs excluded), so its numbers are noisy: each demotion's note\n"
         "# says whether its evidence is weak (consistent with noise) or firm.\n"
-        "# Open conflicts: docs/chart-style-conflicts.md (Aaron decides each; AC-S8).\n"
+        "# Conflicts and Aaron's answers: docs/chart-style-conflicts.md (AC-S8).\n"
         "# Real examples: song alias and time in seconds; feature-threshold examples have time 0.\n"
     )
     body = yaml.dump(_flow(data), Dumper=_Dumper, sort_keys=False, allow_unicode=True, width=120)
@@ -403,10 +552,20 @@ def render_doc(inp: Mapping[str, Any], report: Mapping[str, Any], data: Mapping[
     w("# Chart style conflicts (S4d)\n")
     w("Generated by `engine/scripts/s4d_rules.py` from `engine/t2/style/conflicts.yaml` and the mining output "
       f"(signature `{sm['signature']}`). Edit the spec and rerun; do not edit this file by hand.\n")  # fmt: skip
-    w("**Nothing here is decided.** Aaron decides every conflict (AC-S8). Until he does, every published rule "
-      "stays in force with the strength and severity in `engine/t2/charts/rules/complete.yaml` (published "
-      "strength, S6a's severity changes applied). Each conflict ends with a question and a recommendation; "
-      "answer with the id and a letter or yes/no, e.g. `C01 b, C02 b, C03 yes`.\n")  # fmt: skip
+    w(f"**All answered by Aaron on {spec['answered']}** (checkpoint 2.5, AC-S8) and applied to "
+      "`engine/t2/charts/rules/complete.yaml`; `published.yaml` is unchanged. Each conflict keeps its question and "
+      "recommendation, followed by the answer. Rule severities under \"Rules\" are the ones now in force.\n")  # fmt: skip
+    w("Other answers from the same sitting:\n")
+    for a in spec["other_answers"]:
+        w(f"- **{a['id']} = {a['answer']}.** {a['text']}")
+    w(f"\n30-chart floor (P2): {report['thin_records']} mined records left out of `complete.yaml` and "
+      f"{report['thin_cells']} mining cells now read \"insufficient data\". Answers changed "
+      f"{len(report['changed'])} rule records.\n")  # fmt: skip
+    w("Open follow-ups:\n")
+    for c in conflicts:
+        if c.get("follow_up"):
+            w(f"- {c['id']}: {c['follow_up']}")
+    w("")
     w(f"**{len(conflicts)} conflicts:** {by_cons['high']} high, {by_cons['medium']} medium, {by_cons['low']} "
       f"low consequence, ranked by how much the answer changes the writer, the reducer (S7) or the lint (T19) "
       f"on every generated chart. {cosmetic} of them {'is' if cosmetic == 1 else 'are'} cosmetic, and so are "
@@ -439,13 +598,13 @@ def render_doc(inp: Mapping[str, Any], report: Mapping[str, Any], data: Mapping[
         "in Moonscraper to check a reading.\n"
     )
     w("## Summary\n")
-    w("| id | conflict | consequence | kind | recommendation |\n|---|---|---|---|---|")
+    w("| id | conflict | consequence | kind | recommendation | answer |\n|---|---|---|---|---|---|")
     for c in conflicts:
         cons = c["consequence"] + (", cosmetic" if c.get("cosmetic") else "")
         w(f"| [{c['id']}](#{c['id'].lower()}) | {c['title']} | {cons} | {c['kind']} | "
-          f"{c['short']} |")  # fmt: skip
+          f"{c['short']} | {c['answer']} |")  # fmt: skip
     w(f"| [N](#near-misses) | {len(near)} near-miss cells in {n_near} rules | low, cosmetic | official charts break a rule in "
-      "a few charts | Keep the rules; treat the official breaks as slips. |\n")  # fmt: skip
+      f"a few charts | Keep the rules; treat the official breaks as slips. | {spec['near_misses_answer']} |\n")  # fmt: skip
     for c in conflicts:
         w(f'<a id="{c["id"].lower()}"></a>\n')
         w(f"## {c['id']} {c['title']}\n")
@@ -456,7 +615,7 @@ def render_doc(inp: Mapping[str, Any], report: Mapping[str, Any], data: Mapping[
         for rid in c["rules"]:
             r = pub[rid]
             src = r["source"][0]
-            w(f"- `{rid}` (severity after S6a {r['severity']}, {r['status']}, source lineage "
+            w(f"- `{rid}` (severity {r['severity']}, {r['status']}, source lineage "
               f"{r.get('lineage', 'all')}): {r['statement']} "
               f"Source {src['ref']}: \"{_short(src.get('quote', ''))}\"")  # fmt: skip
         for k in c.get("mined_rules", []):
@@ -478,7 +637,12 @@ def render_doc(inp: Mapping[str, Any], report: Mapping[str, Any], data: Mapping[
         w("")
         w(f"**Question.** {c['question'].strip()}\n")
         w(f"**Recommendation.** {c['recommendation'].strip()}\n")
-        w("**Aaron's answer:** _open_\n")
+        if c["id"] == "C06":
+            L.extend(_c06_table(inp["recounts"]))
+        if c["id"] == "C13":
+            L.extend(_c13_table(inp["recounts"]))
+        w(f"**Aaron's answer ({spec['answered']}):** {c['answer']}. {c['applied']}"
+          + (f" Follow-up: {c['follow_up']}" if c.get("follow_up") else "") + "\n")  # fmt: skip
     w('<a id="near-misses"></a>\n')
     w("## Near misses (cosmetic)\n")
     w(f"Published cells (at least {MIN_CHARTS} Tier 1 charts, rule not in a conflict above) where the pooled "
@@ -515,7 +679,8 @@ def render_doc(inp: Mapping[str, Any], report: Mapping[str, Any], data: Mapping[
       "Guitar Hero share under 97 % rests on about 50 charts. `pub.vocals.phrase_capital` on harm2 is the "
       "exception worth a look: harmony lyrics that continue a HARM1 phrase may not start with a capital, so "
       "the low share may be the reading, not the charts.\n")  # fmt: skip
-    w("**Aaron's answer:** _open_\n")
+    w(f"**Aaron's answer ({spec['answered']}):** {spec['near_misses_answer']}. Rules kept at their current "
+      "severity.\n")  # fmt: skip
     w("## Not in conflict\n")
     errs = [r for r in pub.values() if r["severity"] == "error"]
     for r in errs:
@@ -551,11 +716,66 @@ def render_doc(inp: Mapping[str, Any], report: Mapping[str, Any], data: Mapping[
         w(f"Suggestion: {a['suggestion'].strip()}\n")
     ev = report["evidence"]
     w("## S6a demotions: how much they carry\n")
-    w(f"{len(inp['demotions'])} demotions applied in `complete.yaml`: {ev['weak']} weak, {ev['firm']} firm "
+    w(f"{len(inp['demotions']) - report['thin_demotions']} demotions applied in `complete.yaml` "
+      f"({report['thin_demotions']} more were on records the 30-chart floor removed; {report['overridden']} "
+      f"severity demotions are overridden by Aaron's answers): {ev['weak']} weak, {ev['firm']} firm "
       f"(definitions above). The {ev['weak']} weak ones are still applied, as briefed, but should not be read as "
       "evidence that the rule fails on new songs; a larger test split (with `reducer-locked` songs released, or "
       "the next gold-set intake) would settle them.\n")  # fmt: skip
     return "\n".join(L).rstrip() + "\n"
+
+
+def _c06_table(recounts: Mapping[str, Any]) -> list[str]:
+    cells = recounts["cells"]
+    same = all(v == cells["drums|expert"] for v in cells.values())
+    out = [
+        (
+            f"**Re-count** ({recounts['drum_songs']} gate-passed train drum songs"
+            f"{'; the same on all four difficulties' if same else '; Expert'}). Touching counts a shared "
+            "boundary, overlap needs a shared span."
+        ),
+        "",
+        (
+            "| group | charts | charts clean, touching | charts clean, overlap | phrases clean, touching | "
+            "phrases clean, overlap |"
+        ),
+        "|---|---|---|---|---|---|",
+    ]
+    for g, v in cells["drums|expert"].items():
+        t, o = v["touch"], v["overlap"]
+        out.append(
+            f"| {g} | {t['charts']} | {_pct(t['chart_compliance'])} | {_pct(o['chart_compliance'])} | "
+            f"{_pct(t['compliance'])} | {_pct(o['compliance'])} |"
+        )
+    return [
+        *out,
+        "",
+        (
+            "Guitar Hero drums have no fills, so its share says nothing. Under either reading Rock Band charts "
+            "stay under the 97 % rule band."
+        ),
+        "",
+    ]
+
+
+def _c13_table(recounts: Mapping[str, Any]) -> list[str]:
+    names = {
+        "as_mined": "HARM2's own first note (as mined)",
+        "with_harm1": "only starts shared with HARM1",
+    }
+    out = [
+        "**Re-read** of HARM2 phrase starts:",
+        "",
+        "| reading | tier | charts | charts all capital | phrase starts capital |",
+        "|---|---|---|---|---|",
+    ]
+    for reading, tiers in recounts["harm2_capitals"].items():
+        for tier, v in tiers.items():
+            out.append(
+                f"| {names[reading]} | {tier} | {v['charts']} | {_pct(v['chart_compliance'])} | "
+                f"{v['passes']} of {v['opportunities']} ({_pct(v['compliance'])}) |"
+            )
+    return [*out, ""]
 
 
 def _short(q: str, n: int = 140) -> str:
@@ -580,6 +800,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     inp = load_inputs(args.data or config.data_root())
     data, report = build_rules(inp)
+    inp["support"] = floor_cells(inp["support"])[0]  # the document shows the floored levels
     outputs = {OUT_RULES: dump_rules(data, inp), OUT_DOC: render_doc(inp, report, data)}
     if args.check:
         stale = [
@@ -599,6 +820,10 @@ def main(argv: list[str] | None = None) -> int:
         f"{len(data['rules'])} rules ({dict(sorted(n.items()))}); demotion evidence {dict(report['evidence'])}"
     )
     print(f"artefacts: { {k: len(v) for k, v in report['artefacts'].items()} }")
+    print(
+        f"answers changed {len(report['changed'])} records; 30-chart floor: {report['thin_records']} mined "
+        f"records left out, {report['thin_cells']} cells now insufficient data"
+    )
     return 0
 
 

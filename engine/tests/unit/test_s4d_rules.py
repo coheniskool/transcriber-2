@@ -89,3 +89,46 @@ def test_demotion_evidence_labels():
         "reasons": ["AC-S2: ..."],
     }
     assert mod.demotion_evidence(shifted)[0] == "firm"
+
+
+def test_no_mined_record_rests_on_fewer_than_30_charts(complete):
+    mod = _script()
+    for r in complete.rules:
+        if r["id"].startswith("mined."):
+            assert mod.backing_charts(r["lineage"], r["support"]) >= 30, r["id"]
+        else:
+            for key, cell in r["support"].items():
+                if mod.backing_charts(cell["lineage"], cell) < 30:
+                    assert cell["level"] == "insufficient data", (r["id"], key)
+
+
+def test_checkpoint_25_answers_are_applied(complete):
+    spec = yaml.safe_load(SPEC.read_text(encoding="utf-8"))
+    assert all(c["answer"] and c["applied"] for c in spec["conflicts"])
+    by = complete.by_id()
+    severity = {
+        "pub.scan.fret.medium_no_orange": "warning",  # C01
+        "pub.scan.fret.easy_no_orange_blue": "warning",
+        "pub.gb.all.lane_consistency": "info",
+        "pub.gb.hard.lane_consistency": "warning",
+        "pub.gb.all.sustain_gap_32nd": "warning",  # C02, C07
+        "pub.gb.medium.sustain_gap_quarter": "info",
+        "pub.gb.expert.sustain_min_length": "info",  # C03
+        "pub.drums.easy.no_kick_with_hands": "warning",  # C05
+        "pub.drums.all.sp_not_touching_fill": "warning",  # C06
+        "pub.scan.fret.bad_sustain_gap": "warning",  # C07
+        "pub.gb.all.sustain_gap_16th": "info",
+        "pub.gb.all.no_overlap": "warning",  # C08
+        "pub.gb.medium_easy.no_forced_hopo": "warning",  # C09
+        "pub.gb.hard.no_chord_to_chord_hopo": "warning",
+        "pub.keys.all.sustained_chord_gap": "info",  # C10
+        "pub.gb.easy.no_chords": "warning",  # C11
+        "pub.gb.all.quantized": "info",  # C12
+        "pub.vocals.phrase_capital": "info",  # C13
+    }
+    assert {i: by[i]["severity"] for i in severity} == severity
+    assert by["pub.gb.all.lane_consistency"]["difficulty"] == ["medium", "easy"]
+    assert by["pub.gb.hard.lane_consistency"]["difficulty"] == ["hard"]
+    assert set(by["pub.gb.hard.lane_consistency"]["support"]) == {"guitar/hard", "bass/hard"}
+    assert "keys" not in by["pub.scan.fret.medium_no_orange"]["instrument"]  # C10
+    assert by["pub.vocals.phrase_capital"]["instrument"] == ["vocals", "harm1"]
