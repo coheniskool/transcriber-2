@@ -10,13 +10,13 @@
   "easy": "strum"
  },
  "bass": {
-  "hard": "strum",
+  "hard": "learned",
   "medium": "strum",
-  "easy": "strum"
+  "easy": "learned"
  },
  "keys": {
   "hard": "strum",
   "medium": "strum",
-  "easy": "strum"
+  "easy": "learned"
  }
 }

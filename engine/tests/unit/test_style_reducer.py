@@ -183,7 +183,7 @@ def test_env_overrides_model_dir(monkeypatch, tmp_path):
 
 def test_default_table_dispatch(trained):
     expert = _chart(_fret(), _drums(), _fret("guitar_coop"))
-    out = R.reduce_default(expert, "easy")  # the committed table: STRUM everywhere
+    out = R.reduce_default(expert, "easy")  # committed table: STRUM for guitar and drums Easy
     assert [t.part for t in out.tracks] == ["guitar", "drums", "guitar_coop"]
     assert out.tracks[0] == R.REDUCERS["strum"](_chart(_fret()), "easy").tracks[0]
     same = R.reduce_default(expert, "hard", {"guitar": {"hard": "identity"}})
