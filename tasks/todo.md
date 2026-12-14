@@ -123,7 +123,7 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [x] W5 S6b Mutation specs + style distance · S4 · Opus 5.5 / high · S (parallel to S6a) (DONE 2026-12-12, merged; tasks/findings/S6b.md)
 - [x] W5 S6c Mutation harness + priors effect · S6b S5 · Sonnet 5.5 / medium · M (DONE 2026-12-14, AC-S6 FAIL: f1_holds and diversity_priors fail; tasks/findings/S6c.md)
 - [x] W5 S6d Full validation run · S6a S6c · Haiku 5.5 / low · S (DONE 2026-12-14, AC-S6 FAIL, see tasks/findings/S6d.md)
-- [x] W6 S8 Style guide + conflicts report · S5 S6 S7 · Sonnet 5.5 / medium · M (DONE 2026-12-14, docs/chart-style-guide.md; AC-S6 pending, Moonscraper spot check is Aaron's)
+- [x] W6 S8 Style guide + conflicts report · S5 S6 S7 · Sonnet 5.5 / medium · M (DONE 2026-12-14, docs/chart-style-guide.md; AC-S6 FAIL, see findings/S6d.md; Moonscraper spot check is Aaron's)
 - [ ] **CHECKPOINT 2.5:** Aaron reviews style guide, decides conflicts
 
 ## Stage 3: Outputs (M3)

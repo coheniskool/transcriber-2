@@ -30,7 +30,7 @@ None of these is resolved in the guide or the rule file.
 | P1 | S6a had only 31 usable test songs (R13 locked sets hold 152 of 185 Tier 1 test songs). Accept that for AC-S2/S3 as noisy evidence? | yes; do not spend locked songs |
 | P2 | 635 records include mined "rules" from 1 rhythm chart and thin keys slices (A1, A2). Add a 30-chart floor to mining? | yes, as a follow-up; the guide already sets them apart |
 | P3 | Accept the reducer verdict (section 4), including keys Easy on only 17 songs? | yes, as is; keys cells are underpowered |
-| S6 | AC-S6 FAILED (16 songs, all in STRUM training data). Failed: F1 drop above 0.01 at 50 ms on drums (0.014) and guitar (0.011); diversity excess on guitar and bass. Which: a) no priors on STRUM charts for now; b) priors on bass only (bass F1 rose 0.055 at 50 ms, but bass diversity still fails); c) redesign the post-processor | no recommendation: Aaron picks a, b or c |
+| S6 | AC-S6 FAILED (16 songs, all in STRUM training data). Failed: F1 drop above 0.01 at 50 ms on drums (0.014) and guitar (0.011); diversity excess on guitar and bass. Which: a) no priors on STRUM charts for now; b) priors on bass only (bass F1 rose 0.055 at 50 ms, but bass diversity still fails). Guitar and bass show this diversity excess without the priors too (raw 0.250 and 0.393, with priors 0.256 and 0.365); c) redesign the post-processor | no recommendation: Aaron picks a, b or c |
 
 ## 3. Spot checks in Moonscraper (seeded, from the guide)
 Seed 20261214, drawn from 290 rules (published, mined rule or guideline; guitar, bass, drums or keys; with a timed example). Times are seconds of chart time. Open the folder's chart, pick the track, jump to the time.
