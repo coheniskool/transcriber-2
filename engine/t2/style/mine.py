@@ -12,7 +12,8 @@ Classification (`classify`), on Tier 1:
   (`guitar_hero`);
 - guideline: >= 80 % of charts, >= 100 opportunities, lower bound >= 0.75, in both lineages;
 - a band reached in one lineage only is that lineage's convention; under 100 opportunities is
-  "insufficient data"; anything else is a prior.
+  "insufficient data"; anything else is a prior;
+- a level read on fewer than 30 Tier 1 charts is "insufficient data" too.
 `level_by_opportunity` reports the same bands read on opportunity compliance, for S4d.
 
 Tier 2 is counted and reported, never used to classify. Published rules keep their strength and status:
@@ -42,6 +43,7 @@ from t2.style.index import check_gold, load_tiers
 
 LINEAGES = ("rock_band", "guitar_hero")  # the two that must each hold
 MIN_ERA_CHARTS = 30
+MIN_LEVEL_CHARTS = 30  # P2 (Aaron, 2026-12-14): fewer Tier 1 charts behind a level: no level
 RULE_MIN_OPPS, RULE_MIN_LB, RULE_SHARE = 200, 0.95, 0.97
 GUIDE_MIN_OPPS, GUIDE_MIN_LB, GUIDE_SHARE = 100, 0.75, 0.80
 RANK = {"insufficient data": 0, "prior": 1, "guideline": 2, "rule": 3}
@@ -332,6 +334,10 @@ def classify(
             if st.share(by) < RULE_SHARE:
                 level, note = "guideline", f"{note}; era {era} at {st.share(by):.3f}"
                 break
+    # the charts the level was read on: the pooled set, or the one lineage that holds it
+    backing = pooled if lineage == "all" else lineages[lineage]
+    if backing.charts < MIN_LEVEL_CHARTS:
+        level = "insufficient data"
     return {"level": level, "lineage": lineage, "note": note}
 
 

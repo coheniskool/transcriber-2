@@ -1,5 +1,9 @@
 # Checkpoint 2.5 review packet (2026-12-14)
 
+**ANSWERED 2026-12-14** (Aaron: "Take all recs"): C01 b, C02 b, C03 to C13 yes, N yes, P1 yes, P2 yes, P3 yes,
+S6 = a. Applied in `engine/t2/charts/rules/complete.yaml`; details and follow-ups at the top of
+`docs/chart-style-conflicts.md`. Still open: the spot checks in section 3.
+
 One sitting. Answer the decisions in one message, e.g. `C01 b, C02 b, C03 yes, N yes, P1 yes, P2 yes, P3 yes`.
 
 ## 1. What to read

@@ -1,8 +1,10 @@
 # S4d: conflicts between mined patterns and published rules (SPEC-chart-style section 4, AC-S8).
 #
 # Input to `scripts/s4d_rules.py`, which renders `docs/chart-style-conflicts.md` and adds a `conflicts`
-# pointer to every rule named here in `t2/charts/rules/complete.yaml`. Nothing here changes a rule:
-# Aaron decides every conflict. `cells` are keys of S4b's `support.json` (`rule or template[combo]|part|diff`);
+# pointer to every rule named here in `t2/charts/rules/complete.yaml`. Aaron decides every conflict
+# (answered 2026-12-14, checkpoint 2.5): `answer`, `applied` and `follow_up` record it, and the script
+# makes each `apply` change (`rules` by id or `mined` by match; `severity`, `drop_instrument`, `split`).
+# `cells` are keys of S4b's `support.json` (`rule or template[combo]|part|diff`);
 # the script fails on an unknown key, so every number in the document comes from the mining output.
 #
 # A conflict: a published rule that Tier 1 official charts (train split, gate-passed) do not follow at the
@@ -15,6 +17,13 @@
 # generated chart. `cosmetic: true` means the answer changes nothing a player would notice.
 
 version: 1
+answered: 2026-12-14
+near_misses_answer: 'yes'
+other_answers:
+  - {id: P1, answer: 'yes', text: "S6a's 31 usable test songs are accepted as noisy evidence for AC-S2/S3; no locked songs spent."}
+  - {id: P2, answer: 'yes', text: "A mined level needs 30 Tier 1 charts (`mine.classify` and this rule file); done before T19 lint."}
+  - {id: P3, answer: 'yes', text: "The S7d reducer verdict is accepted as is; keys cells are underpowered."}
+  - {id: S6, answer: 'a', text: "No priors on STRUM charts for now. Later: look at the diversity check and the post-processor before retrying."}
 conflicts:
   - id: C01
     title: Orange and blue on Medium and Easy (lane consistency against scan-chart)
@@ -57,6 +66,11 @@ conflicts:
       also what most of Tier 1 does (every GH and RB1 chart). Keep `pub.gb.all.lane_consistency` as an RB3
       lineage convention (severity info) for Medium and Easy and as a warning for Hard, where both readings
       agree.
+    answer: 'b'
+    applied: 'No orange on Medium, no orange or blue on Easy: both scan-chart rules are warnings. Lane consistency is an info-level RB3 convention on Medium and Easy and a warning on Hard (split into `pub.gb.hard.lane_consistency`).'
+    apply:
+      - {rules: [pub.gb.all.lane_consistency], split: {id: pub.gb.hard.lane_consistency, difficulty: [hard], severity: warning}, severity: info}
+      - {rules: [pub.scan.fret.medium_no_orange, pub.scan.fret.easy_no_orange_blue], severity: warning}
 
   - id: C02
     title: Sustain gap on Medium and Easy (a quarter note in C3)
@@ -88,6 +102,13 @@ conflicts:
       (b) for the writer and reducer, with the C3 quarter note kept as an info-level style hint. Lint at
       warning level only on the 1/32 note minimum, which official Rock Band charts follow on Medium and Easy
       in about 98 % of charts.
+    answer: 'b'
+    applied: 'Lint only the 1/32 minimum: `pub.gb.all.sustain_gap_32nd` is a warning, the quarter-note rules are info, and mined gaps of 1/16 note or more on Medium and Easy are priors (info).'
+    follow_up: 'Writer and reducer: use the measured gaps (1/16 note Medium, 1/8 note Easy) as priors (T17, T18).'
+    apply:
+      - {rules: [pub.gb.medium.sustain_gap_quarter, pub.gb.easy.sustain_gap_quarter], severity: info}
+      - {rules: [pub.gb.all.sustain_gap_32nd], severity: warning}
+      - {mined: {template: sustain_gap_by_difficulty, check: '>= (0\.25|0\.5|1\.0)$', id: '_(medium|easy)\.'}, severity: info}
 
   - id: C03
     title: Which notes get a sustain on Expert and Hard
@@ -117,6 +138,12 @@ conflicts:
     recommendation: >-
       The measured distribution as a prior, the cutoff and `pub.scan.fret.baby_sustain` as checks, and the C3
       threshold demoted to info until someone checks five failing examples by hand under both readings.
+    answer: 'yes'
+    applied: 'Measured tail lengths are priors; the C3 threshold is info; mined tail lengths of 3/8 beat or more on Expert and Hard are info. The .mid cutoff and `pub.scan.fret.baby_sustain` stay as checks.'
+    follow_up: 'Check five failing examples by hand under both readings (note length against onset distance). Open.'
+    apply:
+      - {rules: [pub.gb.expert.sustain_min_length], severity: info}
+      - {mined: {template: sustain_min_length_by_tempo, check: '>= (0\.375|0\.5|0\.75|1\.0)$', id: '_(expert|hard)\.'}, severity: info}
 
   - id: C04
     title: Thinning on lower difficulties (C3 tips against Harmonix practice)
@@ -152,6 +179,13 @@ conflicts:
     recommendation: >-
       Background only: keep them at info, never as a reducer target; use the measured limits (Easy 8th,
       Medium 16th, jump limits) as priors. One answer covers all six.
+    answer: 'yes'
+    applied: 'The six C3 tips are info, background only; the measured limits (Easy 8th, Medium 16th, green-blue and green-orange jumps) are priors, not lint.'
+    follow_up: 'Reducer: never a C3 thinning target; use the measured limits as priors (T18).'
+    apply:
+      - {rules: [pub.gb.easy.half_note_spacing, pub.gb.medium.strong_quarter_beats, pub.gb.medium.quick_wide_jump, pub.gb.hard.quick_green_orange_jump, pub.gb.hard.thin_fast_eighths, pub.keys.medium.chord_spacing], severity: info}
+      - {mined: {template: min_ioi_by_difficulty, id: '(_easy\.min_beats_0_5|_medium\.min_beats_0_25)$'}, severity: info}
+      - {mined: {template: fret_jump_by_difficulty, id: '(_medium\.a_g_b_b|_hard\.a_g_b_o)_quick_beats_0_25$'}, severity: info}
 
   - id: C05
     title: Drums Medium and Easy kick and time-keeping tips
@@ -184,6 +218,12 @@ conflicts:
     recommendation: >-
       Yes to both. The Easy rule is stated without exception in three sources and costs nothing to follow;
       the official 5 % are slips. The Medium tips stay info until the detector is checked by hand.
+    answer: 'yes'
+    applied: 'No kick with hands on Easy is a warning; the four Medium tips are info.'
+    follow_up: 'Check the time-keeping detector by hand before any Medium tip is raised.'
+    apply:
+      - {rules: [pub.drums.easy.no_kick_with_hands], severity: warning}
+      - {rules: [pub.drums.medium.no_offbeat_kick, pub.drums.medium.no_kick_snare_between_timekeeping, pub.drums.medium.quarter_timekeeping_fast, pub.drums.medium_easy.one_kick_per_measure_fast], severity: info}
 
   - id: C06
     title: Drum Overdrive phrases touching fills
@@ -211,6 +251,11 @@ conflicts:
     recommendation: >-
       Keep clear of Overdrive (warning) in generated charts: it is the documented RBN rule, Clone Hero plays
       either way, and the writer places fills itself. Re-measure first so the support numbers are right.
+    answer: 'yes'
+    applied: 'Re-counted first (table above); `pub.drums.all.sp_not_touching_fill` is a warning. Its check is unchanged (abutting still counts as touching, as C3 words it).'
+    follow_up: 'Writer: keep fills clear of Overdrive (T17). Official charts mostly abut; decide before T19 whether lint should allow that.'
+    apply:
+      - {rules: [pub.drums.all.sp_not_touching_fill], severity: warning}
 
   - id: C07
     title: Neversoft sustain tails and note lengths (gap rules fail on Guitar Hero)
@@ -238,6 +283,12 @@ conflicts:
     recommendation: >-
       Yes, both. Also accept scan-chart's 40 ms gap as a warning even though 6 % of Rock Band Expert guitar
       charts break it: it is what Clone Hero tooling flags.
+    answer: 'yes'
+    applied: 'Gap and length rules stay Rock Band lineage rules; 1/32 gap and scan-chart''s 40 ms gap are warnings; 1/16 gap stays info.'
+    follow_up: 'Writer: leave at least a 1/32 note and 40 ms after a sustain (T17).'
+    apply:
+      - {rules: [pub.scan.fret.bad_sustain_gap, pub.gb.all.sustain_gap_32nd], severity: warning}
+      - {rules: [pub.gb.all.sustain_gap_16th], severity: info}
 
   - id: C08
     title: Overlapping notes and extended sustains (Guitar Hero Expert)
@@ -259,6 +310,11 @@ conflicts:
     recommendation: >-
       Not for now: keep no_overlap as a warning. The transcriber's onset model has no notion of a held note
       under other notes, and it is easy to add later as a Guitar Hero style option.
+    answer: 'yes'
+    applied: 'No extended sustains: `pub.gb.all.no_overlap` is a warning.'
+    follow_up: 'Extended sustains may be added later as a Guitar Hero style option.'
+    apply:
+      - {rules: [pub.gb.all.no_overlap], severity: warning}
 
   - id: C09
     title: Forced HOPOs on Medium and Easy
@@ -283,6 +339,10 @@ conflicts:
     recommendation: >-
       Yes. Both make lower difficulties easier and both are clear in C3; the generated chart decides its own
       HOPOs through the Clone Hero threshold, so following them costs nothing.
+    answer: 'yes'
+    applied: 'Both HOPO rules are warnings.'
+    apply:
+      - {rules: [pub.gb.medium_easy.no_forced_hopo, pub.gb.hard.no_chord_to_chord_hopo], severity: warning}
 
   - id: C10
     title: Keys rules borrowed from 5-fret guitar
@@ -308,6 +368,11 @@ conflicts:
     recommendation: >-
       Yes. Keys is a Rock Band instrument; C3's keys page is the specific source and the officials agree with
       it, not with scan-chart.
+    answer: 'yes'
+    applied: 'Keys follows C3: keys removed from the two scan-chart orange/blue rules, the green-orange rule stays info (not a limit), keys sustain tips are info.'
+    apply:
+      - {rules: [pub.scan.fret.medium_no_orange, pub.scan.fret.easy_no_orange_blue], drop_instrument: [keys]}
+      - {rules: [pub.keys.hard.no_green_orange_chord, pub.keys.all.sustained_chord_gap, pub.keys.medium.short_sustain_removed], severity: info}
 
   - id: C11
     title: Chords on Easy guitar (Guitar Hero)
@@ -324,6 +389,10 @@ conflicts:
       keys Easy almost never do.
     question: Keep "no chords on Easy" as a warning for every generated Easy chart?
     recommendation: Yes; it is a C3 rule and the Guitar Hero chords are a lineage habit the output does not need.
+    answer: 'yes'
+    applied: 'No chords on Easy is a warning for guitar, bass and keys.'
+    apply:
+      - {rules: [pub.gb.easy.no_chords, pub.keys.easy.no_chords], severity: warning}
 
   - id: C12
     title: Unquantized notes
@@ -342,6 +411,11 @@ conflicts:
       not off-grid charting.
     question: Leave "quantized" at info until the grid classes include 64ths and sextuplets?
     recommendation: Yes.
+    answer: 'yes'
+    applied: '`pub.gb.all.quantized` stays info.'
+    follow_up: 'Add 64ths and sextuplets to the grid classes, then re-judge.'
+    apply:
+      - {rules: [pub.gb.all.quantized], severity: info}
 
   - id: C13
     title: Capital letter at the start of harmony phrases
@@ -362,6 +436,11 @@ conflicts:
       the charts.
     question: Keep the rule at info and limit it to HARM1 and the main vocal part until HARM2 phrase starts are read from HARM1's markers?
     recommendation: Yes. Vocals are not generated yet, so nothing depends on it now.
+    answer: 'yes'
+    applied: 'Re-read done (table above): the low HARM2 share is the reading. The rule is info and limited to HARM1 and the main vocal part.'
+    follow_up: 'Read HARM2 phrase starts from HARM1''s markers in `contexts.py` (at the next mining run), then put harm2/harm3 back.'
+    apply:
+      - {rules: [pub.vocals.phrase_capital], severity: info, drop_instrument: [harm2, harm3]}
 
 # Mined rules that read as artefacts of the data, the parser or the lineage split (S4d step 3). The script
 # counts the matching mined records; it changes none of them.
@@ -373,12 +452,13 @@ artefacts:
       Tier 1 train has one gate-passed rhythm chart; with at least 200 opportunities S4b can still call a
       pattern a "rule" because the share of complying charts is 0 % or 100 %. These records say nothing about
       rhythm parts.
-    suggestion: Require at least 30 Tier 1 charts for any mined level (a mining change; S4b owner).
+    suggestion: >-
+      Done (P2, 2026-12-14): a mined level needs 30 Tier 1 charts, so these records are no longer in the file.
   - id: A2
     title: Keys rules from fewer than 30 charts
     match: {instrument: keys, max_charts: 29}
     reading: Fast-tempo keys slices (7 to 13 charts above 160 or 170 BPM) reach "rule" on opportunity counts alone.
-    suggestion: Same fix as A1.
+    suggestion: Done with A1 (P2).
   - id: A3
     title: Rules a published rule already implies
     match: {any: [{template: sustain_overlap, check: "held_gems <= 5"}, {template: drum_hands_by_difficulty, check: "<= 3"},
