@@ -1,7 +1,7 @@
 """S4b: run the chart-quality gate (AC-S13) over the gold set's train split, which mining reads.
 
 Resumable (the gate's per-song cache). `--tier 1` gates Tier 1 only, so the run splits over two night windows;
-a later run without it reads those songs from the cache and writes the full CSV. Exits non-zero when songs crash the gate, so a queued job fails loudly.
+a later run without it reads those songs from the cache and writes the full CSV. Exits non-zero when songs crash the gate or get no row, so a queued job fails loudly.
 Never touches the locked sets: they hold test-split songs only, and this selects train.
 
     python scripts/s4b_gate.py [--tier 1] [--limit N] [--workers 2] [--out DIR/chart-gate-train.csv]
@@ -68,6 +68,9 @@ def main(argv: list[str] | None = None) -> int:
                 / batch._cache_name(r["id"])
             ).unlink(missing_ok=True)
         print(f"too many crashes, e.g. {crashed[0]}", file=sys.stderr)
+        return 1
+    if missing:  # mining refuses these (AC-S13), so fail here rather than in the next job
+        print(f"songs without a gate row, e.g. {missing[:3]}", file=sys.stderr)
         return 1
     return 0
 

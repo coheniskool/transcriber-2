@@ -395,3 +395,39 @@ def test_events_take_and_beat_pos():
 def test_chartinfo_pro_property():
     assert ChartInfo(ini_pro_drums=True).pro and ChartInfo(has_pro_markers=True).pro
     assert not ChartInfo().pro
+
+
+# ── batch: every song gets a row (AC-S13) ──────────────────────────────────────
+
+
+def test_song_without_a_gated_chart_still_gets_a_row(thr):
+    # index rows like 'Songs/Disturbed - The Infection': notes.mid unreadable, so no diffs at all
+    from t2.gate.batch import gate_song
+
+    song = {"id": "x", "path": "nowhere", "match_pass": False, "tier": 1, "diffs_guitar": "",
+            "notes_guitar": 0, "diffs_vocals": "", "chart_error": "midi: EOFError: "}  # fmt: skip
+    rows = gate_song(song, thr, {}, {}, set())
+    assert [(r["instrument"], r["status"], r["untestable"]) for r in rows] == [
+        ("all", "untestable", "no_gated_chart")
+    ]
+    assert "EOFError" in rows[0]["error"]
+    # vocals-only but unmatched ('Songs/Nicki Minaj - Starships'): no vocals row, so the same fallback
+    vocal = {**song, "diffs_vocals": "X", "chart_error": ""}
+    assert [r["untestable"] for r in gate_song(vocal, thr, {}, {}, set())] == ["no_gated_chart"]
+
+
+def test_cached_empty_result_is_recomputed(tmp_path, thr):
+    # caches written before the fallback above hold rows=[]; a resumed run must not reuse them
+    import json
+
+    from t2.gate import batch
+
+    song = {"id": "x", "path": "nowhere", "match_pass": False, "tier": 1}
+    batch._STATE.update(thr=thr, tags={}, ratings={}, charters=set(), cache=tmp_path)
+    try:
+        cache = tmp_path / batch._cache_name("x")
+        cache.write_text(json.dumps({"sha": thr.sha256, "rows": []}), encoding="utf-8")
+        assert [r["untestable"] for r in batch._work(song)] == ["no_gated_chart"]
+        assert json.loads(cache.read_text(encoding="utf-8"))["rows"]
+    finally:
+        batch._STATE.clear()
