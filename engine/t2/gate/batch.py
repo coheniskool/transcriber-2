@@ -72,6 +72,11 @@ def gate_song(
         )  # fmt: skip
     if str(song.get("diffs_vocals") or "") and song.get("match_pass"):
         rows.append(_vocals_row(song, thr, tag, scan, scan_error, ratings))
+    if not rows:  # nothing to gate (e.g. an unreadable notes.mid): say so, so the song is not silently missing
+        rows.append(
+            make_row(song, "all", "untestable", [], ["no_gated_chart"], None, tag=tag, thr=thr,
+                     rating=None, error=str(song.get("chart_error") or "")[:200])
+        )  # fmt: skip
     return rows
 
 
@@ -128,7 +133,8 @@ def _work(song: dict) -> list[dict]:
     thr: Thresholds = _STATE["thr"]
     if cache.exists():
         got = json.loads(cache.read_text(encoding="utf-8"))
-        if got.get("sha") == thr.sha256:
+        # rows=[] was written before the no_gated_chart row existed: recompute it
+        if got.get("sha") == thr.sha256 and got.get("rows"):
             return got["rows"]
     try:
         rows = gate_song(song, thr, _STATE["tags"], _STATE["ratings"], _STATE["charters"])
