@@ -131,12 +131,12 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [x] W1 T17a Guitar mapping + builder interface · CP2.5 · Opus 5.5 / high · M (DONE 2026-12-14, merged; ADR-011; follow-up: sustain choice is loose, 8th-spaced notes get 3/8 tails)
 - [x] W1 T17b `notes.mid` serialiser · S2 T8 (CP2.5 as written) · Sonnet 5.5 / medium · M (parallel to T17a) (DONE 2026-12-13, merged; round trip 20/20 Tier 1 charts)
 - [x] W1 T17c `song.ini` + stem export · T8 (CP2.5 as written) · Sonnet 5.5 / medium · S (parallel to T17a) (DONE 2026-12-13, merged; `t2 export`; not loaded in Clone Hero; decide before CP3: keys stem contains the guitar)
-- [ ] W1 T17d Bass, drums, keys, vocals builders · T17a T17b · Sonnet 5.5 / medium · M
+- [x] W1 T17d Bass, drums, keys, vocals builders · T17a T17b · Sonnet 5.5 / medium · M (DONE 2026-12-14, merged; lead vocals only, no harm1)
 - [ ] W1 T17f Gameplay stage: sections, star power, drum fills (replaces STRUM's), BRE off, CHOpt + scan-chart · T17d S4 · Sonnet 5.5 / medium · M (v4, rewritten v5)
 - [ ] W1 T17e Real-song folder check · T17b T17c T17d T17f · Haiku 5.5 / low · S (Aaron's in-game check at CP3)
 - [ ] W2 T18a Review-flag design (AC16) · T17 S7 R23 · Opus 5.5 / high · S (v5, A2)
 - [ ] W2 T18b Difficulties + review flags + calibration report · T18a · Sonnet 5.5 / medium · M
-- [ ] W2 T20a Bench protocol · S5 T4b · Opus 5.5 / high · S
+- [x] W2 T20a Bench protocol · S5 T4b · Opus 5.5 / high · S (DONE 2026-12-14, tasks/findings/T20a.md)
 - [ ] W2 T20b `t2 bench charts` implementation · T17 T20a · Sonnet 5.5 / medium · M
 - [ ] W2 T20c Full bench run (≥10 songs per instrument) · T20b · Haiku 5.5 / low · S
 - [ ] W3 T19 Chart lint (+ scan-chart) · T18 S6 R7 · Sonnet 5.5 / medium · S
