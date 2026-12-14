@@ -30,6 +30,7 @@ None of these is resolved in the guide or the rule file.
 | P1 | S6a had only 31 usable test songs (R13 locked sets hold 152 of 185 Tier 1 test songs). Accept that for AC-S2/S3 as noisy evidence? | yes; do not spend locked songs |
 | P2 | 635 records include mined "rules" from 1 rhythm chart and thin keys slices (A1, A2). Add a 30-chart floor to mining? | yes, as a follow-up; the guide already sets them apart |
 | P3 | Accept the reducer verdict (section 4), including keys Easy on only 17 songs? | yes, as is; keys cells are underpowered |
+| S6 | AC-S6 FAILED (16 songs, all in STRUM training data). Failed: F1 drop above 0.01 at 50 ms on drums (0.014) and guitar (0.011); diversity excess on guitar and bass. Which: a) no priors on STRUM charts for now; b) priors on bass only (bass F1 rose 0.055 at 50 ms, but bass diversity still fails); c) redesign the post-processor | no recommendation: Aaron picks a, b or c |
 
 ## 3. Spot checks in Moonscraper (seeded, from the guide)
 Seed 20261214, drawn from 290 rules (published, mined rule or guideline; guitar, bass, drums or keys; with a timed example). Times are seconds of chart time. Open the folder's chart, pick the track, jump to the time.
@@ -74,7 +75,7 @@ Run once on the locked set; reported as is, nothing retuned. Details: `tasks/fin
 | S3 false positives | checked, noisy | same run; 351 pass, 167 demote, 117 no test data (of 635) |
 | S4 mutation test | met | 45/45 published, 567/567 mined, 25/25 scan |
 | S5 style guide | met for guitar, bass, drums, keys; vocals have no difficulty levels | your spot check (section 3) is still open |
-| S6 priors make a difference | **pending** | GPU jobs not run. All 16 eligible test songs are in STRUM's training data (3 artists) |
+| S6 priors make a difference | **FAIL** | 4 of 6 checks hold; f1_holds and diversity_priors fail. 16 songs, all in STRUM's training data (3 artists). Decision S6 (section 2) |
 | S7 charter profiles | met | 16 charters, 5 features each |
 | S8 conflicts listed, none resolved | met | section 2 |
 | S9 human ceiling | partly | drums 10 and bass 12 songs; guitar 9 and keys 0 blocked (accepted 2026-12-12) |
@@ -85,7 +86,7 @@ Run once on the locked set; reported as is, nothing retuned. Details: `tasks/fin
 | S14 strength with counts and interval | met, with the A1/A2 caveat | P2 |
 | S15 ceiling metric and copies | reported | S5: two of ten drum songs are identical charts; without them 8 songs |
 
-**S6d** (full validation run) is pending on AC-S6. S6a numbers come from 31 songs and are noisy.
+**S6d** (full validation run) ran: AC-S6 FAIL, see `tasks/findings/S6d.md`. S6a numbers come from 31 songs and are noisy.
 
 ## Note on C01
 Until you decide C01, `engine/t2/charts/rules/complete.yaml` already behaves like option (b): the mined "no orange
