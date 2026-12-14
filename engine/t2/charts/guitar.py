@@ -1,5 +1,12 @@
 """Guitar Expert builder (T17a): `analysis.json` guitar notes to a 5-fret Expert `Track`.
 
+T17d reuses it for the other 5-lane parts: `bass_builder()` is the same policy on the bass notes;
+`keys_builder()` follows the C3 keys page instead where it differs (C10: not the guitar/bass or
+scan-chart lane limits): green and orange may share a 3-note chord, there is no open note (one becomes
+green), and a sustained chord leaves an 1/8 note before the next onset
+(`pub.keys.all.sustained_chord_gap`). Keys lanes are the detector's (STRUM's pitch ranges); only notes
+with no lane use the pitch contour, so no prior is needed to fold keys and `use_priors` stays off.
+
 Policy, in the order it runs (each step counts its changes in `BuildResult.log`):
 
 1. **Lanes.** A note that carries a `lane` keeps it: that is STRUM's fret mapper, and with R31 dropped
@@ -44,11 +51,16 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from t2.charts.builder import BuildContext, BuildResult, merge_spans, snap_onsets
+from t2.charts.builder import (
+    BuildContext,
+    BuildResult,
+    low_confidence_spans,
+    merge_spans,
+    snap_onsets,
+)
 from t2.schema.analysis import ReviewSpan
 from t2.schema.events import BLUE, GREEN, OPEN, ORANGE, RED, Note, Part, Track
 
-DETECTOR = "t17a.guitar"
 FRETS = (GREEN, RED, 2, BLUE, ORANGE)
 
 
@@ -67,6 +79,9 @@ class GuitarPolicy:
     low_conf_share: float = 0.1
     use_priors: bool = False  # S6 = a: off; never applied to STRUM lanes
     priors: Mapping[str, Any] | None = None
+    open_notes: bool = True  # keys: no open note, so one is written green
+    split_green_orange: bool = True  # guitar/bass only: no 3-note chord with green and orange
+    chord_gap_beats: float | None = None  # keys: longer gap after a sustained chord
 
 
 # ── Pitch contour to lanes ──────────────────────────────────────────────────────
@@ -163,7 +178,7 @@ class _Onset:
 
 @dataclass(slots=True)
 class GuitarBuilder:
-    """`PartBuilder` for 5-fret guitar Expert. T17d's bass builder is this class with `part="bass"`."""
+    """`PartBuilder` for 5-fret Expert: guitar, and bass and keys through the two functions below."""
 
     part: Part = "guitar"
     policy: GuitarPolicy = field(default_factory=GuitarPolicy)
@@ -229,6 +244,9 @@ class GuitarBuilder:
         edited: list[float] = []
         for o in order:
             before = set(o.gems)
+            if OPEN in o.gems and not pol.open_notes:
+                o.gems.setdefault(GREEN, o.gems.pop(OPEN))
+                log["open_written_green"] += 1
             if OPEN in o.gems and len(o.gems) > 1:
                 del o.gems[OPEN]
                 log["open_removed_from_chord"] += 1
@@ -236,7 +254,7 @@ class GuitarBuilder:
                 worst = min(o.gems, key=lambda ln: (o.gems[ln].confidence or 0.0, -ln))
                 del o.gems[worst]
                 log["chord_gem_dropped"] += 1
-            if len(o.gems) >= 3 and GREEN in o.gems and ORANGE in o.gems:
+            if pol.split_green_orange and len(o.gems) >= 3 and {GREEN, ORANGE} <= set(o.gems):
                 if BLUE not in o.gems:
                     o.gems[BLUE] = o.gems.pop(ORANGE)
                 elif RED not in o.gems:
@@ -262,7 +280,10 @@ class GuitarBuilder:
                 want = min(want, o.tick)  # no room for a sustain under C3's threshold
             limit = None
             if nxt is not None:
-                gap = max(round(pol.gap_beats * res), ctx.ticks_before(nxt, pol.gap_ms))
+                beats = pol.gap_beats
+                if pol.chord_gap_beats is not None and len(o.gems) > 1:
+                    beats = max(beats, pol.chord_gap_beats)
+                gap = max(round(beats * res), ctx.ticks_before(nxt, pol.gap_ms))
                 limit = nxt - gap
             end = want if limit is None else min(want, limit)
             grid = (end // (res // 4)) * (res // 4)  # back to the 1/16 grid when that keeps it long
@@ -318,36 +339,37 @@ class GuitarBuilder:
     def _flags(
         self, order: list[_Onset], edited: list[float], target: str, ctx: BuildContext
     ) -> list[ReviewSpan]:
-        pol = self.policy
+        pol, detector = self.policy, f"t17a.{self.part}"
         conf = {
-            ctx.seconds(o.tick): min((n.confidence for n in o.gems.values() if n.confidence is not None), default=None)
-            for o in order
-        }  # fmt: skip
-        known = sorted(c for c in conf.values() if c is not None)
-        flags: list[ReviewSpan] = []
-        if known:
-            cut = known[max(int(pol.low_conf_share * len(known)) - 1, 0)]
-            low = {t: c for t, c in conf.items() if c is not None and c <= cut}
-            flags += merge_spans(
-                low,
-                target=target,
-                detector=DETECTOR,
-                flag="low_confidence",
-                message=f"onset confidence in the song's lowest {pol.low_conf_share:.0%} (<= {cut:.3f})",
-                scores=low,
+            ctx.seconds(o.tick): min(
+                (n.confidence for n in o.gems.values() if n.confidence is not None), default=None
             )
+            for o in order
+        }
+        flags = low_confidence_spans(conf, pol.low_conf_share, target=target, detector=detector)
         flags += merge_spans(
             (ctx.seconds(o.tick) for o in order if o.contour),
             target=target,
-            detector=DETECTOR,
+            detector=detector,
             flag="lane_from_contour",
             message="lanes guessed from the pitch contour (no fret mapper output)",
         )
         flags += merge_spans(
             edited,
             target=target,
-            detector=DETECTOR,
+            detector=detector,
             flag="chart_edit",
             message="chord reshaped or onsets merged on the grid by the chart policy",
         )
         return sorted(flags, key=lambda f: (f.start, f.flags))
+
+
+def bass_builder(policy: GuitarPolicy | None = None) -> GuitarBuilder:
+    """Bass Expert: the guitar policy on the bass notes (C3 treats the two alike)."""
+    return GuitarBuilder(part="bass", policy=policy or GuitarPolicy())
+
+
+def keys_builder(policy: GuitarPolicy | None = None) -> GuitarBuilder:
+    """5-lane keys Expert under the C3 keys rules (module docstring)."""
+    policy = policy or GuitarPolicy(open_notes=False, split_green_orange=False, chord_gap_beats=0.5)
+    return GuitarBuilder(part="keys", policy=policy)

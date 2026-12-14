@@ -21,7 +21,7 @@ Clone Hero plays it the same.
 | Sustain cutoff | any note over a 1/16 note gets a tail (`fact.rb.sustain_cutoff`) | `.mid` drops tails at or under res/3+1 ticks (`fact.ch.sustain_cutoff_mid`) | tails start at 3/8 beat (measured, C03); short notes written 1/64 note long, under the cutoff |
 | Sustain gap | 1/32 note minimum, 1/16 standard | scan-chart flags under 40 ms | max(1/32 note, 40 ms) (C07); 1/16 stays an info hint |
 | Chord lengths, overlap | one length per chord, no overlap | extended sustains and disjoint chords play (`fact.ch.extended_sustains`) | Rock Band's: one length, no overlap (C08); Clone Hero's extended sustains are a later style option |
-| Medium/Easy lanes | every Expert lane on every difficulty (RB3) | scan-chart flags orange on Medium, orange/blue on Easy | scan-chart's (C01 b); for T18 |
+| Medium/Easy lanes | every Expert lane on every difficulty (RB3) | scan-chart flags orange on Medium, orange/blue on Easy | guitar and bass: scan-chart's (C01 b). Keys excluded (C10): C3's keys page, every colour on every difficulty. For T18 |
 | Medium/Easy forcing, Easy chords | no forced HOPOs, no Easy chords | allowed | C3's (C09, C11): they cost nothing in Clone Hero; for T18 |
 | Song timing | `delay` / audio offset common | tick 0 = audio 0 with `delay` 0 works everywhere | a one-beat lead-in tempo puts the first detected beat on a whole beat; `delay` stays 0 |
 | Pro drums, star power note | implied by the track | needs `pro_drums` and `multiplier_note = 116` in song.ini | T17c writes them; drums builder (T17d) states `drum_type` |

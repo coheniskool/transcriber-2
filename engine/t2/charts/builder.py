@@ -16,14 +16,18 @@ Every instrument follows the same contract, so T17d (bass, drums, keys, vocals),
 5. Gameplay structure (sections, star power, fills, `[end]`) is not a builder's job: T17f adds it to
    the finished `Chart`. Lower difficulties are T18's.
 
+Vocals have no difficulty levels: their track keeps `difficulty=None` (as S2 reads `PART VOCALS`) and
+their review flags target `chart.vocals`.
+
 Time: tick 0 is audio time 0 (song.ini `delay` 0, as `song_folder` writes), so `Chart` seconds are audio
 seconds. `chart_tempo` adds a one-beat lead-in tempo (audio 0 to the first detected grid beat) so every
 detected beat is a whole-beat tick, instead of shifting the chart with `delay`. The lead-in is short
 (under one beat of audio), so its tempo is at or above the song's and can be very fast; no note is
 expected there.
 
-`check_published` runs the published rules (`t2/charts/rules/published.yaml`, S4a) on a chart with the
-same engine S4b mined with, and is the T17 "no error from the published rules" check.
+`check_published` runs the complete rule file (`t2/charts/rules/complete.yaml`, S4d: published and mined
+rules with Aaron's answered severities) on a chart with the same engine S4b mined with, and is the T17
+"no error from the published rules" check.
 """
 
 from __future__ import annotations
@@ -282,6 +286,25 @@ def merge_spans(
     return out
 
 
+def low_confidence_spans(
+    conf: Mapping[float, float | None], share: float, *, target: str, detector: str
+) -> list[ReviewSpan]:
+    """Spans over the onsets (`time -> confidence`) in the song's least-confident `share`."""
+    known = sorted(c for c in conf.values() if c is not None)
+    if not known:
+        return []
+    cut = known[max(int(share * len(known)) - 1, 0)]
+    low = {t: c for t, c in conf.items() if c is not None and c <= cut}
+    return merge_spans(
+        low,
+        target=target,
+        detector=detector,
+        flag="low_confidence",
+        message=f"onset confidence in the song's lowest {share:.0%} (<= {cut:.3f})",
+        scores=low,
+    )
+
+
 # ── Whole chart ─────────────────────────────────────────────────────────────────
 
 
@@ -325,10 +348,11 @@ class RuleResult:
 
 
 def check_published(chart: Chart, rule_set=None) -> list[RuleResult]:
-    """Every published rule that has opportunities on `chart`, with its failing count."""
+    """Every rule of `rule_set` (default: complete.yaml) with opportunities on `chart`, with its
+    failing count."""
     from t2.style import mine, rules  # style pulls numpy/pandas; keep the builder import light
 
-    rule_set = rule_set or rules.load_rules()
+    rule_set = rule_set or rules.load_rules(rules.PUBLISHED_PATH.with_name("complete.yaml"))
     checks = mine.build_checks(rule_set, [])
     severity = {r["id"]: r["severity"] for r in rule_set.rules}
     out = []
