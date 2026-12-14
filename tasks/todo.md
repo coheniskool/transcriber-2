@@ -135,11 +135,11 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [ ] W1 T17f Gameplay stage: sections, star power, drum fills (replaces STRUM's), BRE off, CHOpt + scan-chart · T17d S4 · Sonnet 5.5 / medium · M (v4, rewritten v5) (code merged 2026-12-14; CHOpt half of AC13 not checked: not installed, needs Aaron's OK to download)
 - [x] W1 T17e Real-song folder check · T17b T17c T17d T17f · Haiku 5.5 / low · S (Aaron's in-game check at CP3) (DONE 2026-12-14, F:\transcriber-2\out\t17e; in-game check is Aaron's at CP3)
 - [x] W2 T18a Review-flag design (AC16) · T17 S7 R23 · Opus 5.5 / high · S (v5, A2) (DONE 2026-12-14, tasks/findings/T18a.md)
-- [ ] W2 T18b Difficulties + review flags + calibration report · T18a · Sonnet 5.5 / medium · M
+- [ ] W2 T18b Difficulties + review flags + calibration report · T18a · Sonnet 5.5 / medium · M (code merged 2026-12-14; dev runs and calibration queued in nightq; AC16 not yet reported)
 - [x] W2 T20a Bench protocol · S5 T4b · Opus 5.5 / high · S (DONE 2026-12-14, tasks/findings/T20a.md)
-- [ ] W2 T20b `t2 bench charts` implementation · T17 T20a · Sonnet 5.5 / medium · M
+- [x] W2 T20b `t2 bench charts` implementation · T17 T20a · Sonnet 5.5 / medium · M (DONE 2026-12-14, merged; 10-song dev rehearsal queued)
 - [ ] W2 T20c Full bench run (≥10 songs per instrument) · T20b · Haiku 5.5 / low · S
-- [ ] W3 T19 Chart lint (+ scan-chart) · T18 S6 R7 · Sonnet 5.5 / medium · S
+- [x] W3 T19 Chart lint (+ scan-chart) · T18 S6 R7 · Sonnet 5.5 / medium · S (DONE 2026-12-14, merged; `t2 lint`, hooked into `export --chart`; follow-up: scan.py still rates keys-Easy forbidden notes as error despite C10)
 - [ ] W3 T20e Draft usefulness trial (AC15, matched pairs: drums + guitar) · T18 R26 · Sonnet 5.5 / medium · S + Aaron ≈2–4 h (v4, redesigned v5)
 - [ ] W4 T20d Blind paired playtest (AC14) · T18 T19 · Sonnet 5.5 / medium · S + Aaron (v4)
 - [ ] W5 T21 Handoff + M3 report · T16 T19 T20 · Sonnet 5.5 / medium · S
