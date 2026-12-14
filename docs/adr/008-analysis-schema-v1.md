@@ -63,7 +63,7 @@ Producer in bold; the rest read the field.
 | `parts.vocals`, `parts.harm1..3` | `Detected[Track]` with `notes`, `lyrics`, PHRASE spans | **T12** → T17, T20, T25 |
 | `Detected.by` / `status` / `error` / `remedy` | provenance + outcome | every producer → T14 (AC7), T21 report, T24/F4.2 stage status |
 | `Detected.checks` | comparisons against a reference | **T15** → T21, CP2 review |
-| `review[]` | `ReviewSpan` | **T9**, **T13** (`tempo_disagreement`), **T10–T12** (`low_confidence`), **T15** → T18 review file, T25 heat-map, CP2 |
+| `review[]` | `ReviewSpan` | **T9**, **T13** (`tempo_disagreement`), **T10–T12** (`low_confidence`), **T15**, **T18** (review reason codes: `low_model_confidence`, `rule_added_notes`, `stem_quiet`, `stem_dropout`, `backend_disagreement`, `tempo_disagreement`, `density_outlier`; `review.json`) → T18 review file, T25 heat-map, CP2 |
 | `run.stages[]` | `StageTiming` (key, hit, seconds, status) | **T8d** from T8c's `RunRecord` → T8e (AC6), T14, T21 |
 | `run.peak_vram_mb`, `seconds`, `device` | AC5 evidence | **T8d**, **T14** → T12 AC5 re-check, T21 |
 
