@@ -25,6 +25,7 @@ from t2.charts.builder import ChartSettings, build_chart, check_published, faili
 from t2.charts.drums import DrumsBuilder
 from t2.charts.gameplay import GameplaySettings, add_gameplay, run_chopt
 from t2.charts.guitar import GuitarBuilder, bass_builder, keys_builder
+from t2.charts.lint import lint_into_report
 from t2.charts.midi_notes import read_midi_chart
 from t2.charts.midi_write import write_midi_chart
 from t2.charts.scan import scan_chart_folder
@@ -149,9 +150,8 @@ def main(argv: list[str] | None = None) -> int:
         summary["gameplay_stats"] = compare_to_prior(reread, prior, gameplay.tempo_bin)
         parts = [t.part for t in chart.tracks if any(s.kind == "star_power" for s in t.spans)]
         summary["chopt"] = run_chopt(mid, parts, args.chopt)
-    text = json.dumps(summary, indent=2, default=str)
-    args.dest.with_name(args.dest.name + ".build.json").write_text(text, encoding="utf-8")
-    print(text)
+    lint_into_report(args.dest, summary)  # T19: writes <DEST>.build.json and .md; not part of `ok`
+    print(json.dumps(summary, indent=2, default=str))
     ok = all(same.values()) and summary["published_mid"]["error"] == 0
     ok = ok and not any(v.startswith("failed") for v in summary.get("chopt", {}).values())
     return 0 if ok and scan.parsed and not scan.counts().get("error") else 1

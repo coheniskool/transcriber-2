@@ -1,4 +1,4 @@
-"""T18: Hard, Medium and Easy from S7d's default reducer, made playable, and the published-rule lint.
+"""T18: Hard, Medium and Easy from S7d's default reducer, made playable.
 
 The reducer (both the learned cells and the STRUM port) can write gems scan-chart rejects on a lower
 difficulty: orange on Medium, orange or blue on Easy, green with orange or blue, and kick under two pads
@@ -11,7 +11,6 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import replace
 
-from t2.charts.builder import check_published, failing_by_severity
 from t2.schema.events import KICK, OPEN, Chart, Note, NoteFlag, Track
 from t2.style.reducer import REDUCIBLE, TARGETS, reduce_default
 
@@ -83,25 +82,6 @@ def add_difficulties(expert: Chart) -> Chart:
     for to in TARGETS:
         out.tracks += [legalise(t)[0] for t in reduce_default(expert, to).tracks]
     return out
-
-
-def lint(chart: Chart) -> dict:
-    """complete.yaml on every part and difficulty: failing counts by severity and the failing rules."""
-    results = check_published(chart)
-    return {
-        "failing_by_severity": failing_by_severity(results),
-        "failing_rules": [
-            {
-                "rule": r.rule,
-                "severity": r.severity,
-                "part": r.part,
-                "difficulty": r.difficulty,
-                "failures": r.failures,
-            }
-            for r in results
-            if r.failures
-        ],
-    }
 
 
 def missing_difficulties(chart: Chart, scan_tracks: dict) -> list[str]:
