@@ -1,0 +1,427 @@
+# S4d: conflicts between mined patterns and published rules (SPEC-chart-style section 4, AC-S8).
+#
+# Input to `scripts/s4d_rules.py`, which renders `docs/chart-style-conflicts.md` and adds a `conflicts`
+# pointer to every rule named here in `t2/charts/rules/complete.yaml`. Nothing here changes a rule:
+# Aaron decides every conflict. `cells` are keys of S4b's `support.json` (`rule or template[combo]|part|diff`);
+# the script fails on an unknown key, so every number in the document comes from the mining output.
+#
+# A conflict: a published rule that Tier 1 official charts (train split, gate-passed) do not follow at the
+# section 4 "rule" level in some part x difficulty, or a mined pattern that says the opposite of a published
+# rule. Cells with fewer than 30 Tier 1 charts are not conflicts (insufficient data); the script lists them.
+# Every published cell under 97 % that no conflict below names lands in the "near misses" table, so the
+# document is complete by construction.
+#
+# Ranking: how much the answer changes what the writer, the reducer (S7) or the lint (T19) does to every
+# generated chart. `cosmetic: true` means the answer changes nothing a player would notice.
+
+version: 1
+conflicts:
+  - id: C01
+    title: Orange and blue on Medium and Easy (lane consistency against scan-chart)
+    short: "(b) scan-chart and Guitar Hero: no orange on Medium, no orange or blue on Easy; lane consistency stays an RB3 convention."
+    consequence: high
+    kind: lineage and era split; published rule against published rule
+    rules: [pub.gb.all.lane_consistency, pub.scan.fret.medium_no_orange, pub.scan.fret.easy_no_orange_blue]
+    mined_rules:
+      - lane_use_by_difficulty[lane=O]|guitar|medium
+      - lane_use_by_difficulty[lane=O]|bass|medium
+      - lane_use_by_difficulty[lane=O]|guitar|easy
+      - lane_use_by_difficulty[lane=B]|guitar|easy
+      - lane_use_by_difficulty[lane=O]|bass|easy
+      - lane_use_by_difficulty[lane=B]|bass|easy
+    cells:
+      - pub.gb.all.lane_consistency|guitar|medium
+      - pub.gb.all.lane_consistency|guitar|easy
+      - pub.gb.all.lane_consistency|bass|medium
+      - pub.scan.fret.medium_no_orange|guitar|medium
+      - pub.scan.fret.easy_no_orange_blue|guitar|easy
+      - lane_use_by_difficulty[lane=O]|guitar|medium
+      - pub.gb.all.lane_consistency|guitar|hard
+    reading: >-
+      Three answers exist and the corpus holds all three. C3 (Rock Band Network) says every lane used on
+      Expert appears at least once on every lower difficulty; scan-chart, which Clone Hero's tooling runs,
+      flags any orange on Medium and any orange or blue on Easy. The split is by era, not only by lineage:
+      every Neversoft chart and every RB1 chart leaves orange off Medium (and orange and blue off Easy), RB2
+      mostly does, and RB3 follows C3 in every chart. Because the Neversoft charts hold it 100 %, S4b mined
+      "no orange on Medium" and "no orange or blue on Easy" as Guitar Hero lineage rules (strength `mined`),
+      which are the direct opposite of the published C3 rule. Hard is not in conflict (lane consistency
+      holds there). Tier 2 customs, mostly written to C3 for RBN, follow lane consistency in about 80 % of charts.
+    question: >-
+      Which convention should generated Medium and Easy guitar and bass charts follow: (a) C3 lane
+      consistency (one gem of every Expert lane, as RB3), (b) scan-chart and Guitar Hero (Medium without
+      orange, Easy without orange and blue, as GH, RB1 and most of RB2), or (c) neither as a check, with
+      lane use left to the learned reducer's priors?
+    recommendation: >-
+      (b). Section 4.2.6 makes Clone Hero's behaviour decide the output, and scan-chart is the checker Clone
+      Hero players see (Bridge, Encore); a Medium chart with orange would show as an issue there. It is
+      also what most of Tier 1 does (every GH and RB1 chart). Keep `pub.gb.all.lane_consistency` as an RB3
+      lineage convention (severity info) for Medium and Easy and as a warning for Hard, where both readings
+      agree.
+
+  - id: C02
+    title: Sustain gap on Medium and Easy (a quarter note in C3)
+    short: "(b) measured gaps (1/16 Medium, 1/8 Easy) as priors; lint only the 1/32 minimum."
+    consequence: high
+    kind: published threshold against measured practice
+    rules: [pub.gb.medium.sustain_gap_quarter, pub.gb.easy.sustain_gap_quarter]
+    cells:
+      - pub.gb.medium.sustain_gap_quarter|guitar|medium
+      - pub.gb.medium.sustain_gap_quarter|bass|medium
+      - pub.gb.easy.sustain_gap_quarter|guitar|easy
+      - pub.gb.easy.sustain_gap_quarter|bass|easy
+      - sustain_gap_by_difficulty[min_gap=0.25]|guitar|medium
+      - sustain_gap_by_difficulty[min_gap=0.5]|guitar|medium
+      - sustain_gap_by_difficulty[min_gap=0.25]|guitar|easy
+      - sustain_gap_by_difficulty[min_gap=0.5]|guitar|easy
+    reading: >-
+      C3 asks for a quarter note between the end of a sustain and the next note on Medium, and at least a
+      quarter note on Easy. Official charts leave far less: on Rock Band Medium a 1/16 note gap holds in
+      about 93 % of guitar charts and a quarter note in 8 % (bass 15 %); on Easy a 1/8 note gap holds in
+      about 86 % and a quarter note in 45 % (bass 56 %). On Easy RB3 follows the quarter note more than RB1
+      (60 % against 27 % on guitar), so the C3 text may describe the late Harmonix style there. Neversoft charts fail every gap rule because of how their sustains
+      are written (C07), so only the Rock Band numbers mean anything here.
+    question: >-
+      What gap should generated Medium and Easy charts leave after a sustain: (a) a quarter note (C3), (b)
+      the measured practice (about 1/16 note on Medium, 1/8 note on Easy, as priors), or (c) the Expert
+      minimum (1/32 note, `pub.gb.all.sustain_gap_32nd`)?
+    recommendation: >-
+      (b) for the writer and reducer, with the C3 quarter note kept as an info-level style hint. Lint at
+      warning level only on the 1/32 note minimum, which official Rock Band charts follow on Medium and Easy
+      in about 98 % of charts.
+
+  - id: C03
+    title: Which notes get a sustain on Expert and Hard
+    short: "Measured tail lengths as prior; C3 threshold to info until five examples are checked by hand."
+    consequence: high
+    kind: published threshold against measured practice (reading unclear)
+    rules: [pub.gb.expert.sustain_min_length]
+    cells:
+      - pub.gb.expert.sustain_min_length|guitar|expert
+      - pub.gb.expert.sustain_min_length|bass|expert
+      - pub.gb.expert.sustain_min_length|guitar|hard
+      - pub.gb.expert.sustain_min_length|keys|expert
+      - sustain_min_length_by_tempo[min_beats=0.375]|guitar|expert
+      - sustain_min_length_by_tempo[min_beats=0.5]|guitar|expert
+    reading: >-
+      C3: only notes longer than a dotted 8th (over 100 BPM) or an 8th (100 BPM or slower) get a sustain.
+      Read as "a sustained note's next onset is further away than that", a third of official guitar Expert
+      charts (31 % of Rock Band, 73 % of Neversoft) and a fifth of bass Expert charts have at least one
+      shorter sustained note. What the officials do hold is a
+      tail length: 98 % of guitar Expert charts have no tail under 3/8 of a beat (after Clone Hero's .mid
+      cutoff of 1/3 beat). Either the rule describes RBN practice that Harmonix did not follow, or the
+      reading (onset distance, not written tail length) is wrong; the rule is already marked unclear.
+    question: >-
+      Should the writer decide sustains by C3's note-length threshold (warning), or by the measured tail
+      length distribution (prior), with Clone Hero's .mid cutoff and scan-chart's 100 ms baby-sustain check
+      as the only hard limits?
+    recommendation: >-
+      The measured distribution as a prior, the cutoff and `pub.scan.fret.baby_sustain` as checks, and the C3
+      threshold demoted to info until someone checks five failing examples by hand under both readings.
+
+  - id: C04
+    title: Thinning on lower difficulties (C3 tips against Harmonix practice)
+    short: "Background only; measured limits as priors, the reducer learns the rest."
+    consequence: high
+    kind: published thresholds against measured practice
+    rules: [pub.gb.easy.half_note_spacing, pub.gb.medium.strong_quarter_beats, pub.gb.medium.quick_wide_jump,
+            pub.gb.hard.quick_green_orange_jump, pub.gb.hard.thin_fast_eighths, pub.keys.medium.chord_spacing]
+    cells:
+      - pub.gb.easy.half_note_spacing|guitar|easy
+      - min_ioi_by_difficulty[min_beats=0.5]|guitar|easy
+      - min_ioi_by_difficulty[min_beats=1.0]|guitar|easy
+      - pub.gb.medium.strong_quarter_beats|guitar|medium
+      - min_ioi_by_difficulty[min_beats=0.25]|guitar|medium
+      - pub.gb.medium.quick_wide_jump|guitar|medium
+      - fret_jump_by_difficulty[a=G,b=B,quick_beats=0.25]|guitar|medium
+      - fret_jump_by_difficulty[a=G,b=B,quick_beats=0.5]|guitar|medium
+      - pub.gb.hard.quick_green_orange_jump|guitar|hard
+      - fret_jump_by_difficulty[a=G,b=O,quick_beats=0.25]|guitar|hard
+      - pub.gb.hard.thin_fast_eighths|guitar|hard
+      - pub.keys.medium.chord_spacing|keys|medium
+    reading: >-
+      Six C3 thinning tips, all already severity info and most marked unclear, that official charts do not
+      follow: half-note spacing on Easy (2 % of guitar charts), notes only on quarter beats on Medium
+      (1.5 %), no quick wide jumps on Medium (6 %), no 8th-note green-orange jumps on Hard (47 %), no runs of
+      more than three 8ths on Hard above 160 BPM (14 %), a quarter note between keys chords on Medium (63 %).
+      What officials do hold: Easy notes at least an 8th apart (99 % of Rock Band charts), Medium at least a
+      16th apart (98 %), Medium green-blue jumps no faster than a 16th (99 %), Hard green-orange jumps no
+      faster than a 16th (94 %). These tips read as advice for new RBN authors, not as what Harmonix did.
+    question: >-
+      Are C3's thinning tips targets for the reducer and lint (info hints), or only background, with the
+      reducer (S7) learning thinning from the official charts and the measured limits used as priors?
+    recommendation: >-
+      Background only: keep them at info, never as a reducer target; use the measured limits (Easy 8th,
+      Medium 16th, jump limits) as priors. One answer covers all six.
+
+  - id: C05
+    title: Drums Medium and Easy kick and time-keeping tips
+    short: "Keep Easy no-kick-with-hands as warning; Medium tips stay info."
+    consequence: medium
+    kind: published thresholds against measured practice
+    rules: [pub.drums.easy.no_kick_with_hands, pub.drums.medium.no_offbeat_kick,
+            pub.drums.medium.no_kick_snare_between_timekeeping, pub.drums.medium.quarter_timekeeping_fast,
+            pub.drums.medium_easy.one_kick_per_measure_fast]
+    cells:
+      - pub.drums.easy.no_kick_with_hands|drums|easy
+      - drum_kick_pairing_by_difficulty[min_hands=2]|drums|easy
+      - pub.drums.medium.no_offbeat_kick|drums|medium
+      - drum_kick_grid_by_tempo[bpm=0,allowed=("4th", "8th")]|drums|medium
+      - pub.drums.medium.no_kick_snare_between_timekeeping|drums|medium
+      - drum_limb_independence[min_beats=0.5]|drums|medium
+      - pub.drums.medium.quarter_timekeeping_fast|drums|medium
+      - pub.drums.medium_easy.one_kick_per_measure_fast|drums|medium
+      - pub.drums.medium_easy.one_kick_per_measure_fast|drums|easy
+    reading: >-
+      "No kick with any hand gem on Easy" holds in 95 % of charts and 99.9 % of onsets (RB1 breaks it in 31 %
+      of its charts, later eras in 1 % to 2 %); no Easy chart pairs a kick with two hand gems. The Medium tips fail widely: kicks only on quarter beats (43 % of charts; on
+      the 8th grid 89 %), no kick or snare between time-keeping cymbals (56 %; with at least an 8th from the
+      previous onset 94 %, 96 % on Rock Band), at most one kick per measure above 170 BPM (22 %). The time-keeping
+      detector behind two of these is a heuristic (S4b), so part of the gap may be the detector.
+    question: >-
+      Keep "no kick with hands on Easy" as a warning on generated charts, and treat the four Medium tips as
+      info hints with the measured limits (8th-grid kicks, an 8th of space around kicks and snares between
+      cymbals) as priors?
+    recommendation: >-
+      Yes to both. The Easy rule is stated without exception in three sources and costs nothing to follow;
+      the official 5 % are slips. The Medium tips stay info until the detector is checked by hand.
+
+  - id: C06
+    title: Drum Overdrive phrases touching fills
+    short: "Re-measure with the strict overlap reading, then keep fills clear of Overdrive (warning)."
+    consequence: medium
+    kind: published rule broken in every Rock Band era; possible check artefact
+    rules: [pub.drums.all.sp_not_touching_fill, pub.drums.all.fill_ends_on_note, pub.drums.track.has_fills]
+    cells:
+      - pub.drums.all.sp_not_touching_fill|drums|expert
+      - pub.drums.all.fill_ends_on_note|drums|expert
+      - pub.drums.all.fill_ends_on_note|drums|easy
+      - pub.drums.track.has_fills|drums|expert
+    reading: >-
+      Only 17 % of Rock Band drum charts have no Overdrive phrase touching a fill, in every era with 30 charts or more (8 % to 23 %).
+      The Guitar Hero "convention" (98 %) is empty: Neversoft drums have no fills at all (has_fills 2 %), so
+      nothing can touch one. Two readings could explain the Rock Band number: Harmonix places fill markers
+      across whole songs and the game drops a fill under Overdrive (then the rule is an RBN/Magma authoring
+      rule only), or the check is too strict (it counts a fill that ends on the tick an Overdrive phrase
+      starts as touching; the C3 Overdrive page says "can't overlap"). Fill-ends-on-a-note holds on 85 % of
+      Expert charts and 71 % of Easy ones.
+    question: >-
+      Before deciding: re-measure with the strict "overlaps" reading (S4b re-count, minutes). Then: should
+      generated charts keep fills clear of Overdrive phrases (C3, warning), or follow the official
+      placement?
+    recommendation: >-
+      Keep clear of Overdrive (warning) in generated charts: it is the documented RBN rule, Clone Hero plays
+      either way, and the writer places fills itself. Re-measure first so the support numbers are right.
+
+  - id: C07
+    title: Neversoft sustain tails and note lengths (gap rules fail on Guitar Hero)
+    short: "Keep as Rock Band lineage rules (Neversoft exempt); writer leaves 1/32 note and 40 ms."
+    consequence: medium
+    kind: lineage encoding difference
+    rules: [pub.gb.all.sustain_gap_32nd, pub.gb.all.sustain_gap_16th, pub.scan.fret.bad_sustain_gap,
+            pub.gb.all.min_note_length]
+    cells:
+      - pub.gb.all.sustain_gap_32nd|guitar|expert
+      - pub.gb.all.sustain_gap_32nd|bass|expert
+      - pub.gb.all.sustain_gap_16th|guitar|expert
+      - pub.scan.fret.bad_sustain_gap|guitar|expert
+      - pub.gb.all.min_note_length|guitar|expert
+    reading: >-
+      Rock Band charts follow the 1/32 note gap in 90 % to 99 % of charts; Neversoft charts in 5 % to 15 %,
+      because their .mid sustains end 1 to 4 ticks (of 480) before the next note (S4b sanity check). The
+      same encoding gives Neversoft notes shorter than 1/64 (min_note_length 56 % to 62 %). This is how the
+      files are written, not a style a player sees: the game trims the tail. The 1/16 gap (marked unclear in
+      C3) holds in only half of Rock Band guitar Expert charts. scan-chart's 40 ms gap fails in 6 % of Rock
+      Band guitar Expert charts and 10 % of Tier 1 test charts (S6a).
+    question: >-
+      Keep the gap and length rules as Rock Band lineage rules (Neversoft exempt), with the writer leaving
+      the 1/32 note and 40 ms gaps; and should the 1/16 gap stay info?
+    recommendation: >-
+      Yes, both. Also accept scan-chart's 40 ms gap as a warning even though 6 % of Rock Band Expert guitar
+      charts break it: it is what Clone Hero tooling flags.
+
+  - id: C08
+    title: Overlapping notes and extended sustains (Guitar Hero Expert)
+    short: "No extended sustains for now."
+    consequence: medium
+    kind: lineage split
+    rules: [pub.gb.all.no_overlap, pub.gb.all.chord_same_length]
+    cells:
+      - pub.gb.all.no_overlap|guitar|expert
+      - pub.gb.all.no_overlap|guitar|hard
+      - pub.gb.all.chord_same_length|guitar|expert
+    reading: >-
+      Every Rock Band chart follows "notes do not overlap"; 56 % of Neversoft guitar Expert charts have an
+      overlap, which is the extended-sustain technique Clone Hero supports (fact.ch.extended_sustains).
+      Chords with unequal lengths are rare in both (97 % comply).
+    question: >-
+      May generated charts use extended sustains (a held note while other notes are played), as Guitar
+      Hero does, or not (Rock Band, C3)?
+    recommendation: >-
+      Not for now: keep no_overlap as a warning. The transcriber's onset model has no notion of a held note
+      under other notes, and it is easy to add later as a Guitar Hero style option.
+
+  - id: C09
+    title: Forced HOPOs on Medium and Easy
+    short: "Keep both HOPO rules as warnings."
+    consequence: medium
+    kind: lineage and era split
+    rules: [pub.gb.medium_easy.no_forced_hopo, pub.gb.hard.no_chord_to_chord_hopo]
+    cells:
+      - pub.gb.medium_easy.no_forced_hopo|guitar|medium
+      - pub.gb.medium_easy.no_forced_hopo|guitar|easy
+      - pub.gb.medium_easy.no_forced_hopo|bass|medium
+      - hopo_use_by_difficulty[kind=hopo]|guitar|medium
+      - hopo_use_by_difficulty[kind=hopo]|guitar|easy
+      - pub.gb.hard.no_chord_to_chord_hopo|guitar|hard
+    reading: >-
+      RB1 never forces a HOPO on Medium; RB2 and RB3 do in 14 % to 19 % of Medium guitar charts and Neversoft
+      in 73 %. Any HOPO at all is absent from 94 % of Easy and 78 % of Medium guitar charts. Chord-to-chord
+      HOPOs on Hard appear in 17 % of guitar charts.
+    question: >-
+      Keep "no forced HOPOs on Medium and Easy" and "no chord-to-chord HOPOs on Hard" as warnings on
+      generated charts?
+    recommendation: >-
+      Yes. Both make lower difficulties easier and both are clear in C3; the generated chart decides its own
+      HOPOs through the Clone Hero threshold, so following them costs nothing.
+
+  - id: C10
+    title: Keys rules borrowed from 5-fret guitar
+    short: "Follow C3 keys over scan-chart for keys; keys sustain tips as priors."
+    consequence: medium
+    kind: published rule against published rule; source scope
+    rules: [pub.keys.hard.no_green_orange_chord, pub.keys.all.sustained_chord_gap,
+            pub.keys.medium.short_sustain_removed]
+    cells:
+      - pub.keys.hard.no_green_orange_chord|keys|hard
+      - pub.keys.all.sustained_chord_gap|keys|expert
+      - pub.keys.all.sustained_chord_gap|keys|hard
+      - pub.keys.all.sustained_chord_gap|keys|medium
+      - pub.keys.medium.short_sustain_removed|keys|medium
+    reading: >-
+      scan-chart applies its 5-fret Hard check (no green-orange chord) to keys; 54 % of official RB3 keys Hard
+      charts have such a chord, and C3's keys page allows it. C3's 8th-note gap after a sustained keys chord
+      holds on 24 % of Expert, 41 % of Hard and 83 % of Medium charts; "short sustains removed on Medium" on
+      71 %. All keys data is RB3 (202 charts); Guitar Hero has no keys.
+    question: >-
+      For keys, follow C3's keys page over scan-chart's 5-fret checks (no green-orange limit on Hard keys),
+      and treat the keys sustain-gap and short-sustain tips as priors?
+    recommendation: >-
+      Yes. Keys is a Rock Band instrument; C3's keys page is the specific source and the officials agree with
+      it, not with scan-chart.
+
+  - id: C11
+    title: Chords on Easy guitar (Guitar Hero)
+    short: "Keep no chords on Easy."
+    consequence: low
+    kind: lineage split
+    rules: [pub.gb.easy.no_chords, pub.keys.easy.no_chords]
+    cells:
+      - pub.gb.easy.no_chords|guitar|easy
+      - pub.gb.easy.no_chords|bass|easy
+      - pub.keys.easy.no_chords|keys|easy
+    reading: >-
+      42 % of Neversoft guitar Easy charts and 5 % of Rock Band ones have a two-note chord; bass Easy and
+      keys Easy almost never do.
+    question: Keep "no chords on Easy" as a warning for every generated Easy chart?
+    recommendation: Yes; it is a C3 rule and the Guitar Hero chords are a lineage habit the output does not need.
+
+  - id: C12
+    title: Unquantized notes
+    short: "Leave at info until the grid classes are fixed."
+    consequence: low
+    cosmetic: true
+    kind: published rule against measured practice; possible grid artefact
+    rules: [pub.gb.all.quantized]
+    cells:
+      - pub.gb.all.quantized|guitar|expert
+      - pub.gb.all.quantized|guitar|hard
+      - pub.gb.all.quantized|bass|expert
+    reading: >-
+      27 % of guitar Expert charts have a note off S3's grid classes (4th, 8th, 16th, 32nd, triplet). C3
+      allows 64ths and 16th triplets, which may fall into "other", so this is probably the grid classifier,
+      not off-grid charting.
+    question: Leave "quantized" at info until the grid classes include 64ths and sextuplets?
+    recommendation: Yes.
+
+  - id: C13
+    title: Capital letter at the start of harmony phrases
+    short: "Re-read harmony phrase starts before judging; rule stays info."
+    consequence: low
+    cosmetic: true
+    kind: published rule against measured practice; probable reading artefact
+    rules: [pub.vocals.phrase_capital]
+    cells:
+      - pub.vocals.phrase_capital|harm2|none
+      - pub.vocals.phrase_capital|harm1|none
+      - pub.vocals.phrase_capital|vocals|none
+    reading: >-
+      C3: every scoring phrase begins with a capital letter. HARM1 and the main vocal part follow it (97 %);
+      HARM2 only in 28 % of charts, in every era. In Rock Band harmonies HARM2 and HARM3 share HARM1's
+      phrase markers and often join a phrase part-way, so the first HARM2 lyric inside a phrase is often not
+      the start of a sung line. Probably the reading (phrase start taken from HARM2's own first note), not
+      the charts.
+    question: Keep the rule at info and limit it to HARM1 and the main vocal part until HARM2 phrase starts are read from HARM1's markers?
+    recommendation: Yes. Vocals are not generated yet, so nothing depends on it now.
+
+# Mined rules that read as artefacts of the data, the parser or the lineage split (S4d step 3). The script
+# counts the matching mined records; it changes none of them.
+artefacts:
+  - id: A1
+    title: Rules from one rhythm chart
+    match: {instrument: rhythm}
+    reading: >-
+      Tier 1 train has one gate-passed rhythm chart; with at least 200 opportunities S4b can still call a
+      pattern a "rule" because the share of complying charts is 0 % or 100 %. These records say nothing about
+      rhythm parts.
+    suggestion: Require at least 30 Tier 1 charts for any mined level (a mining change; S4b owner).
+  - id: A2
+    title: Keys rules from fewer than 30 charts
+    match: {instrument: keys, max_charts: 29}
+    reading: Fast-tempo keys slices (7 to 13 charts above 160 or 170 BPM) reach "rule" on opportunity counts alone.
+    suggestion: Same fix as A1.
+  - id: A3
+    title: Rules a published rule already implies
+    match: {any: [{template: sustain_overlap, check: "held_gems <= 5"}, {template: drum_hands_by_difficulty, check: "<= 3"},
+                  {template: chord_size_max_by_difficulty, check: "chord_size <= 4"}, {template: drum_same_lane_min_gap, check: ">= 15$"},
+                  {template: drum_close_hands_window, check: "hands_in_20ms"}]}
+    reading: >-
+      Five frets cannot hold more than five gems; hands plus kick at most three follows from the error rule
+      "at most two hands"; chord size at most four is `pub.scan.fret.max_chord_four`; same-pad hits at least
+      15 ms apart is `pub.scan.all.broken_note`. True but empty: they add lint time and no information.
+    suggestion: Drop from the lint set; keep in the style guide only if the guide wants a complete table.
+  - id: A4
+    title: Chord-shape rules on Easy that the no-chords rule implies
+    match: {template: chord_shape_by_difficulty, difficulty: easy}
+    reading: Easy has no chords (`pub.gb.easy.no_chords`), so every "not (X and Y)" chord rule on Easy holds trivially.
+    suggestion: Same as A3.
+  - id: A5
+    title: Sustains of at least a quarter of a beat (the .mid cutoff)
+    match: {template: sustain_min_length_by_tempo, check: "sustain_beats >= 0.25$"}
+    reading: >-
+      Clone Hero drops .mid sustains shorter than 1/3 beat (fact.ch.sustain_cutoff_mid), so a surviving tail
+      is at least 1/3 beat by construction; only .chart files can fail. This measures the parser's cutoff.
+    suggestion: Drop; the 3/8 and 1/2 beat rules carry the real information.
+  - id: A6
+    title: Capability, not style (taps, open notes)
+    match: {any: [{template: hopo_use_by_difficulty, check: tap}, {template: lane_use_by_difficulty, check: open}]}
+    reading: >-
+      Rock Band has no tap notes and no open notes on guitar, so "no taps" and "no open notes" are Rock Band
+      "conventions" only because the games cannot express them; Neversoft uses both (taps in 44 % of guitar
+      charts, open notes on 87 % of bass Hard charts).
+    suggestion: Keep as lineage facts; do not lint generated charts with them unless Aaron decides the output never uses taps or opens.
+  - id: A7
+    title: Guitar Hero "at most one tom" (no tom markers)
+    match: {template: drum_two_tom_onsets, check: "toms <= 1"}
+    reading: >-
+      Neversoft drum charts carry no Rock Band tom or cymbal markers and use a 5-lane layout, so `toms`
+      means something else there; the 98 % Guitar Hero compliance against 49 % Rock Band compares unlike
+      encodings. "At most two toms" holds in both.
+    suggestion: Treat as an encoding effect; check one Neversoft chart in Moonscraper before relying on it.
+  - id: A8
+    title: Rock Band "conventions" where Guitar Hero has no data
+    match: {lineage: rock_band, other_lineage: none}
+    reading: >-
+      S4b labels a pattern a lineage convention when one lineage holds it, including when the other lineage
+      has no opportunities at all (keys, harmonies, Easy jumps to blue or orange that Neversoft never
+      charts). These are untested on Guitar Hero, not contradicted by it.
+    suggestion: Report them as "Rock Band only (no Guitar Hero data)" in the style guide.
