@@ -223,7 +223,7 @@ def test_vocals_and_utf8(tmp_path):
         (None, 960, 960),
     ]
     assert track.notes[1].flags == (NoteFlag.SLIDE,)
-    assert [x.text.encode("latin-1").decode("utf-8") for x in track.lyrics] == ["cœur", "+"]
+    assert [x.text for x in track.lyrics] == ["cœur", "+"]
     assert [s.kind for s in track.spans] == [SpanKind.PHRASE, SpanKind.STAR_POWER]
     # a second pass over the parsed chart writes its bytes back unchanged
     assert roundtrip(got, tmp_path, name="b.mid").tracks == got.tracks

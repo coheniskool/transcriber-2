@@ -22,7 +22,7 @@ from pathlib import Path
 
 import mido
 
-from t2.charts.midi_meta import read_midi_meta
+from t2.charts.midi_meta import decode_text, read_midi_meta
 from t2.schema import Chart, DrumHit, Note, NoteFlag, Span, SpanKind, TempoMap, TextEvent, Track
 from t2.schema.events import OPEN
 
@@ -174,10 +174,10 @@ def _scan(track: mido.MidiTrack, name: str) -> _Scan:
                     out.sysex.append((data[4], data[5], _Raw(-1, start, tick)))
             else:
                 out.texts.append((tick, "sysex:" + " ".join(f"{b:02x}" for b in data)))
-        elif msg.type in ("text", "marker", "lyrics", "cue_marker") and not (
-            tick == 0 and msg.text.strip().upper() == name  # a copy of the track name
-        ):
-            out.texts.append((tick, msg.text))
+        elif msg.type in ("text", "marker", "lyrics", "cue_marker"):
+            text = decode_text(msg.text)
+            if not (tick == 0 and text.strip().upper() == name):  # a copy of the track name
+                out.texts.append((tick, text))
     out.unterminated = sum(len(v) for v in open_notes.values()) + sum(
         len(v) for v in open_sysex.values()
     )

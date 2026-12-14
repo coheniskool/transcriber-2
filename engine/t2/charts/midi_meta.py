@@ -117,8 +117,9 @@ def read_midi_meta(path: Path | str | mido.MidiFile) -> Chart:
         elif index == 0:  # tempo track: keep text/markers as global events
             for tick, msg in _absolute(track):
                 if _is_text(msg):
+                    text = decode_text(msg.text)
                     chart.events.append(
-                        TextEvent(time=tempo.seconds_at(tick), text=msg.text, tick=tick)
+                        TextEvent(time=tempo.seconds_at(tick), text=text, tick=tick)
                     )
 
     chart.events.sort(key=lambda e: e.tick or 0)
@@ -128,16 +129,27 @@ def read_midi_meta(path: Path | str | mido.MidiFile) -> Chart:
     return chart
 
 
+def decode_text(text: str) -> str:
+    """A text event as mido read it (latin-1, so the bytes are intact) -> UTF-8 when it is valid
+    UTF-8, else unchanged. Call it before any `strip()`: latin-1 0x85 and 0xA0 count as blank.
+    """
+    try:
+        return text.encode("latin-1").decode("utf-8")
+    except UnicodeError:
+        return text
+
+
 def _read_events(track: mido.MidiTrack, chart: Chart) -> None:
     tm = chart.tempo
     for tick, msg in _absolute(track):
         if not _is_text(msg):
             continue
-        m = _SECTION_RE.match(msg.text.strip())
+        text = decode_text(msg.text)
+        m = _SECTION_RE.match(text.strip())
         if m:
             chart.sections.append(Section(start=tm.seconds_at(tick), name=m.group(1), tick=tick))
         else:
-            chart.events.append(TextEvent(time=tm.seconds_at(tick), text=msg.text, tick=tick))
+            chart.events.append(TextEvent(time=tm.seconds_at(tick), text=text, tick=tick))
 
 
 def _read_vocals(track: mido.MidiTrack, part: str, tm: TempoMap) -> Track:
@@ -175,9 +187,10 @@ def _pair_vocals(
     closed: list[tuple[int, int, int]] = []
     for tick, msg in _absolute(track):
         if msg.type == "lyrics" or (msg.type == "text" and not msg.text.startswith("[")):
-            pending_lyrics.append((tick, msg.text))
+            pending_lyrics.append((tick, decode_text(msg.text)))
         elif _is_text(msg):
-            out.text_events.append(TextEvent(time=tm.seconds_at(tick), text=msg.text, tick=tick))
+            text = decode_text(msg.text)
+            out.text_events.append(TextEvent(time=tm.seconds_at(tick), text=text, tick=tick))
         elif msg.type == "note_on" and msg.velocity > 0:
             open_notes.setdefault(msg.note, []).append(tick)
         elif msg.type in ("note_off", "note_on"):
