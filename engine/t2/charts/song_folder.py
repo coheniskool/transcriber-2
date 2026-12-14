@@ -8,8 +8,13 @@ Writes `song.ini`, the stems as Ogg Vorbis under Clone Hero names, and album art
 It does not write notes (`notes.mid` is T17b).
 
 Audio rule (Clone Hero plays every audio file in the folder at once, so nothing may be in twice):
-- all five stems `ok`: the five stem files. When every stem was supplied by a pre-split input folder
+- all five stems `ok`: the stem files (keys: see below). When every stem was supplied by a pre-split input folder
   that also has a backing track (`song.ogg`, `other`, ...), the backing goes to `song.ogg`.
+- the keys stem is a model's `other` output (htdemucs, ADR-007): it holds the guitar, so there is
+  no `keys.ogg`. `song.ogg` is the source mix minus the drums, bass, guitar and vocals stems (keys,
+  anything else, and what those models missed). For a stems input the backing track is used instead
+  when there is one, and nothing when the source is only the sum of the four supplied stems. The run
+  output, which the piano transcriber reads, is not changed.
 - any stem not `ok`: only `song.ogg`, the source mix.
 
 `delay` is 0 by default: T2 charts are in audio time and the stems are not shifted.
@@ -19,11 +24,12 @@ import shutil
 import subprocess
 import tempfile
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import soundfile as sf
 
+from t2.audio_io import load_audio
 from t2.data.chartio import parse_song_ini
 from t2.ingest import stems_folder
 from t2.schema import io
@@ -138,6 +144,17 @@ def _encode(src: Path, dst: Path) -> ExportedAudio:
     return ExportedAudio(dst.name, src, duration, want)
 
 
+def _residual(source: Path, stems: list[Path], dst: Path) -> None:
+    """Float WAV (may pass +-1.0) of `source` minus `stems`, at the stems' sample rate."""
+    rate = sf.info(str(stems[0])).samplerate
+    rest = load_audio(source, rate).copy()  # the decoder the separation used: sample aligned
+    for path in stems:
+        part = load_audio(path, rate)
+        n = min(rest.shape[1], part.shape[1])
+        rest[:, :n] -= part[:, :n]
+    sf.write(str(dst), rest.T, rate, subtype="FLOAT")
+
+
 def _album_art(input_folder: Path | None, source: Path | None, dest: Path) -> str | None:
     """`album.*` from the input folder, else the cover embedded in the source file."""
     if input_folder is not None:
@@ -220,6 +237,7 @@ def write_song_folder(
     missing = [n for n in CH_STEMS if n not in ok]
     jobs: dict[str, Path] = {}
     backing: list[Path] = []
+    residual = False  # song.ogg = source minus the other stems
     if missing:
         if source is None or not source.is_file():
             raise StageError(STAGE, f"stems not ok ({', '.join(missing)}) and no source audio")
@@ -232,23 +250,43 @@ def write_song_folder(
             raise StageError(
                 STAGE, f"stem files missing: {', '.join(lost)}", remedy="re-run `t2 run`"
             )
-        if src.kind == "stems" and all(v.model is None for v in ok.values()):
+        # a model's `other` output holds the guitar: never a playback stem
+        other = ok["keys"].model_stem == "other"
+        if other:
+            del jobs["keys"]
+        supplied = all(ok[n].model is None for n in jobs)
+        mix = None
+        if src.kind == "stems" and supplied:
             if input_folder is None:
                 notes.append(f"input folder {src.uri} not found: no backing track or its album art")
             else:
-                backing = stems_folder.scan(input_folder)[2]
+                _, mix, backing = stems_folder.scan(input_folder)
+        # without a full-mix file, supplied stems' source is their own sum: nothing is left over
+        residual = (
+            other and not backing and (src.kind != "stems" or not supplied or mix is not None)
+        )
+        if residual and (source is None or not source.is_file()):
+            raise StageError(STAGE, "no source audio for song.ogg", remedy="re-run `t2 run`")
+        if other:
+            notes.append("no keys.ogg: the separated keys stem also holds the guitar")
 
     dest.mkdir(parents=True, exist_ok=True)
     result = SongFolder(dest, fields, notes=notes)
     # ini first: it marks the folder as ours, so a failed export can be run again
     write_song_ini(dest / "song.ini", fields)
-    written = set(jobs) | ({BACKING} if backing else set())
+    written = set(jobs) | ({BACKING} if backing or residual else set())
     for name in (*CH_STEMS, BACKING):  # our own earlier export: a leftover would play twice
         if name not in written:
             (dest / f"{name}.ogg").unlink(missing_ok=True)
     for name, path in jobs.items():
         result.audio.append(_encode(path, dest / f"{name}.ogg"))
-    if len(backing) == 1:
+    if residual:
+        with tempfile.TemporaryDirectory() as tmp:
+            rest = Path(tmp) / "rest.wav"
+            _residual(source, list(jobs.values()), rest)
+            done = _encode(rest, dest / f"{BACKING}.ogg")
+        result.audio.append(replace(done, source=source))
+    elif len(backing) == 1:
         result.audio.append(_encode(backing[0], dest / f"{BACKING}.ogg"))
     elif backing:
         with tempfile.TemporaryDirectory() as tmp:
