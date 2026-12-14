@@ -1,5 +1,6 @@
 """T20b: the chart bench's sanity gates, AC9 verdicts, locked-run refusal and dev song selection."""
 
+import argparse
 import json
 
 import numpy as np
@@ -47,6 +48,14 @@ def test_a_readback_gap_fails():
 def test_ioi_shuffle_keeps_count_and_span():
     ref, shuf = cb.shuffled_times([0.0, 1.0, 1.0, 1.5, 4.0], "ioi")
     assert len(shuf) == len(ref) and shuf[0] == ref[0] and shuf[-1] == ref[-1]
+
+
+def test_default_shuffle_mode_is_uniform():
+    root = argparse.ArgumentParser()
+    cb.register(root.add_subparsers(dest="command", required=True))
+    args = root.parse_args(["bench", "charts", "plan", "--out", "x"])
+    assert args.shuffle == "uniform"
+    assert cb.SHUFFLES == ("ioi", "uniform")
 
 
 @pytest.mark.parametrize(

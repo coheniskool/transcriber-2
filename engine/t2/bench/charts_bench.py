@@ -914,7 +914,7 @@ def baseline_from_r15(path: Path) -> dict | None:
 
 
 def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_path: Path,
-          scan_tools: Path | None = None, shuffle: str = "ioi", sabotage: str | None = None,
+          scan_tools: Path | None = None, shuffle: str = "uniform", sabotage: str | None = None,
           mutation_suite: bool = True) -> int:  # fmt: skip
     locked = None
     if plan["set"] == "locked":
@@ -1096,7 +1096,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--offsets", type=Path)
     p.add_argument("--locked-log", type=Path)
     p.add_argument("--scan-tools", type=Path, help="tools/scan with node_modules")
-    p.add_argument("--shuffle", choices=SHUFFLES, default="ioi", help="dev: T20a check 3 variant")
+    p.add_argument("--shuffle", choices=SHUFFLES, default="uniform", help="dev: T20a check 3 variant")
     p.add_argument("--sabotage", choices=["self", "shift", "shuffle"], help="dev: break a check")
     p.add_argument("--skip-mutation-suite", action="store_true")
     p.set_defaults(func=run_cli)
