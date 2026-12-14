@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from t2 import config
 from t2.charts import scan as scan_mod
 from t2.charts.builder import ChartSettings
 from t2.charts.crosscheck import scan_counts
-from t2.charts.difficulties import add_difficulties, lint, missing_difficulties
+from t2.charts.difficulties import add_difficulties, missing_difficulties
 from t2.charts.gameplay import add_gameplay
+from t2.charts.lint import lint_into_report, scan_summary
 from t2.charts.midi_write import write_midi_chart
 from t2.charts.song_folder import write_song_folder
 from t2.review.common import build_expert
@@ -63,8 +63,7 @@ def finish_song(
     report = {
         "run_out": str(run_out),
         "dest": str(dest),
-        "lint": lint(chart),
-        "scan": {"parsed": scan.parsed, "counts": scan.counts(), "by_code": scan.by_code()},
+        "scan": scan_summary(scan),
         "scan_tracks": sorted(k for k in tracks if "/" in k),
         "missing_difficulties": missing_difficulties(chart, tracks),
         "review": {
@@ -72,9 +71,7 @@ def finish_song(
             for p, b in review["parts"].items()
         },
     }
-    dest.with_name(dest.name + ".build.json").write_text(
-        json.dumps(report, indent=2), encoding="utf-8"
-    )
+    lint_into_report(dest, report, scan=scan)  # T19: writes <dest>.build.json and .md
     return report
 
 

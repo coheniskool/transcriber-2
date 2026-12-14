@@ -18,6 +18,7 @@ from t2.bench import separation as bench_separation
 from t2.bench import tempo_bench as bench_tempo
 from t2.charts import diff as chart_diff
 from t2.charts import export_cli
+from t2.charts import lint as chart_lint
 from t2.data import ch_index
 from t2.emit import emit
 from t2.gate import batch as gate_batch
@@ -149,6 +150,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     style_index.register(sub)
     notation_cli.register(sub)
     export_cli.register(sub)
+    chart_lint.register(sub)
     review_cli.register(sub)
     args = parser.parse_args(argv)
     if args.command == "doctor":

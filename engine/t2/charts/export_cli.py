@@ -79,7 +79,8 @@ def _finish(args: argparse.Namespace) -> int:
         type="done",
         command="export",
         path=report["dest"],
-        lint=report["lint"]["failing_by_severity"],
+        lint=report["lint"].get("failing_by_severity"),
+        lint_errors=report["lint"]["errors"],
         review=report["review"],
         missing_difficulties=report["missing_difficulties"],
     )
