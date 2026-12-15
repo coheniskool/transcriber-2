@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import statistics
 from itertools import pairwise
 from types import SimpleNamespace
@@ -209,3 +210,16 @@ def test_chopt_hook(tmp_path):
     assert all(v.startswith("not checked") for v in none.values())
     missing = run_chopt(tmp_path / "notes.mid", ["guitar", "vocals"], tmp_path / "CHOpt.exe")
     assert missing["guitar"].startswith("failed") and missing["vocals"].startswith("not checked")
+
+
+def test_chopt_output_that_does_not_decode_is_a_failure_not_a_crash(tmp_path):
+    data = tmp_path / "bytes.bin"
+    data.write_bytes(b"\x81\x8d\x90\xff")
+    if os.name == "nt":
+        exe = tmp_path / "chopt.cmd"
+        exe.write_text(f'@echo off\ntype "{data}"\nexit /b 1\n')
+    else:
+        exe = tmp_path / "chopt.sh"
+        exe.write_text(f'#!/bin/sh\ncat "{data}"\nexit 1\n')
+        exe.chmod(0o755)
+    assert run_chopt(tmp_path / "notes.mid", ["guitar"], exe)["guitar"].startswith("failed: ")
