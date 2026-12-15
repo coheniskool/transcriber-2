@@ -183,7 +183,7 @@ None yet: Aaron has not played a generated chart in Clone Hero. Things already k
 |---|---|---|
 | AC8: load and play in Clone Hero | only Aaron can | the 3 drafts |
 | AC9 on M3 charts, locked set (T20c) | waits on Q1 (CHOpt) | Aaron's answer, then a GPU queue run |
-| AC13 CHOpt half; T17f's CHOpt check | CHOpt not installed | Q1, plus a bench code change (below) |
+| AC13 CHOpt half; T17f's CHOpt check | CHOpt not installed | Q1, then a dev-set check of the flags (below) |
 | AC14 blind paired playtest (T20d) | not built | Aaron's time |
 | AC15 draft usefulness (T20e) | not built | Aaron's time |
 | Lower difficulties in game; drum fills against star power | only in game | playtest |
@@ -192,6 +192,6 @@ None yet: Aaron has not played a generated chart in Clone Hero. Things already k
 | Real-release and out-of-envelope arms on generated charts | rehearsal had neither | T20c |
 | Vocals and keys accuracy, locked | keys dev had 2 songs; no locked run | T20c (keys may stay blocked) |
 
-Known gap for T20c: `charts_bench.py` writes the constant `not run: CHOpt not installed` into its AC13 table, so
-installing CHOpt alone would not put a CHOpt result in the report. It needs a code change before the one locked
-run is queued.
+Before T20c: the bench takes `--chopt PATH` (default `T2_CHOPT`; added 2026-12-14, merge 4ff3237), tested only
+with a fake program. The CHOpt flags and "exit 0 means a path was found" are unverified against a real CHOpt, so
+a dev-set run with it comes before the one locked run.

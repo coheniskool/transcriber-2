@@ -12,9 +12,9 @@ CHOpt checks that star power paths are valid (half of AC13). It is not installed
 - **What would be downloaded** (from `tasks/findings/T20a.md`, section 11): the CHOpt command-line release from
   its GitHub releases page, a few MB, into `C:\Users\aaron\Services\chopt`, used only to check star power paths.
   No repo file names a version or a link.
-- **yes:** a worker downloads it, then makes a small bench change so its result reaches the report (today the
-  report says "not installed" whatever is on disk), checks CHOpt's command flags, and only then queues the
-  locked run.
+- **yes:** a worker downloads it, checks `CHOpt --help` and does a dev-set run with the real program (the bench
+  now takes `--chopt PATH`, but its command flags have only been tested against a fake), and only then queues
+  the locked run with `--chopt`. A "found" result means CHOpt exited 0; the path itself is not inspected.
 - **skip:** the locked run is queued as is. AC13 stays "scan-chart part measured; CHOpt part not measured".
 
 The locked run (T20c) runs once. It was estimated at about 150 minutes of GPU time (`reports/t20b.md`).
