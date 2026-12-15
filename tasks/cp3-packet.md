@@ -23,7 +23,7 @@ The locked run (T20c) runs once. It was estimated at about 150 minutes of GPU ti
 ## Q2. SPEC 10.9: keep STRUM's lane model, or try a replacement?
 
 For keeping it:
-- Onsets are good: the CP2 locked run passes STRUM's published figure on drums, guitar and bass.
+- Onsets are good: the CP2 locked run passes STRUM's published figure on drums, guitar and bass (guitar and bass are not an untouched holdout: the 8 ms latency was chosen on that set).
 - Drum lanes are reasonable (lane F1 0.751 release, 0.761 summed, same run).
 - Charters do not agree on guitar and bass lanes either: two-stage agreement 0.563 guitar, 0.489 bass, both
   under the 0.60 bar, so R31 stage 0 said STOP (`F:\transcriber-2\out\r31\stage0\result.md`). You dropped R31
