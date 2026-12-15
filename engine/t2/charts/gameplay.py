@@ -457,9 +457,10 @@ def run_chopt(
             cmd = [str(exe), "-f", str(mid), "-i", CHOPT_PARTS[part], "-d", "expert", "--no-image"]
             try:
                 p = subprocess.run(
-                    cmd, check=False, capture_output=True, text=True, timeout=timeout
-                )
-                detail = (p.stderr or p.stdout).strip()[:200]
+                    cmd, check=False, capture_output=True, text=True, errors="replace",
+                    timeout=timeout,
+                )  # fmt: skip
+                detail = (p.stderr or p.stdout or "").strip()[:200]
                 out[part] = "ok" if p.returncode == 0 else f"failed: {detail}"
             except (OSError, subprocess.TimeoutExpired) as e:
                 out[part] = f"failed: {e}"

@@ -13,6 +13,9 @@ before the first song; a second run is refused. No report is written when a sani
 fails: `<out>/refused.json` lists the checks. A song whose detectors, chart build or scoring fail is listed in
 the report; an arm with more than 10% failed songs has its headline blocked. A dev run refuses any song of R13's
 locked sets.
+
+`--chopt PATH` (default `T2_CHOPT`, CHOpt is not shipped) checks the Expert chart of every scored part with star
+power (AC13, second half); "found" means CHOpt exited 0. A path that is not a file refuses the run.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ import importlib.util
 import io as stdio
 import json
 import math
+import os
 import shutil
 from collections.abc import Sequence
 from dataclasses import replace
@@ -42,6 +46,7 @@ from t2.bench.eval_run import load_pred_track, shift_clock, song_offset
 from t2.bench.eval_v2 import score_part, strum_method
 from t2.bench.offsets import OffsetCache, OffsetRecord, headline_blocked, sha256_file
 from t2.bench.onset_f1 import match_times
+from t2.charts.gameplay import run_chopt
 from t2.overrides.chart_ref import _chart_file, read_beat_fn, read_chart_part, read_chart_vocals
 from t2.schema.events import Track
 
@@ -59,7 +64,8 @@ FRET_AND_DRUMS = PARTS[:-1]
 SOURCES = ("chart", "analysis")  # chart is the headline
 SCHEMA = "t2-bench-charts/3"
 STRUM_PUBLISHED = {"drums": 0.838, "guitar": 0.651, "bass": 0.694, "vocals": 0.539}
-CHOPT_STATUS = "not run: CHOpt not installed"
+CHOPT_STATUS = "not run: CHOpt not installed"  # no --chopt path
+NO_SP = "no SP written"
 SEED = 20261201
 
 RUN_ID = "cp3-t20c-charts-locked-1"
@@ -111,8 +117,14 @@ def build_chart_folder(run_dir: Path, dest: Path, scan_tools: Path | None = None
     if scan_tools:
         argv += ["--scan-tools", str(scan_tools)]
     log = stdio.StringIO()
-    with contextlib.redirect_stdout(log):
-        rc = _script("t17a_build.py").main(argv)
+    # t17a_build reads T2_CHOPT itself and exits non-zero on a CHOpt failure; the bench runs CHOpt on its own
+    env = os.environ.pop("T2_CHOPT", None)
+    try:
+        with contextlib.redirect_stdout(log):
+            rc = _script("t17a_build.py").main(argv)
+    finally:
+        if env is not None:
+            os.environ["T2_CHOPT"] = env
     summary = json.loads(dest.with_name(dest.name + ".build.json").read_text(encoding="utf-8"))
     if rc:
         why = {
@@ -211,6 +223,8 @@ def check_options(a: argparse.Namespace) -> None:
                 "--skip-mutation-suite": a.skip_mutation_suite}  # fmt: skip
     if a.set == "locked" and any(dev_only.values()):
         raise Refused(f"dev-only options on a locked run: {[k for k, v in dev_only.items() if v]}")
+    if a.chopt and not a.chopt.is_file():
+        raise Refused(f"--chopt / T2_CHOPT is not a file: {a.chopt}")
 
 
 def song_keys(ids) -> dict[str, str]:
@@ -592,6 +606,13 @@ def ac13_counts(generated: Path, scan_tools: Path | None) -> dict[str, dict]:
     return out
 
 
+def add_chopt(ac13: dict[str, dict], mid: Path, parts: Sequence[str], exe: Path) -> None:
+    """`ac13[part]["chopt"]` for each of `parts`: `run_chopt`'s result, or "no SP written" (CHOpt not called)."""
+    got = run_chopt(mid, [p for p in parts if ac13[p]["sp_written"]], exe)
+    for p in parts:
+        ac13[p]["chopt"] = got.get(p, NO_SP)
+
+
 def score_song(
     entry: dict,
     meta: dict,
@@ -602,6 +623,7 @@ def score_song(
     scan_tools: Path | None,
     shuffle: str,
     sabotage: str | None,
+    chopt: Path | None = None,
 ) -> dict:
     """Build, scan and score one song and arm. Returns the cached record (rows, sanity, readback, excluded)."""
     r15 = _script("r15_run.py")
@@ -643,6 +665,8 @@ def score_song(
     generated = work / "chart"
     build_chart_folder(run_dir, generated, scan_tools)
     ac13 = ac13_counts(generated, scan_tools)
+    if chopt:
+        add_chopt(ac13, generated / "notes.mid", parts, chopt)
     style = style_distances(chart, generated)
     beat_of = read_beat_fn(chart)
 
@@ -823,6 +847,30 @@ def read_ceiling(path: Path = CEILING) -> dict:
     return out
 
 
+def _t10_chopt(sel: Sequence[dict], errors: int) -> tuple[str, str]:
+    """(CHOpt cell, AC13 cell) of one instrument and arm. Charts without star power are not CHOpt's to check."""
+    scan_fail = "FAIL (scan-chart errors)"
+    unmeasured = "scan-chart part measured; CHOpt part not measured"
+    if not any("chopt" in c for c in sel):  # no CHOpt path configured
+        return CHOPT_STATUS, scan_fail if errors else unmeasured
+    got = [c["chopt"] for c in sel if c["chopt"] != NO_SP]
+    n = len(got)
+    if not n:
+        return NO_SP, scan_fail if errors else "scan-chart part measured; no SP, so no CHOpt check"
+    found = sum(g == "ok" for g in got)
+    failed = sum(g.startswith("failed") for g in got)
+    cell = f"found {found}, failed {failed}, not checked {n - found - failed} (of {n} with SP)"
+    bad = f"CHOpt failed on {failed}/{n} charts with SP"
+    if errors:
+        return cell, f"{scan_fail[:-1]}; {bad})" if failed else scan_fail
+    if failed:
+        return cell, f"FAIL ({bad})"
+    if found == n:
+        return cell, f"PASS (scan-chart 0 errors; CHOpt exit 0 on {found}/{n} charts with SP)"
+    why = next(g for g in got if g.startswith("not checked")).partition(": ")[2]
+    return cell, f"{unmeasured} ({why})"
+
+
 def t10_ac13(chart_rows: Sequence[dict]) -> list[dict]:
     out = []
     for p in PARTS:
@@ -836,6 +884,7 @@ def t10_ac13(chart_rows: Sequence[dict]) -> list[dict]:
                 for k, v in c["codes"].items():
                     codes[k] = codes.get(k, 0) + v
             errors = sum(c["errors"] for c in sel)
+            chopt, verdict = _t10_chopt(sel, errors)
             out.append(
                 {
                     "instrument": p,
@@ -847,10 +896,8 @@ def t10_ac13(chart_rows: Sequence[dict]) -> list[dict]:
                     "sp_written": f"{sum(c['sp_written'] for c in sel)}/{len(sel)}"
                     if any(c["sp_written"] for c in sel)
                     else "no SP written",
-                    "chopt": CHOPT_STATUS,
-                    "ac13": "FAIL (scan-chart errors)"
-                    if errors
-                    else "scan-chart part measured; CHOpt part not measured",
+                    "chopt": chopt,
+                    "ac13": verdict,
                 }
             )
     return out
@@ -886,7 +933,7 @@ def apply_failures(report: dict, failed: Sequence[dict], blocked: dict[str, str]
             r["note"] = r.get("note", "").replace("; writer loses AC9", "")
     for r in report["T10"]:
         n = sum(f["arm"] == r["arm"] and r["instrument"] in f["parts"] for f in failed)
-        if n and not r["errors"]:
+        if n and not r["errors"] and not r["ac13"].startswith("FAIL"):
             r["ac13"] = f"not established: {n} failed song(s)"
 
 
@@ -990,7 +1037,7 @@ def render(report: dict) -> str:
     values = h.get("value_files", {}).items()
     info = [
         f"schema {h.get('report_schema')}, t20a_commit {(h.get('t20a_commit') or '')[:10]}",
-        f"sources {', '.join(SOURCES)}, CHOpt {CHOPT_STATUS}",
+        f"sources {', '.join(SOURCES)}, CHOpt {h.get('chopt', CHOPT_STATUS)}",
         *[f"{k}: {v['path']} sha256 {v['sha256']}" for k, v in values],
         f"song.ini delays other than 0 ms: {h.get('delays') or 'none'}",
         f"excluded: {h.get('excluded') or 'none'}",
@@ -1033,7 +1080,7 @@ def baseline_from_r15(path: Path) -> dict | None:
 
 def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_path: Path,
           scan_tools: Path | None = None, shuffle: str = "uniform", sabotage: str | None = None,
-          mutation_suite: bool = True) -> int:  # fmt: skip
+          mutation_suite: bool = True, chopt: Path | None = None) -> int:  # fmt: skip
     locked = None
     if plan["set"] == "locked":
         log = rep.LockedRunLog(log_path)
@@ -1045,6 +1092,7 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
         (out / name).unlink(missing_ok=True)
     index = song_index({e["id"] for e in plan["entries"]})
     cache, code = OffsetCache(offsets), code_fingerprint()
+    chopt_file = {"path": str(chopt), "sha256": sha256_file(chopt)} if chopt else None
     songs, excluded, failed, analyses = [], [], [], []
     attempted: dict[str, int] = {}
     r15 = _script("r15_run.py")
@@ -1068,14 +1116,15 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
                 continue
             key = hashlib.sha256(json.dumps(
                 [e, meta, str(run_dir), sha256_file(run_dir / "analysis.json"),
-                 sha256_file(_chart_file(Path(meta["chart"]))), code, shuffle, sabotage, str(offsets)],
+                 sha256_file(_chart_file(Path(meta["chart"]))), code, shuffle, sabotage, str(offsets),
+                 chopt_file],
                 sort_keys=True).encode()).hexdigest()  # fmt: skip
             res = cached_song(
                 out / "songs" / e["arm"] / f"{e['slug']}.json",
                 key,
                 lambda e=e, meta=meta, run_dir=run_dir, work=work: score_song(
                     e, meta, run_dir, work, cache,
-                    scan_tools=scan_tools, shuffle=shuffle, sabotage=sabotage,
+                    scan_tools=scan_tools, shuffle=shuffle, sabotage=sabotage, chopt=chopt,
                 ),
             )  # fmt: skip
             analysis = json.loads((run_dir / "analysis.json").read_text(encoding="utf-8"))
@@ -1105,12 +1154,13 @@ def score(plan: dict, out: Path, offsets: Path, reuse: dict[str, Path], *, log_p
             "manifests": plan["manifests"],
             "excluded": excluded,
             "sources": list(SOURCES),
-            "chopt": CHOPT_STATUS,
+            "chopt": "run; ok means exit 0" if chopt else CHOPT_STATUS,
             "shuffle": shuffle,
             "value_files": {
                 k: {"path": str(p), "sha256": sha256_file(p)}
                 for k, p in (("ceiling", CEILING), ("style", style_py), ("priors", PRIORS))
-            },
+            }
+            | ({"chopt": chopt_file} if chopt_file else {}),
             "delays": {f"{s['arm']}/{s['slug']}": s["delay_ms"] for s in songs if s["delay_ms"]},
             **(r15.model_provenance(analyses) if analyses else {}),
         },
@@ -1199,6 +1249,7 @@ def _run(a: argparse.Namespace, log_path: Path | None = None) -> int:
         shuffle=a.shuffle,
         sabotage=a.sabotage,
         mutation_suite=not a.skip_mutation_suite,
+        chopt=a.chopt.resolve() if a.chopt else None,  # a bare name would be looked up on PATH
     )
 
 
@@ -1221,6 +1272,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     p.add_argument("--release-rows", type=Path, help="dev: R14b-style rows for a release arm")
     p.add_argument("--offsets", type=Path)
     p.add_argument("--scan-tools", type=Path, help="tools/scan with node_modules")
+    p.add_argument("--chopt", type=Path, default=os.environ.get("T2_CHOPT") or None,
+                   help="CHOpt command line, not shipped (default: T2_CHOPT)")  # fmt: skip
     p.add_argument("--shuffle", choices=SHUFFLES, default="uniform", help="dev: T20a check 3 variant")
     p.add_argument("--sabotage", choices=["self", "shift", "shuffle"], help="dev: break a check")
     p.add_argument("--skip-mutation-suite", action="store_true")

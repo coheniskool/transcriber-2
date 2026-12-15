@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -306,3 +307,107 @@ def test_a_resume_after_a_code_change_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(cb, "code_fingerprint", lambda: "changed")
     with pytest.raises(cb.Refused):
         cb.locked_start(_plan(), log, out)
+
+
+def _fake_chopt(folder, code):
+    """A stand-in CHOpt that logs its arguments and exits `code`."""
+    exe = folder / ("chopt.cmd" if os.name == "nt" else "chopt.sh")
+    log = folder / "calls.txt"
+    if os.name == "nt":
+        exe.write_text(f'@echo off\necho %*>>"{log}"\necho no path 1>&2\nexit /b {code}\n')
+    else:
+        exe.write_text(f'#!/bin/sh\necho "$@" >>"{log}"\necho no path >&2\nexit {code}\n')
+        exe.chmod(0o755)
+    return exe, log
+
+
+def _ac13(sp):
+    return {p: {"errors": 0, "warnings": 0, "codes": {}, "sp_written": p in sp} for p in cb.PARTS}
+
+
+def _t10(ac13):
+    rows = [{"instrument": p, "arm": "summed", "ac13": c} for p, c in ac13.items()]
+    return {r["instrument"]: r for r in cb.t10_ac13(rows)}
+
+
+def test_no_chopt_path_reports_as_before(monkeypatch):
+    monkeypatch.delenv("T2_CHOPT", raising=False)
+    assert _args().chopt is None
+    cb.check_options(_args())
+    r = _t10(_ac13({"guitar"}))["guitar"]
+    assert r["chopt"] == cb.CHOPT_STATUS
+    assert r["ac13"] == "scan-chart part measured; CHOpt part not measured"
+
+
+@pytest.mark.parametrize("how", ["flag", "env"])
+def test_a_missing_chopt_path_is_refused_before_anything_is_written(
+    tmp_path, monkeypatch, capsys, how
+):
+    monkeypatch.setattr(cb, "MANIFESTS_R13", _manifests(tmp_path / "sets", "locked", ["Songs/a"]))
+    monkeypatch.setattr(cb, "ROWS", tmp_path / "rows")
+    monkeypatch.setattr(cb.config, "data_root", lambda: tmp_path / "data")
+    missing = str(tmp_path / "CHOpt.exe")
+    monkeypatch.setenv("T2_CHOPT", missing if how == "env" else "")
+    extra = ["--chopt", missing] if how == "flag" else []
+    a = _args("--set", "locked", "--sets", str(tmp_path / "sets"), *extra, out=tmp_path / "out")
+    with pytest.raises(cb.Refused, match="not a file"):
+        cb._run(a, log_path=tmp_path / "log.jsonl")
+    assert cb.run_cli(a) == 2 and "CHOpt.exe" in capsys.readouterr().out
+    assert [p.name for p in tmp_path.iterdir()] == ["sets"]
+
+
+def test_chopt_path_from_the_environment_is_passed_to_score(tmp_path, monkeypatch):
+    exe, _ = _fake_chopt(tmp_path, 0)
+    monkeypatch.setenv("T2_CHOPT", str(exe))
+    monkeypatch.setattr(cb, "build_plan", lambda *a: {"entries": []})
+    monkeypatch.setattr(cb, "refuse_locked_songs", lambda ids: None)
+    seen = {}
+    monkeypatch.setattr(cb, "score", lambda *a, **k: seen.update(k) or 0)
+    a = _args(out=tmp_path / "out")
+    a.phase = "score"
+    assert cb._run(a, log_path=tmp_path / "log") == 0 and seen["chopt"] == exe.resolve()
+
+
+def test_a_passing_chopt_is_found_on_parts_with_star_power(tmp_path):
+    exe, log = _fake_chopt(tmp_path, 0)
+    ac13 = _ac13({"guitar", "drums", "vocals"})
+    cb.add_chopt(ac13, tmp_path / "notes.mid", cb.PARTS, exe)
+    assert ac13["guitar"]["chopt"] == ac13["drums"]["chopt"] == "ok"
+    assert ac13["bass"]["chopt"] == "no SP written"
+    assert ac13["vocals"]["chopt"].startswith("not checked")
+    assert len(log.read_text().splitlines()) == 2  # guitar and drums only
+    t10 = _t10(ac13)
+    assert t10["guitar"]["chopt"] == "found 1, failed 0, not checked 0 (of 1 with SP)"
+    assert t10["guitar"]["ac13"].startswith("PASS")
+    assert t10["bass"]["chopt"] == "no SP written" and "PASS" not in t10["bass"]["ac13"]
+    assert "not measured" in t10["vocals"]["ac13"] and "no such instrument" in t10["vocals"]["ac13"]
+
+
+def test_a_failing_chopt_fails_ac13_and_stays_failed(tmp_path):
+    exe, _ = _fake_chopt(tmp_path, 1)
+    ac13 = _ac13({"guitar"})
+    cb.add_chopt(ac13, tmp_path / "notes.mid", ["guitar"], exe)
+    assert ac13["guitar"]["chopt"] == "failed: no path"
+    r = _t10({"guitar": ac13["guitar"]})["guitar"]
+    assert r["chopt"] == "found 0, failed 1, not checked 0 (of 1 with SP)"
+    assert r["ac13"] == "FAIL (CHOpt failed on 1/1 charts with SP)"
+    report = {"T0": {}, "T1": [], "T1_envelope": [], "T2": [], "T10": [r]}
+    cb.apply_failures(report, [{"arm": "summed", "parts": ["guitar"]}], {})
+    assert r["ac13"].startswith("FAIL")
+
+
+def test_the_build_does_not_run_chopt_itself(tmp_path, monkeypatch):
+    seen = []
+
+    class Builder:
+        @staticmethod
+        def main(argv):
+            seen.append(os.environ.get("T2_CHOPT"))
+            dest = Path(argv[1])
+            dest.with_name(dest.name + ".build.json").write_text("{}")
+            return 0
+
+    monkeypatch.setattr(cb, "_script", lambda name: Builder)
+    monkeypatch.setenv("T2_CHOPT", "x")
+    cb.build_chart_folder(tmp_path / "run", tmp_path / "chart")
+    assert seen == [None] and os.environ["T2_CHOPT"] == "x"
