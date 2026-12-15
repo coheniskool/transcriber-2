@@ -142,7 +142,7 @@ v4: S4–S7 use only gate-passed charts (R13) and R5's metrics; see the A1 notes
 - [x] W3 T19 Chart lint (+ scan-chart) · T18 S6 R7 · Sonnet 5.5 / medium · S (DONE 2026-12-14, merged; `t2 lint`, hooked into `export --chart`; follow-up: scan.py still rates keys-Easy forbidden notes as error despite C10)
 - [ ] W3 T20e Draft usefulness trial (AC15, matched pairs: drums + guitar) · T18 R26 · Sonnet 5.5 / medium · S + Aaron ≈2–4 h (v4, redesigned v5)
 - [ ] W4 T20d Blind paired playtest (AC14) · T18 T19 · Sonnet 5.5 / medium · S + Aaron (v4)
-- [ ] W5 T21 Handoff + M3 report · T16 T19 T20 · Sonnet 5.5 / medium · S
+- [x] W5 T21 Handoff + M3 report · T16 T19 T20 · Sonnet 5.5 / medium · S (DONE 2026-12-14: F:\\transcriber-2\\drafts, docs/reports/m3-outputs.md, tasks/cp3-packet.md)
 - [ ] **CHECKPOINT 3:** Aaron playtests 3 songs, reviews T20d/T20e, decides on STRUM's lane model
 
 ## Stage 4: Desktop app (M4)
